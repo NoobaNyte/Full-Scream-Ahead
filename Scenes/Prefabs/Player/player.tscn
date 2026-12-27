@@ -1,0 +1,117 @@
+[gd_scene format=3 uid="uid://wl4rtf8lrrwj"]
+
+[ext_resource type="PackedScene" uid="uid://ygukpk8wvvbq" path="res://Assets/Characters/Player/TemplatePlayer.fbx" id="1_r4i2y"]
+[ext_resource type="Shader" uid="uid://cjgky5bbsmrdi" path="res://Assets/Shaders/blob_shadow.gdshader" id="2_k45qg"]
+[ext_resource type="Script" uid="uid://diin5xu40825b" path="res://Scenes/Prefabs/Player/blob_shadow.gd" id="3_o22ie"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_7cae0"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_r4i2y"]
+render_priority = 0
+shader = ExtResource("2_k45qg")
+shader_parameter/shadow_color = Color(0.05, 0.03, 0.08, 0.55)
+shader_parameter/radius = 0.48
+shader_parameter/softness = 0.35
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_r4i2y"]
+size = Vector2(1.2, 1)
+
+[node name="Player" type="CharacterBody3D" unique_id=1294814921]
+
+[node name="PlayerCollisionShape3D" type="CollisionShape3D" parent="." unique_id=222857011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_7cae0")
+
+[node name="TemplatePlayer" parent="." unique_id=1407328628 instance=ExtResource("1_r4i2y")]
+
+[node name="Skeleton3D" parent="TemplatePlayer/Armature" parent_id_path=PackedInt32Array(1407328628, 259827868) index="0" unique_id=461131002]
+bones/0/position = Vector3(-0.0025090799, 0.8120996, 0.001393185)
+bones/0/rotation = Quaternion(-0.013265316, -0.0010699129, -0.009455635, 0.9998668)
+bones/1/rotation = Quaternion(-0.033582356, -0.0011223861, 0.00023357515, 0.99943537)
+bones/2/rotation = Quaternion(0.008879358, -0.021650264, -0.0007378704, 0.999726)
+bones/3/rotation = Quaternion(0.008826781, -0.02165387, -0.0003588228, 0.9997266)
+bones/4/rotation = Quaternion(0.017937519, 0.007905163, -0.012316029, 0.9997321)
+bones/5/rotation = Quaternion(0.048197005, -0.014846565, 0.03154661, 0.99822915)
+bones/8/rotation = Quaternion(-0.5112982, -0.46512526, 0.59984696, -0.40300915)
+bones/9/rotation = Quaternion(0.40320864, 0.15063496, 0.123367585, 0.89415455)
+bones/10/rotation = Quaternion(0.019880015, -0.042642616, 0.24853654, 0.9674792)
+bones/11/rotation = Quaternion(0.13563818, 0.45184106, -0.06694278, 0.8791818)
+bones/12/rotation = Quaternion(0.03717793, -0.095906064, 0.19463593, 0.9754675)
+bones/13/rotation = Quaternion(0.08808594, 0.0408154, -0.14604962, 0.98450214)
+bones/14/rotation = Quaternion(-0.0043598213, -0.0002095853, 0.12017898, 0.99274266)
+bones/15/rotation = Quaternion(4.1351012e-07, -2.7098272e-07, -3.26023e-08, 1)
+bones/17/rotation = Quaternion(0.14369138, -0.018898027, 0.22471264, 0.96358705)
+bones/18/rotation = Quaternion(0.25161177, -0.0016673175, -0.0036297461, 0.96782)
+bones/19/rotation = Quaternion(0.12385541, 0.014018077, 0.049095742, 0.99098593)
+bones/20/rotation = Quaternion(-2.3277568e-08, -7.263069e-08, 4.470514e-08, 1)
+bones/22/rotation = Quaternion(0.55560434, -0.4489763, 0.53307205, 0.45338553)
+bones/23/rotation = Quaternion(0.42953742, -0.12758543, -0.14881255, 0.8815183)
+bones/24/rotation = Quaternion(0.017713204, 0.0396225, -0.23029898, 0.97215164)
+bones/25/rotation = Quaternion(0.04622249, -0.37872055, 0.11102012, 0.91766495)
+bones/26/rotation = Quaternion(0.12180642, -0.061522994, -0.14477758, 0.980009)
+bones/27/rotation = Quaternion(0.01662034, -0.031042816, -0.0077564404, 0.99934983)
+bones/28/rotation = Quaternion(-0.0313666, -0.00032192311, -0.028482556, 0.999102)
+bones/29/rotation = Quaternion(-8.572879e-07, -3.1332266e-07, 5.625225e-07, 1)
+bones/31/rotation = Quaternion(0.10228587, 0.0053304215, -0.15822521, 0.98207635)
+bones/32/rotation = Quaternion(0.27599728, -2.117362e-05, 0.023050485, 0.960882)
+bones/33/rotation = Quaternion(0.06015061, 0.00059225847, 0.0066409963, 0.99816704)
+bones/34/rotation = Quaternion(5.197544e-07, 1.4955367e-07, -4.955473e-07, 1)
+bones/36/rotation = Quaternion(0.037294988, 0.085718855, 0.99490005, -0.03788579)
+bones/37/rotation = Quaternion(-0.27278328, -0.07678141, -0.0024444456, 0.9590037)
+bones/38/rotation = Quaternion(0.58165663, -0.07710191, 0.0070254514, 0.8097416)
+bones/39/rotation = Quaternion(0.33212692, 0.04717889, -0.016403979, 0.9419113)
+bones/42/rotation = Quaternion(-0.120686725, 0.08106321, 0.9873947, 0.06257243)
+bones/43/rotation = Quaternion(-0.22956567, 0.03193284, 0.0070991404, 0.97274333)
+bones/44/rotation = Quaternion(0.53464764, 0.1008212, 0.007244167, 0.83900815)
+bones/45/rotation = Quaternion(0.3318495, -0.049199287, 0.017333861, 0.9418891)
+
+[node name="Conductor_Bandana" parent="TemplatePlayer/Armature/Skeleton3D" index="0" unique_id=2060312078]
+layers = 524289
+cast_shadow = 0
+
+[node name="Conductor_Body_001" parent="TemplatePlayer/Armature/Skeleton3D" index="1" unique_id=1251951977]
+layers = 524289
+cast_shadow = 0
+
+[node name="ShadowRay" type="RayCast3D" parent="TemplatePlayer/Armature/Skeleton3D/Conductor_Body_001" index="0" unique_id=369579908]
+target_position = Vector3(0, -10, 0)
+
+[node name="BlobShadow" type="MeshInstance3D" parent="TemplatePlayer/Armature/Skeleton3D/Conductor_Body_001" index="1" unique_id=1134395730 node_paths=PackedStringArray("shadow_ray")]
+transform = Transform3D(1, 0, 0, 0, 1, 7.54979e-08, 0, -7.54979e-08, 1, 0, 0, 0)
+top_level = true
+material_override = SubResource("ShaderMaterial_r4i2y")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_r4i2y")
+script = ExtResource("3_o22ie")
+shadow_ray = NodePath("../ShadowRay")
+base_scale = Vector3(0.6, 1, 1.1)
+surface_offset = 0.01
+
+[node name="Conductor_Boots" parent="TemplatePlayer/Armature/Skeleton3D" index="2" unique_id=1293669516]
+layers = 524289
+cast_shadow = 0
+
+[node name="Conductor_Gloves" parent="TemplatePlayer/Armature/Skeleton3D" index="3" unique_id=1711259993]
+layers = 524289
+cast_shadow = 0
+
+[node name="Conductor_Hat" parent="TemplatePlayer/Armature/Skeleton3D" index="4" unique_id=570583001]
+layers = 524289
+cast_shadow = 0
+
+[node name="Conductor_Head_001" parent="TemplatePlayer/Armature/Skeleton3D" index="5" unique_id=725650774]
+layers = 524289
+cast_shadow = 0
+
+[node name="Conductor_Overalls" parent="TemplatePlayer/Armature/Skeleton3D" index="6" unique_id=1045767889]
+layers = 524289
+cast_shadow = 0
+
+[node name="Conductor_Shirt" parent="TemplatePlayer/Armature/Skeleton3D" index="7" unique_id=1296973136]
+layers = 524289
+cast_shadow = 0
+
+[node name="AnimationPlayer" parent="TemplatePlayer" index="1" unique_id=1004969311]
+autoplay = &"Armature|mixamo_com"
+
+[editable path="TemplatePlayer"]

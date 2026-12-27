@@ -41,6 +41,10 @@ folder_colors={
 "res://addons/": "gray"
 }
 
+[layer_names]
+
+3d_render/layer_20="3DStroke"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

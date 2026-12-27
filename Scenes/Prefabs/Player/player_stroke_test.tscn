@@ -1,0 +1,101 @@
+[gd_scene format=3 uid="uid://cybmu50gngtbo"]
+
+[ext_resource type="Shader" uid="uid://dxayuq0pftjtl" path="res://Assets/Shaders/3d_stroke.gdshader" id="1_nouxp"]
+[ext_resource type="PackedScene" uid="uid://wl4rtf8lrrwj" path="res://Scenes/Prefabs/Player/player.tscn" id="2_kgxgp"]
+[ext_resource type="Script" uid="uid://c38huqknrqyv5" path="res://Scenes/Prefabs/Player/3d_stroke_overlay_mesh.gd" id="2_lfgke"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_nouxp"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_kgxgp"]
+sky_material = SubResource("ProceduralSkyMaterial_nouxp")
+
+[sub_resource type="Environment" id="Environment_lfgke"]
+background_mode = 2
+sky = SubResource("Sky_kgxgp")
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_lfgke"]
+viewport_path = NodePath("Camera/3DStrokeSubViewport")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_obgdc"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("1_nouxp")
+shader_parameter/mask_tex = SubResource("ViewportTexture_lfgke")
+shader_parameter/stroke_color = Color(0.08, 0.05, 0.12, 1)
+shader_parameter/stroke_width = 12.0
+shader_parameter/sample_directions = 16
+
+[sub_resource type="QuadMesh" id="QuadMesh_4xddh"]
+material = SubResource("ShaderMaterial_obgdc")
+size = Vector2(2, 2)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vedgf"]
+height = 0.19999999
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ho3v3"]
+height = 0.19999999
+
+[node name="Node3D" type="Node3D" unique_id=1632422984]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=331647735]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=506384976]
+environment = SubResource("Environment_lfgke")
+
+[node name="Camera" type="Node3D" parent="." unique_id=498625276]
+
+[node name="3DStrokeSubViewport" type="SubViewport" parent="Camera" unique_id=53531965]
+process_mode = 3
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(1920, 1080)
+size_2d_override_stretch = true
+render_target_update_mode = 4
+
+[node name="3DStrokeCamera" type="Camera3D" parent="Camera/3DStrokeSubViewport" unique_id=1053558087]
+process_mode = 3
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
+cull_mask = 524288
+
+[node name="MenuCamera3D" type="Camera3D" parent="Camera" unique_id=1372738481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
+cull_mask = 524287
+current = true
+
+[node name="3DStrokeOverlayMesh" type="MeshInstance3D" parent="Camera/MenuCamera3D" unique_id=924727667 node_paths=PackedStringArray("sub_viewport")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.2)
+cast_shadow = 0
+extra_cull_margin = 16384.0
+ignore_occlusion_culling = true
+mesh = SubResource("QuadMesh_4xddh")
+script = ExtResource("2_lfgke")
+sub_viewport = NodePath("../../3DStrokeSubViewport")
+
+[node name="3DStrokeCameraRemoteTransform" type="RemoteTransform3D" parent="Camera/MenuCamera3D" unique_id=1240483325]
+remote_path = NodePath("../../3DStrokeSubViewport/3DStrokeCamera")
+
+[node name="CameraPoints" type="Node3D" parent="Camera" unique_id=1439366083]
+
+[node name="MainMenuCameraPoint" type="Marker3D" parent="Camera/CameraPoints" unique_id=2124004591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
+
+[node name="LobbyMenuCameraPoint" type="Marker3D" parent="Camera/CameraPoints" unique_id=50228358]
+transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, 2, 1.6202734, 7.0584507)
+
+[node name="PlayerPoint1" type="StaticBody3D" parent="." unique_id=402148782]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 4.1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PlayerPoint1" unique_id=1290492083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("CylinderMesh_vedgf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PlayerPoint1" unique_id=1489431478]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("CylinderShape3D_ho3v3")
+
+[node name="Player" parent="PlayerPoint1" unique_id=1294814921 instance=ExtResource("2_kgxgp")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.2, 0)

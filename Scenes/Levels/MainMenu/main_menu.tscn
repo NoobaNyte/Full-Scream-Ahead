@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cfnqutdml4sdq" path="res://Scenes/Levels/MainMenu/main_menu.gd" id="1_ppuas"]
 [ext_resource type="Script" uid="uid://786d55wtt5iv" path="res://Utility/base_ui_element.gd" id="2_kxjy1"]
 [ext_resource type="Shader" uid="uid://benca18cdmgbq" path="res://Assets/Shaders/main_menu_sky.gdshader" id="2_l4hdp"]
+[ext_resource type="PackedScene" uid="uid://wl4rtf8lrrwj" path="res://Scenes/Prefabs/Player/player.tscn" id="4_uvbvw"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_esksh"]
 font_size = 150
@@ -33,24 +34,33 @@ sky_material = SubResource("ShaderMaterial_kxjy1")
 background_mode = 2
 sky = SubResource("Sky_l4hdp")
 ambient_light_source = 2
-ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_color = Color(0.22, 0.20383, 0.1738, 1)
 tonemap_mode = 3
 
 [sub_resource type="BoxMesh" id="BoxMesh_ppuas"]
-size = Vector3(100, 0.1, 25.832031)
+size = Vector3(100, 0.1, 58)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l4hdp"]
-albedo_color = Color(0.3, 0.29700002, 0.291, 1)
+albedo_color = Color(0.66, 0.54340005, 0.31020004, 1)
 roughness = 0.69
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uvbvw"]
+size = Vector3(100, 0.1, 58)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_kxjy1"]
+height = 0.19999999
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_uvbvw"]
+height = 0.19999999
 
 [node name="MainMenu" type="Node3D" unique_id=504007306 node_paths=PackedStringArray("main_menu", "start_game_button", "menu_camera", "main_menu_camera_point", "lobby_menu", "lobby_menu_camera_point", "lobby_menu_back_button", "lobby_menu_start_button")]
 script = ExtResource("1_ppuas")
 main_menu = NodePath("MainMenuUI/MainMenu")
 start_game_button = NodePath("MainMenuUI/MainMenu/ButtonsContainer/StartGameButton")
-menu_camera = NodePath("CameraPoints/LobbyMenuCameraPoint/MenuCamera3D")
-main_menu_camera_point = NodePath("CameraPoints/MainMenuCameraPoint")
+menu_camera = NodePath("Camera/MenuCamera3D")
+main_menu_camera_point = NodePath("Camera/CameraPoints/MainMenuCameraPoint")
 lobby_menu = NodePath("MainMenuUI/LobbyMenu")
-lobby_menu_camera_point = NodePath("CameraPoints/LobbyMenuCameraPoint")
+lobby_menu_camera_point = NodePath("Camera/CameraPoints/LobbyMenuCameraPoint")
 lobby_menu_back_button = NodePath("MainMenuUI/LobbyMenu/ButtonsContainer/LobbyMenuBackButton")
 lobby_menu_start_button = NodePath("MainMenuUI/LobbyMenu/ButtonsContainer/LobbyMenuStartButton")
 
@@ -62,7 +72,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_top = 207
+theme_override_constants/margin_top = 103
 theme_override_constants/margin_bottom = 70
 script = ExtResource("2_kxjy1")
 
@@ -103,7 +113,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_top = 207
+theme_override_constants/margin_left = 70
+theme_override_constants/margin_top = 103
 theme_override_constants/margin_bottom = 70
 script = ExtResource("2_kxjy1")
 
@@ -118,7 +129,7 @@ vertical_alignment = 1
 
 [node name="ButtonsContainer" type="VBoxContainer" parent="MainMenuUI/LobbyMenu" unique_id=1784080951]
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 0
 size_flags_vertical = 8
 theme_override_constants/separation = 24
 
@@ -143,29 +154,53 @@ text = "START"
 [node name="Lighting" type="Node3D" parent="Environment" unique_id=1801291552]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment/Lighting" unique_id=924116113]
-transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+transform = Transform3D(-0.9912733, -0.05760197, -0.11857237, -0.13181493, 0.42295614, 0.8965115, -0.0014899083, 0.90431744, -0.42685798, 0, 0, 0)
 shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=242295905]
 environment = SubResource("Environment_kxjy1")
 
-[node name="Ground" type="MeshInstance3D" parent="Environment" unique_id=1487120787]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055236816, 0, -7.9160156)
+[node name="Ground" type="StaticBody3D" parent="Environment" unique_id=175498203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055236816, 0, 8.167969)
+
+[node name="Ground" type="MeshInstance3D" parent="Environment/Ground" unique_id=1487120787]
 mesh = SubResource("BoxMesh_ppuas")
 surface_material_override/0 = SubResource("StandardMaterial3D_l4hdp")
 
-[node name="CameraPoints" type="Node3D" parent="." unique_id=1328834558]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/Ground" unique_id=566033103]
+shape = SubResource("BoxShape3D_uvbvw")
 
-[node name="MainMenuCameraPoint" type="Marker3D" parent="CameraPoints" unique_id=1681056393]
+[node name="Camera" type="Node3D" parent="." unique_id=971525115]
+
+[node name="MenuCamera3D" type="Camera3D" parent="Camera" unique_id=485737100]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2, 1.6202734, 7.0584507)
+cull_mask = 524287
+current = true
+
+[node name="CameraPoints" type="Node3D" parent="Camera" unique_id=1328834558]
+
+[node name="MainMenuCameraPoint" type="Marker3D" parent="Camera/CameraPoints" unique_id=1681056393]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
 
-[node name="LobbyMenuCameraPoint" type="Marker3D" parent="CameraPoints" unique_id=1360016119]
+[node name="LobbyMenuCameraPoint" type="Marker3D" parent="Camera/CameraPoints" unique_id=1360016119]
 transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, 2, 1.6202734, 7.0584507)
-
-[node name="MenuCamera3D" type="Camera3D" parent="CameraPoints/LobbyMenuCameraPoint" unique_id=485737100]
 
 [node name="MainMenu" type="Node3D" parent="." unique_id=1042902168]
 
 [node name="LobbyMenu" type="Node3D" parent="." unique_id=2028565830]
 
 [node name="PlayerPoints" type="Node3D" parent="LobbyMenu" unique_id=1386046727]
+
+[node name="PlayerPoint1" type="StaticBody3D" parent="LobbyMenu/PlayerPoints" unique_id=1675760611]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 7.1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LobbyMenu/PlayerPoints/PlayerPoint1" unique_id=2020126005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("CylinderMesh_kxjy1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LobbyMenu/PlayerPoints/PlayerPoint1" unique_id=96665243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("CylinderShape3D_uvbvw")
+
+[node name="Player" parent="LobbyMenu/PlayerPoints/PlayerPoint1" unique_id=1294814921 instance=ExtResource("4_uvbvw")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.2, 0)
