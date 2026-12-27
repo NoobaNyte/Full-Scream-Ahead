@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://chlwwa10sx10q"]
+
+[ext_resource type="Script" uid="uid://xddrwe6iyqq7" path="res://Scenes/Levels/GameLevel/game_level.gd" id="1_m8hrs"]
+
+[node name="GameLevel" type="Node3D" unique_id=313613778]
+script = ExtResource("1_m8hrs")

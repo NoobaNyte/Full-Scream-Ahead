@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://b8wv43lofgnpk"]
+
+[ext_resource type="Script" uid="uid://cfnqutdml4sdq" path="res://Scenes/Levels/MainMenu/main_menu.gd" id="1_ppuas"]
+[ext_resource type="Shader" uid="uid://benca18cdmgbq" path="res://Assets/Shaders/main_menu_sky.gdshader" id="2_l4hdp"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_esksh"]
+font_size = 150
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kxjy1"]
+shader = ExtResource("2_l4hdp")
+shader_parameter/zenith_color = Color(0.54, 0.42, 0.67, 1)
+shader_parameter/pink_color = Color(0.89, 0.56, 0.56, 1)
+shader_parameter/peach_color = Color(0.98, 0.72, 0.45, 1)
+shader_parameter/horizon_color = Color(1, 0.94, 0.65, 1)
+shader_parameter/ground_color = Color(0.55, 0.4, 0.35, 1)
+shader_parameter/horizon_offset = -0.16399998404
+shader_parameter/fov_scale = 1.0
+shader_parameter/ground_fade_distance = 0.25
+shader_parameter/horizon_to_peach = 0.12
+shader_parameter/peach_to_pink = 0.32
+shader_parameter/pink_to_zenith = 0.62
+shader_parameter/enable_sun = false
+shader_parameter/sun_direction = Vector3(0, 0.1, -0.99)
+shader_parameter/sun_color = Color(1, 0.97, 0.8, 1)
+shader_parameter/sun_size = 0.05
+shader_parameter/sun_glow_strength = 0.25
+
+[sub_resource type="Sky" id="Sky_l4hdp"]
+sky_material = SubResource("ShaderMaterial_kxjy1")
+
+[sub_resource type="Environment" id="Environment_kxjy1"]
+background_mode = 2
+sky = SubResource("Sky_l4hdp")
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+tonemap_mode = 3
+
+[sub_resource type="BoxMesh" id="BoxMesh_ppuas"]
+size = Vector3(100, 0.1, 25.832031)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l4hdp"]
+albedo_color = Color(0.3, 0.29700002, 0.291, 1)
+roughness = 0.69
+
+[node name="MainMenu" type="Node3D" unique_id=504007306 node_paths=PackedStringArray("start_game_button")]
+script = ExtResource("1_ppuas")
+start_game_button = NodePath("MainMenuUI/MarginContainer/ButtonsContainer/StartGameButton")
+
+[node name="MainMenuUI" type="CanvasLayer" parent="." unique_id=1830849706]
+
+[node name="MarginContainer" type="MarginContainer" parent="MainMenuUI" unique_id=418962413]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_top = 207
+theme_override_constants/margin_bottom = 70
+
+[node name="TitleLabel" type="Label" parent="MainMenuUI/MarginContainer" unique_id=2088208303]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+text = "Main Menu"
+label_settings = SubResource("LabelSettings_esksh")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ButtonsContainer" type="VBoxContainer" parent="MainMenuUI/MarginContainer" unique_id=996287514]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+theme_override_constants/separation = 24
+
+[node name="StartGameButton" type="Button" parent="MainMenuUI/MarginContainer/ButtonsContainer" unique_id=557438485]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 94
+text = "START GAME"
+
+[node name="SettingsButton" type="Button" parent="MainMenuUI/MarginContainer/ButtonsContainer" unique_id=1348539131]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 94
+text = "SETTINGS"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=242295905]
+environment = SubResource("Environment_kxjy1")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=924116113]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="MenuCamera3D" type="Camera3D" parent="." unique_id=485737100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1487120787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055236816, 0, -7.9160156)
+mesh = SubResource("BoxMesh_ppuas")
+surface_material_override/0 = SubResource("StandardMaterial3D_l4hdp")

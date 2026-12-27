@@ -2,12 +2,15 @@
 
 [ext_resource type="Script" uid="uid://bgrio8px7bprr" path="res://Scenes/Main/main.gd" id="1_2w1kt"]
 [ext_resource type="PackedScene" uid="uid://dvtcjt4v671wf" path="res://Scenes/LoadingScreens/LoadingScreen/loading_screen.tscn" id="2_bo1nx"]
-[ext_resource type="PackedScene" uid="uid://b8wv43lofgnpk" path="res://Scenes/Menus/MainMenu/main_menu.tscn" id="2_qw60k"]
+[ext_resource type="PackedScene" uid="uid://b8wv43lofgnpk" path="res://Scenes/Levels/MainMenu/main_menu.tscn" id="2_qw60k"]
+[ext_resource type="PackedScene" uid="uid://chlwwa10sx10q" path="res://Scenes/Levels/GameLevel/game_level.tscn" id="3_5yls4"]
 
 [node name="Main" type="Node3D" unique_id=380256277]
 script = ExtResource("1_2w1kt")
 
 [node name="MainMenu" parent="." unique_id=1632210355 instance=ExtResource("2_qw60k")]
+
+[node name="GameLevel" parent="." unique_id=313613778 instance=ExtResource("3_5yls4")]
 
 [node name="GlobalUI" type="CanvasLayer" parent="." unique_id=361144630]
 layer = 100
