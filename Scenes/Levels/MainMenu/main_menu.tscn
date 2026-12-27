@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b8wv43lofgnpk"]
 
 [ext_resource type="Script" uid="uid://cfnqutdml4sdq" path="res://Scenes/Levels/MainMenu/main_menu.gd" id="1_ppuas"]
+[ext_resource type="Script" uid="uid://786d55wtt5iv" path="res://Utility/base_ui_element.gd" id="2_kxjy1"]
 [ext_resource type="Shader" uid="uid://benca18cdmgbq" path="res://Assets/Shaders/main_menu_sky.gdshader" id="2_l4hdp"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_esksh"]
@@ -42,13 +43,20 @@ size = Vector3(100, 0.1, 25.832031)
 albedo_color = Color(0.3, 0.29700002, 0.291, 1)
 roughness = 0.69
 
-[node name="MainMenu" type="Node3D" unique_id=504007306 node_paths=PackedStringArray("start_game_button")]
+[node name="MainMenu" type="Node3D" unique_id=504007306 node_paths=PackedStringArray("main_menu", "start_game_button", "menu_camera", "main_menu_camera_point", "lobby_menu", "lobby_menu_camera_point", "lobby_menu_back_button", "lobby_menu_start_button")]
 script = ExtResource("1_ppuas")
-start_game_button = NodePath("MainMenuUI/MarginContainer/ButtonsContainer/StartGameButton")
+main_menu = NodePath("MainMenuUI/MainMenu")
+start_game_button = NodePath("MainMenuUI/MainMenu/ButtonsContainer/StartGameButton")
+menu_camera = NodePath("MenuCamera3D")
+main_menu_camera_point = NodePath("CameraPoints/MainMenuCameraPoint")
+lobby_menu = NodePath("MainMenuUI/LobbyMenu")
+lobby_menu_camera_point = NodePath("CameraPoints/LobbyMenuCameraPoint")
+lobby_menu_back_button = NodePath("MainMenuUI/LobbyMenu/ButtonsContainer/LobbyMenuBackButton")
+lobby_menu_start_button = NodePath("MainMenuUI/LobbyMenu/ButtonsContainer/LobbyMenuStartButton")
 
 [node name="MainMenuUI" type="CanvasLayer" parent="." unique_id=1830849706]
 
-[node name="MarginContainer" type="MarginContainer" parent="MainMenuUI" unique_id=418962413]
+[node name="MainMenu" type="MarginContainer" parent="MainMenuUI" unique_id=418962413]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -56,8 +64,9 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_top = 207
 theme_override_constants/margin_bottom = 70
+script = ExtResource("2_kxjy1")
 
-[node name="TitleLabel" type="Label" parent="MainMenuUI/MarginContainer" unique_id=2088208303]
+[node name="TitleLabel" type="Label" parent="MainMenuUI/MainMenu" unique_id=2088208303]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
@@ -66,13 +75,13 @@ label_settings = SubResource("LabelSettings_esksh")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ButtonsContainer" type="VBoxContainer" parent="MainMenuUI/MarginContainer" unique_id=996287514]
+[node name="ButtonsContainer" type="VBoxContainer" parent="MainMenuUI/MainMenu" unique_id=996287514]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 8
 theme_override_constants/separation = 24
 
-[node name="StartGameButton" type="Button" parent="MainMenuUI/MarginContainer/ButtonsContainer" unique_id=557438485]
+[node name="StartGameButton" type="Button" parent="MainMenuUI/MainMenu/ButtonsContainer" unique_id=557438485]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -80,13 +89,54 @@ mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 94
 text = "START GAME"
 
-[node name="SettingsButton" type="Button" parent="MainMenuUI/MarginContainer/ButtonsContainer" unique_id=1348539131]
+[node name="SettingsButton" type="Button" parent="MainMenuUI/MainMenu/ButtonsContainer" unique_id=1348539131]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 94
 text = "SETTINGS"
+
+[node name="LobbyMenu" type="MarginContainer" parent="MainMenuUI" unique_id=147643350]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_top = 207
+theme_override_constants/margin_bottom = 70
+script = ExtResource("2_kxjy1")
+
+[node name="TitleLabel" type="Label" parent="MainMenuUI/LobbyMenu" unique_id=1244921803]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+text = "LOBBY MENU"
+label_settings = SubResource("LabelSettings_esksh")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ButtonsContainer" type="VBoxContainer" parent="MainMenuUI/LobbyMenu" unique_id=1784080951]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+theme_override_constants/separation = 24
+
+[node name="LobbyMenuBackButton" type="Button" parent="MainMenuUI/LobbyMenu/ButtonsContainer" unique_id=1445144769]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 94
+text = "BACK"
+
+[node name="LobbyMenuStartButton" type="Button" parent="MainMenuUI/LobbyMenu/ButtonsContainer" unique_id=1135111690]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 94
+text = "START"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=242295905]
 environment = SubResource("Environment_kxjy1")
@@ -98,7 +148,15 @@ shadow_enabled = true
 [node name="MenuCamera3D" type="Camera3D" parent="." unique_id=485737100]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1487120787]
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1487120787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055236816, 0, -7.9160156)
 mesh = SubResource("BoxMesh_ppuas")
 surface_material_override/0 = SubResource("StandardMaterial3D_l4hdp")
+
+[node name="CameraPoints" type="Node3D" parent="." unique_id=1328834558]
+
+[node name="MainMenuCameraPoint" type="Marker3D" parent="CameraPoints" unique_id=1681056393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
+
+[node name="LobbyMenuCameraPoint" type="Marker3D" parent="CameraPoints" unique_id=1360016119]
+transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, 2, 1.6202734, 7.0584507)
