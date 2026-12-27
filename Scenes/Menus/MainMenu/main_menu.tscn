@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://b8wv43lofgnpk"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_esksh"]
+font_size = 150
+
+[node name="MainMenu" type="Node3D" unique_id=504007306]
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1830849706]
+
+[node name="Background" type="ColorRect" parent="UI" unique_id=22646456]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+color = Color(0, 0.5714283, 1, 1)
+
+[node name="TitleLabel" type="Label" parent="UI" unique_id=2088208303]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = -11.5
+offset_right = 44.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+text = "Main Menu"
+label_settings = SubResource("LabelSettings_esksh")
+horizontal_alignment = 1
+vertical_alignment = 1
