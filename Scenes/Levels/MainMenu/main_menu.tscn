@@ -47,7 +47,7 @@ roughness = 0.69
 script = ExtResource("1_ppuas")
 main_menu = NodePath("MainMenuUI/MainMenu")
 start_game_button = NodePath("MainMenuUI/MainMenu/ButtonsContainer/StartGameButton")
-menu_camera = NodePath("MenuCamera3D")
+menu_camera = NodePath("CameraPoints/LobbyMenuCameraPoint/MenuCamera3D")
 main_menu_camera_point = NodePath("CameraPoints/MainMenuCameraPoint")
 lobby_menu = NodePath("MainMenuUI/LobbyMenu")
 lobby_menu_camera_point = NodePath("CameraPoints/LobbyMenuCameraPoint")
@@ -138,17 +138,18 @@ mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 94
 text = "START"
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=242295905]
-environment = SubResource("Environment_kxjy1")
+[node name="Environment" type="Node3D" parent="." unique_id=1163993973]
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=924116113]
+[node name="Lighting" type="Node3D" parent="Environment" unique_id=1801291552]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment/Lighting" unique_id=924116113]
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
 shadow_enabled = true
 
-[node name="MenuCamera3D" type="Camera3D" parent="." unique_id=485737100]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=242295905]
+environment = SubResource("Environment_kxjy1")
 
-[node name="Ground" type="MeshInstance3D" parent="." unique_id=1487120787]
+[node name="Ground" type="MeshInstance3D" parent="Environment" unique_id=1487120787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055236816, 0, -7.9160156)
 mesh = SubResource("BoxMesh_ppuas")
 surface_material_override/0 = SubResource("StandardMaterial3D_l4hdp")
@@ -160,3 +161,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
 
 [node name="LobbyMenuCameraPoint" type="Marker3D" parent="CameraPoints" unique_id=1360016119]
 transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, 2, 1.6202734, 7.0584507)
+
+[node name="MenuCamera3D" type="Camera3D" parent="CameraPoints/LobbyMenuCameraPoint" unique_id=485737100]
+
+[node name="MainMenu" type="Node3D" parent="." unique_id=1042902168]
+
+[node name="LobbyMenu" type="Node3D" parent="." unique_id=2028565830]
+
+[node name="PlayerPoints" type="Node3D" parent="LobbyMenu" unique_id=1386046727]
