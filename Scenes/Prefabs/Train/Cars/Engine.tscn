@@ -1,0 +1,122 @@
+[gd_scene format=3 uid="uid://do1pnsv8uc7hx"]
+
+[ext_resource type="PackedScene" uid="uid://xgx5epje1bvy" path="res://Assets/Train/TrainEngine.fbx" id="1_lg4k5"]
+[ext_resource type="Script" uid="uid://7ybkhekg1koo" path="res://Scenes/Prefabs/Train/train_car.gd" id="2_kpm5c"]
+[ext_resource type="Script" uid="uid://jisx2smn7qts" path="res://Scenes/Prefabs/Train/gauges.gd" id="3_35ybm"]
+[ext_resource type="Script" uid="uid://bti3b4k1cyjhf" path="res://Scenes/Prefabs/Train/Cars/EngineWheelsAnimScript.gd" id="3_bufl8"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bufl8"]
+size = Vector3(14.0998535, 4.4365234, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rrcdg"]
+size = Vector3(13.848718, 4.3229065, 1.173523)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kpm5c"]
+size = Vector3(13.720894, 0.92419434, 8.72168)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4x5eq"]
+size = Vector3(8.451464, 0.92419434, 8.676758)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_kpm5c"]
+height = 9.494873
+radius = 3.3642578
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_35ybm"]
+height = 3.6906738
+radius = 1.2167969
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_bufl8"]
+height = 1.9517822
+radius = 0.58496094
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_35ybm"]
+size = Vector3(0.8638916, 2.4440918, 7.1899414)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tsvvv"]
+size = Vector3(1.9709473, 4.340576, 1.2503052)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7y48c"]
+size = Vector3(7.2045746, 2.158142, 5.1335907)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sun2s"]
+size = Vector3(6.7902603, 3.7406616, 0.69122314)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f03fw"]
+size = Vector3(1.1713867, 1, 1.4724121)
+
+[node name="TrainCar" type="AnimatableBody3D" unique_id=1642983221]
+script = ExtResource("2_kpm5c")
+is_engine = true
+
+[node name="WallCollider2" type="CollisionShape3D" parent="." unique_id=530762412]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 3.5649946, 5.262844, -5.210312)
+shape = SubResource("BoxShape3D_bufl8")
+
+[node name="WallCollider" type="CollisionShape3D" parent="." unique_id=1684542098]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, -4.0629954, 5.3543625, -5.226655)
+shape = SubResource("BoxShape3D_rrcdg")
+
+[node name="FloorCollider" type="CollisionShape3D" parent="." unique_id=1997800352]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, -0.0011381432, 3.3892121, -5.2490187)
+shape = SubResource("BoxShape3D_kpm5c")
+
+[node name="CeilingCollider" type="CollisionShape3D" parent="." unique_id=317462820]
+transform = Transform3D(0.00628921, 0.0006586027, 0.99997985, -0.10415014, 0.99456173, -4.2847723e-10, -0.99454176, -0.10414807, 0.006323601, -0.12391257, 12.855528, -8.351194)
+shape = SubResource("BoxShape3D_4x5eq")
+
+[node name="TrainEngine" parent="." unique_id=1628937312 instance=ExtResource("1_lg4k5")]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 0.12789723, 2.9702034, -2.571071)
+script = ExtResource("3_bufl8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=975568257]
+transform = Transform3D(-2.7641386e-10, -0.006323602, 0.99998, 1, -4.3711385e-08, -1.011276e-16, 4.3710514e-08, 0.99998, 0.006323602, -0.23302346, 7.10454, 0.68636036)
+shape = SubResource("CylinderShape3D_kpm5c")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1944029402]
+transform = Transform3D(0.0063235927, -0.011881164, 0.99990934, -9.666815e-11, 0.9999296, 0.011881406, -0.9999802, -7.51332e-05, 0.006323158, -0.20267951, 11.859008, 4.4505744)
+shape = SubResource("CylinderShape3D_35ybm")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=251603497]
+transform = Transform3D(0.0063235927, -0.011881164, 0.99990934, -9.666815e-11, 0.9999296, 0.011881406, -0.9999802, -7.51332e-05, 0.006323158, -0.1722436, 10.989623, 1.271203)
+shape = SubResource("CylinderShape3D_bufl8")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="." unique_id=1330138541]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, -0.12358436, 9.263437, -4.6494365)
+shape = SubResource("BoxShape3D_35ybm")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="." unique_id=1836479979]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 2.4794168, 5.8829584, -4.097295)
+shape = SubResource("BoxShape3D_tsvvv")
+
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="." unique_id=111168804]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, -2.8937073, 5.8356547, -4.108282)
+shape = SubResource("BoxShape3D_tsvvv")
+
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="." unique_id=1285131896]
+transform = Transform3D(0.40671483, 0, 0.9135551, 0, 1, 0, -0.9135551, 0, 0.40671483, -1.2924323, 2.060007, 6.5072765)
+shape = SubResource("BoxShape3D_7y48c")
+
+[node name="CollisionShape3D8" type="CollisionShape3D" parent="." unique_id=1758079083]
+transform = Transform3D(-0.41652822, 0, 0.90912277, 0, 1, 0, -0.90912277, 0, -0.41652822, 0.5229824, 2.060007, 6.518757)
+shape = SubResource("BoxShape3D_7y48c")
+
+[node name="CollisionShape3D9" type="CollisionShape3D" parent="." unique_id=664499397]
+transform = Transform3D(0.005550028, 0.0030307118, 0.99997985, -0.4792703, 0.87766737, -2.6347935e-09, -0.87765, -0.47926077, 0.0063236076, 3.6596265, 7.3166413, -7.0172276)
+shape = SubResource("BoxShape3D_sun2s")
+
+[node name="CollisionShape3D10" type="CollisionShape3D" parent="." unique_id=331862190]
+transform = Transform3D(0.005550028, 0.0030307118, 0.99997985, -0.4792703, 0.87766737, -2.6347935e-09, -0.87765, -0.47926077, 0.0063236076, -3.8142557, 7.3166413, -7.0644894)
+shape = SubResource("BoxShape3D_sun2s")
+
+[node name="Coupler" type="Area3D" parent="." unique_id=1171073728]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 0.004988782, 3.5276065, -13.051174)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Coupler" unique_id=435404625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08569336, -0.21708107, -0.027954102)
+shape = SubResource("BoxShape3D_f03fw")
+
+[node name="Label3D" type="Label3D" parent="." unique_id=112735284]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 0.5170229, 9.062584, -5.22609)
+script = ExtResource("3_35ybm")
+
+[node name="Engine" type="Node3D" parent="." unique_id=594679051]
