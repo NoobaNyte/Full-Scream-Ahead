@@ -168,31 +168,34 @@ func leave_lobby() -> void:
 
 
 # --- HOST SIGNALING ---
-
 func _host_poll_for_clients() -> void:
 	_is_polling = true
 	var clients_data: Variant = await _http_get("/lobbies/%s/clients.json" % current_code)
 	_is_polling = false
 
-	if not (clients_data is Dictionary):
-		return
-
-	for key in clients_data.keys():
-		var peer_id: int = int(key)
-		var entry: Dictionary = clients_data[key]
-		if not _peers.has(peer_id) and entry.has("offer"):
-			if connected_peers.size() >= MAX_PLAYERS:
-				continue
-			_host_accept_client(peer_id, entry["offer"])
-
-		if _peers.has(peer_id) and entry.has("client_ice"):
-			var pc: WebRTCPeerConnection = _peers[peer_id]
-			for ice_key in entry["client_ice"].keys():
-				if _added_ice_keys.has(ice_key):
+	if clients_data is Dictionary:
+		for key in clients_data.keys():
+			var peer_id: int = int(key)
+			var entry: Dictionary = clients_data[key]
+			if not _peers.has(peer_id) and entry.has("offer"):
+				if connected_peers.size() >= MAX_PLAYERS:
 					continue
-				_added_ice_keys[ice_key] = true
-				var ice: Dictionary = entry["client_ice"][ice_key]
-				pc.add_ice_candidate(ice["media"], int(ice["index"]), ice["name"])
+				_host_accept_client(peer_id, entry["offer"])
+
+			if _peers.has(peer_id) and entry.has("client_ice"):
+				var pc: WebRTCPeerConnection = _peers[peer_id]
+				for ice_key in entry["client_ice"].keys():
+					if _added_ice_keys.has(ice_key):
+						continue
+					_added_ice_keys[ice_key] = true
+					var ice: Dictionary = entry["client_ice"][ice_key]
+					pc.add_ice_candidate(ice["media"], int(ice["index"]), ice["name"])
+
+	# Safety net: runs once per poll even if Firebase returns null
+	if multiplayer.multiplayer_peer != null:
+		var expected_count: int = multiplayer.get_peers().size() + 1
+		if expected_count != connected_peers.size():
+			_rebuild_and_sync_peers()
 
 
 func _host_accept_client(peer_id: int, offer: Dictionary) -> void:
@@ -267,34 +270,41 @@ func _generate_code(length: int) -> String:
 
 
 func _on_peer_connected(id: int) -> void:
-	if not connected_peers.has(id):
-		connected_peers.append(id)
-
 	if is_host:
-		connected_peers.sort()
-		_rpc_sync_peer_list.rpc(connected_peers)
+		_rebuild_and_sync_peers()
 	else:
+		if not connected_peers.has(id):
+			connected_peers.append(id)
+		connected_peers.sort()
 		player_count_changed.emit(connected_peers.size())
 
 
 func _on_peer_disconnected(id: int) -> void:
-	connected_peers.erase(id)
 	if _peers.has(id):
 		_peers.erase(id)
 
-	# If the host (peer 1) dropped, kick ourselves back to main menu
 	if not is_host and id == 1:
 		_handle_host_lost("Host disconnected.")
 		return
 
 	if is_host:
-		_rpc_sync_peer_list.rpc(connected_peers)
+		_rebuild_and_sync_peers()
 	else:
+		connected_peers.erase(id)
 		player_count_changed.emit(connected_peers.size())
 
 
 func _on_connected_to_server() -> void:
 	print("WebRTC connected to host!")
+	# Failsafe: explicitly announce ourselves to the host in case the host missed peer_connected
+	_rpc_client_announce.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _rpc_client_announce() -> void:
+	if not is_host:
+		return
+	_rebuild_and_sync_peers()
 
 
 func _on_connection_failed() -> void:
@@ -350,3 +360,17 @@ func _rpc_sync_peer_list(peers: Array) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _rpc_host_closed_lobby(reason: String) -> void:
 	_handle_host_lost(reason)
+
+func _rebuild_and_sync_peers() -> void:
+	if not is_host:
+		return
+
+	var live_peers: Array[int] = [1]
+	if multiplayer.multiplayer_peer != null:
+		for id in multiplayer.get_peers():
+			if id != 1 and not live_peers.has(id):
+				live_peers.append(id)
+
+	live_peers.sort()
+	connected_peers = live_peers
+	_rpc_sync_peer_list.rpc(connected_peers)
