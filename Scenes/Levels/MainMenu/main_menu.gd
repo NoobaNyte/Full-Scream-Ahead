@@ -114,7 +114,7 @@ func _attempt_join(code: String) -> void:
 
 func _on_lobby_created(code: String) -> void:
 	if lobby_code_label != null:
-		lobby_code_label.text = "CODE: %s" % code
+		lobby_code_label.text = "%s" % code
 	if host_start_game_button != null:
 		host_start_game_button.visible = true
 	if status_label != null:
@@ -125,7 +125,7 @@ func _on_lobby_created(code: String) -> void:
 
 func _on_lobby_joined(code: String) -> void:
 	if lobby_code_label != null:
-		lobby_code_label.text = "CODE: %s" % code
+		lobby_code_label.text = "%s" % code
 	if host_start_game_button != null:
 		host_start_game_button.visible = false # Only host can start
 	if status_label != null:

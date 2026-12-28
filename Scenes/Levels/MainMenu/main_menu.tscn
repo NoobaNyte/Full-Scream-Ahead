@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cfnqutdml4sdq" path="res://Scenes/Levels/MainMenu/main_menu.gd" id="1_ppuas"]
 [ext_resource type="Script" uid="uid://786d55wtt5iv" path="res://Utility/base_ui_element.gd" id="2_kxjy1"]
 [ext_resource type="Shader" uid="uid://benca18cdmgbq" path="res://Assets/Shaders/main_menu_sky.gdshader" id="2_l4hdp"]
+[ext_resource type="Script" uid="uid://3we1k0m53oyq" path="res://Scenes/Levels/MainMenu/lobby_menu.gd" id="3_obgdc"]
 [ext_resource type="PackedScene" uid="uid://wl4rtf8lrrwj" path="res://Scenes/Prefabs/Player/player.tscn" id="4_uvbvw"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_esksh"]
@@ -28,6 +29,9 @@ bg_color = Color(0, 0, 0, 0.47058824)
 
 [sub_resource type="LabelSettings" id="LabelSettings_xanil"]
 font_size = 41
+
+[sub_resource type="LabelSettings" id="LabelSettings_o0fkr"]
+font_size = 36
 
 [sub_resource type="LabelSettings" id="LabelSettings_1gqke"]
 font_size = 51
@@ -297,7 +301,7 @@ label_settings = SubResource("LabelSettings_obgdc")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="LobbyMenu" type="MarginContainer" parent="MainMenuUI" unique_id=147643350]
+[node name="LobbyMenu" type="MarginContainer" parent="MainMenuUI" unique_id=147643350 node_paths=PackedStringArray("copy_lobby_code_button", "copy_lobby_code_button_label", "lobby_code_label")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -307,7 +311,10 @@ theme_override_constants/margin_left = 70
 theme_override_constants/margin_top = 103
 theme_override_constants/margin_right = 70
 theme_override_constants/margin_bottom = 70
-script = ExtResource("2_kxjy1")
+script = ExtResource("3_obgdc")
+copy_lobby_code_button = NodePath("PanelContainer/VBoxContainer/CopyLobbyCodeButton")
+copy_lobby_code_button_label = NodePath("PanelContainer/VBoxContainer/CopyLobbyCodeButton/MarginContainer/CopyLobbyCodeButtonLabel")
+lobby_code_label = NodePath("PanelContainer/VBoxContainer/HBoxContainer/LobbyCodeLabel")
 
 [node name="TitleLabel" type="Label" parent="MainMenuUI/LobbyMenu" unique_id=1244921803]
 layout_mode = 2
@@ -360,12 +367,33 @@ text = "DFWQ"
 label_settings = SubResource("LabelSettings_xanil")
 
 [node name="CopyLobbyCodeButton" type="Button" parent="MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer" unique_id=1304913954]
+custom_minimum_size = Vector2(385.35, 80.35)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 47
-text = "Copy Lobby Code"
+
+[node name="MarginContainer" type="MarginContainer" parent="MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer/CopyLobbyCodeButton" unique_id=1476685881]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="CopyLobbyCodeButtonLabel" type="Label" parent="MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer/CopyLobbyCodeButton/MarginContainer" unique_id=1529058305]
+layout_mode = 2
+size_flags_vertical = 1
+text = "COPY LOBBY CODE"
+label_settings = SubResource("LabelSettings_o0fkr")
+horizontal_alignment = 1
+vertical_alignment = 1
+resize_font_to_fit = true
 
 [node name="HostStartGameButton" type="Button" parent="MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer" unique_id=1135111690]
 layout_mode = 2
