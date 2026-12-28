@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://c0wsm58uhehcv"]
+
+[ext_resource type="PackedScene" uid="uid://wl4rtf8lrrwj" path="res://Scenes/Prefabs/Player/player.tscn" id="1_dsv4g"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_kxjy1"]
+height = 0.19999999
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_uvbvw"]
+height = 0.19999999
+
+[node name="LobbyPlayer" type="StaticBody3D" unique_id=445204309]
+metadata/_edit_group_ = true
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1987452968]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("CylinderMesh_kxjy1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=711846544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("CylinderShape3D_uvbvw")
+
+[node name="Player" parent="." unique_id=1294814921 instance=ExtResource("1_dsv4g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
