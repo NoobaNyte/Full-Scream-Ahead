@@ -13,6 +13,8 @@ const ICE_SERVERS: Array = [
 	{"urls": ["stun:stun.l.google.com:19302"]}
 ]
 
+const MAX_PLAYERS: int = 4
+
 var current_code: String = ""
 var is_host: bool = false
 var my_peer_id: int = 0
@@ -95,6 +97,13 @@ func join_lobby(raw_code: String) -> void:
 		current_code = ""
 		return
 
+	# Enforce 4-player max (1 host + up to 3 clients)
+	if data.has("clients") and data["clients"] is Dictionary:
+		if data["clients"].size() >= MAX_PLAYERS - 1:
+			lobby_error.emit("Lobby is full (%d/%d)." % [MAX_PLAYERS, MAX_PLAYERS])
+			current_code = ""
+			return
+
 	# 2. Pick a random peer ID (> 1)
 	randomize()
 	my_peer_id = randi_range(2, 999999)
@@ -169,6 +178,8 @@ func _host_poll_for_clients() -> void:
 		var peer_id: int = int(key)
 		var entry: Dictionary = clients_data[key]
 		if not _peers.has(peer_id) and entry.has("offer"):
+			if connected_peers.size() >= MAX_PLAYERS:
+				continue
 			_host_accept_client(peer_id, entry["offer"])
 
 		if _peers.has(peer_id) and entry.has("client_ice"):

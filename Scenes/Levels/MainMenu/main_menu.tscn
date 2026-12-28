@@ -3,8 +3,9 @@
 [ext_resource type="Script" uid="uid://cfnqutdml4sdq" path="res://Scenes/Levels/MainMenu/main_menu.gd" id="1_ppuas"]
 [ext_resource type="Script" uid="uid://786d55wtt5iv" path="res://Utility/base_ui_element.gd" id="2_kxjy1"]
 [ext_resource type="Shader" uid="uid://benca18cdmgbq" path="res://Assets/Shaders/main_menu_sky.gdshader" id="2_l4hdp"]
+[ext_resource type="Script" uid="uid://dcd04lls07fmg" path="res://Scenes/Levels/MainMenu/Scripts/player_point_manager.gd" id="2_xanil"]
 [ext_resource type="Script" uid="uid://3we1k0m53oyq" path="res://Scenes/Levels/MainMenu/lobby_menu.gd" id="3_obgdc"]
-[ext_resource type="PackedScene" uid="uid://wl4rtf8lrrwj" path="res://Scenes/Prefabs/Player/player.tscn" id="4_uvbvw"]
+[ext_resource type="PackedScene" uid="uid://c0wsm58uhehcv" path="res://Scenes/Prefabs/Player/lobby_player.tscn" id="5_xanil"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_esksh"]
 font_size = 150
@@ -21,10 +22,10 @@ font_size = 38
 font_size = 64
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xanil"]
-content_margin_left = 25.0
-content_margin_top = 25.0
-content_margin_right = 25.0
-content_margin_bottom = 25.0
+content_margin_left = 35.0
+content_margin_top = 35.0
+content_margin_right = 35.0
+content_margin_bottom = 35.0
 bg_color = Color(0, 0, 0, 0.47058824)
 
 [sub_resource type="LabelSettings" id="LabelSettings_xanil"]
@@ -75,13 +76,7 @@ roughness = 0.69
 [sub_resource type="BoxShape3D" id="BoxShape3D_uvbvw"]
 size = Vector3(100, 0.1, 58)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_kxjy1"]
-height = 0.19999999
-
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_uvbvw"]
-height = 0.19999999
-
-[node name="MainMenu" type="Node3D" unique_id=504007306 node_paths=PackedStringArray("main_menu", "singleplayer_button", "host_lobby_button", "join_code_input", "join_lobby_button", "status_label", "menu_camera", "main_menu_camera_point", "lobby_menu", "lobby_code_label", "lobby_menu_back_button", "host_start_game_button")]
+[node name="MainMenu" type="Node3D" unique_id=504007306 node_paths=PackedStringArray("main_menu", "singleplayer_button", "host_lobby_button", "join_code_input", "join_lobby_button", "status_label", "menu_camera", "main_menu_camera_point", "lobby_menu", "lobby_code_label", "lobby_menu_back_button", "host_start_game_button", "player_point_manager")]
 script = ExtResource("1_ppuas")
 main_menu = NodePath("MainMenuUI/MainMenu")
 singleplayer_button = NodePath("MainMenuUI/MainMenu/MarginContainer/ButtonsContainer/SingleplayerButton")
@@ -95,6 +90,14 @@ lobby_menu = NodePath("MainMenuUI/LobbyMenu")
 lobby_code_label = NodePath("MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer/HBoxContainer/LobbyCodeLabel")
 lobby_menu_back_button = NodePath("MainMenuUI/LobbyMenu/ButtonsContainer/LobbyMenuBackButton")
 host_start_game_button = NodePath("MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer/HostStartGameButton")
+player_point_manager = NodePath("Scripts/PlayerPointManager")
+
+[node name="Scripts" type="Node" parent="." unique_id=596546659]
+
+[node name="PlayerPointManager" type="Node" parent="Scripts" unique_id=1287915765 node_paths=PackedStringArray("player_points_node_parent")]
+script = ExtResource("2_xanil")
+player_points_node_parent = NodePath("../../LobbyMenu/PlayerPoints")
+lobby_player_scene = ExtResource("5_xanil")
 
 [node name="MainMenuUI" type="CanvasLayer" parent="." unique_id=1830849706]
 
@@ -340,7 +343,6 @@ theme_override_font_sizes/font_size = 94
 text = "BACK"
 
 [node name="PanelContainer" type="PanelContainer" parent="MainMenuUI/LobbyMenu" unique_id=1120304438]
-custom_minimum_size = Vector2(480.55, 356.9)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
@@ -474,17 +476,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
 
 [node name="PlayerPoints" type="Node3D" parent="LobbyMenu" unique_id=1386046727]
 
-[node name="PlayerPoint1" type="StaticBody3D" parent="LobbyMenu/PlayerPoints" unique_id=1675760611]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
-metadata/_edit_group_ = true
+[node name="Player1Point" type="Marker3D" parent="LobbyMenu/PlayerPoints" unique_id=464168614]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 3.7)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="LobbyMenu/PlayerPoints/PlayerPoint1" unique_id=2020126005]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
-mesh = SubResource("CylinderMesh_kxjy1")
+[node name="LobbyPlayer" parent="LobbyMenu/PlayerPoints/Player1Point" unique_id=445204309 instance=ExtResource("5_xanil")]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="LobbyMenu/PlayerPoints/PlayerPoint1" unique_id=96665243]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
-shape = SubResource("CylinderShape3D_uvbvw")
+[node name="Player2Point" type="Marker3D" parent="LobbyMenu/PlayerPoints" unique_id=893451421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, 2.9)
 
-[node name="Player" parent="LobbyMenu/PlayerPoints/PlayerPoint1" unique_id=1294814921 instance=ExtResource("4_uvbvw")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+[node name="LobbyPlayer" parent="LobbyMenu/PlayerPoints/Player2Point" unique_id=74051574 instance=ExtResource("5_xanil")]
+
+[node name="Player3Point" type="Marker3D" parent="LobbyMenu/PlayerPoints" unique_id=1355324970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49999997, 0, 3.1)
+
+[node name="LobbyPlayer" parent="LobbyMenu/PlayerPoints/Player3Point" unique_id=874893431 instance=ExtResource("5_xanil")]
+
+[node name="Player4Point" type="Marker3D" parent="LobbyMenu/PlayerPoints" unique_id=1387345919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, 2.5)
+
+[node name="LobbyPlayer" parent="LobbyMenu/PlayerPoints/Player4Point" unique_id=1130629278 instance=ExtResource("5_xanil")]
