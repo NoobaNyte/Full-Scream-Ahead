@@ -23,6 +23,8 @@ var _peers: Dictionary = {} # peer_id -> WebRTCPeerConnection
 var _poll_timer: float = 0.0
 var _is_polling: bool = false
 
+var _client_answer_applied: bool = false
+var _added_ice_keys: Dictionary = {} # ice_key -> true (prevents duplicate adds)
 
 func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -149,6 +151,9 @@ func leave_lobby() -> void:
 	my_peer_id = 0
 	connected_peers.clear()
 
+	_client_answer_applied = false
+	_added_ice_keys.clear()
+
 
 # --- HOST SIGNALING ---
 
@@ -169,6 +174,9 @@ func _host_poll_for_clients() -> void:
 		if _peers.has(peer_id) and entry.has("client_ice"):
 			var pc: WebRTCPeerConnection = _peers[peer_id]
 			for ice_key in entry["client_ice"].keys():
+				if _added_ice_keys.has(ice_key):
+					continue
+				_added_ice_keys[ice_key] = true
 				var ice: Dictionary = entry["client_ice"][ice_key]
 				pc.add_ice_candidate(ice["media"], int(ice["index"]), ice["name"])
 
@@ -208,12 +216,22 @@ func _client_poll_for_host_answer() -> void:
 		return
 
 	var pc: WebRTCPeerConnection = _peers[1]
-	if entry.has("answer") and pc.get_connection_state() == WebRTCPeerConnection.STATE_NEW:
+
+	# 1. Apply the host's answer FIRST, and wait until it's actually set
+	if not _client_answer_applied:
+		if not entry.has("answer"):
+			return # Don't touch ICE candidates until the answer exists!
 		var ans: Dictionary = entry["answer"]
 		pc.set_remote_description(ans["type"], ans["sdp"])
+		_client_answer_applied = true
+		return # Let WebRTC process the remote description before adding ICE on the next poll
 
+	# 2. Only add ICE candidates AFTER remote description is set
 	if entry.has("host_ice"):
 		for ice_key in entry["host_ice"].keys():
+			if _added_ice_keys.has(ice_key):
+				continue
+			_added_ice_keys[ice_key] = true
 			var ice: Dictionary = entry["host_ice"][ice_key]
 			pc.add_ice_candidate(ice["media"], int(ice["index"]), ice["name"])
 

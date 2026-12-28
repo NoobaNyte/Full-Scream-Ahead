@@ -414,7 +414,7 @@ vertical_alignment = 1
 [node name="Lighting" type="Node3D" parent="Environment" unique_id=1801291552]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment/Lighting" unique_id=924116113]
-transform = Transform3D(-0.9912733, -0.05760197, -0.11857237, -0.13181493, 0.42295614, 0.8965115, -0.0014899083, 0.90431744, -0.42685798, 0, 0, 0)
+transform = Transform3D(-0.0017479658, 0.9042702, -0.42695695, -0.13175826, 0.423027, 0.8964864, 0.9912803, 0.05782215, 0.118405625, 0, 0, 0)
 shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=242295905]
@@ -433,7 +433,7 @@ shape = SubResource("BoxShape3D_uvbvw")
 [node name="Camera" type="Node3D" parent="." unique_id=971525115]
 
 [node name="MenuCamera3D" type="Camera3D" parent="Camera" unique_id=485737100]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2, 1.6202734, 7.0584507)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
 cull_mask = 524287
 current = true
 
@@ -447,7 +447,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
 [node name="PlayerPoints" type="Node3D" parent="LobbyMenu" unique_id=1386046727]
 
 [node name="PlayerPoint1" type="StaticBody3D" parent="LobbyMenu/PlayerPoints" unique_id=1675760611]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 7.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+metadata/_edit_group_ = true
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="LobbyMenu/PlayerPoints/PlayerPoint1" unique_id=2020126005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
@@ -458,4 +459,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 shape = SubResource("CylinderShape3D_uvbvw")
 
 [node name="Player" parent="LobbyMenu/PlayerPoints/PlayerPoint1" unique_id=1294814921 instance=ExtResource("4_uvbvw")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.2, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
