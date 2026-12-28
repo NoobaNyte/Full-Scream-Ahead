@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://le4os2geriju"]
+
+[ext_resource type="Texture2D" uid="uid://cyapc6xji2m0l" path="res://Assets/FullScreamAheadPalette.png" id="1_ffh75"]
+
+[resource]
+albedo_texture = ExtResource("1_ffh75")

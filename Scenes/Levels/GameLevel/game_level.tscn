@@ -7,4 +7,4 @@
 script = ExtResource("1_m8hrs")
 
 [node name="TrainEngine" parent="." unique_id=1815898884 instance=ExtResource("2_440gy")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.556143, -0.07434082, -3.020049)
+transform = Transform3D(0.9999826, 0.0047109285, -0.0035565582, -0.0047229137, 0.9999832, -0.0033685982, 0.0035406265, 0.0033853392, 0.99998796, 4.556143, -0.07434082, -3.020049)
