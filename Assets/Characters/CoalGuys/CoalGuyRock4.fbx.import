@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b01acopkdk5tj"
-path="res://.godot/imported/CoalGuyRock3.fbx-0ce8ad2a79dd7c4ccc2b6dcecf145fa4.scn"
+uid="uid://b8ycbcmsbwfrg"
+path="res://.godot/imported/CoalGuyRock4.fbx-47d2fab1bd25cf78a4e7d982dd664344.scn"
 
 [deps]
 
-source_file="res://Assets/Characters/CoalGuyRock3.fbx"
-dest_files=["res://.godot/imported/CoalGuyRock3.fbx-0ce8ad2a79dd7c4ccc2b6dcecf145fa4.scn"]
+source_file="res://Assets/Characters/CoalGuys/CoalGuyRock4.fbx"
+dest_files=["res://.godot/imported/CoalGuyRock4.fbx-47d2fab1bd25cf78a4e7d982dd664344.scn"]
 
 [params]
 
