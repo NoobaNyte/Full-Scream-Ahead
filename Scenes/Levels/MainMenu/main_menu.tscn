@@ -8,6 +8,30 @@
 [sub_resource type="LabelSettings" id="LabelSettings_esksh"]
 font_size = 150
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uvbvw"]
+content_margin_top = 25.0
+content_margin_bottom = 25.0
+bg_color = Color(0, 0, 0, 0.49019608)
+
+[sub_resource type="LabelSettings" id="LabelSettings_uvbvw"]
+font_size = 38
+
+[sub_resource type="LabelSettings" id="LabelSettings_obgdc"]
+font_size = 64
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xanil"]
+content_margin_left = 25.0
+content_margin_top = 25.0
+content_margin_right = 25.0
+content_margin_bottom = 25.0
+bg_color = Color(0, 0, 0, 0.47058824)
+
+[sub_resource type="LabelSettings" id="LabelSettings_xanil"]
+font_size = 41
+
+[sub_resource type="LabelSettings" id="LabelSettings_1gqke"]
+font_size = 51
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_kxjy1"]
 shader = ExtResource("2_l4hdp")
 shader_parameter/zenith_color = Color(0.54, 0.42, 0.67, 1)
@@ -53,59 +77,225 @@ height = 0.19999999
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_uvbvw"]
 height = 0.19999999
 
-[node name="MainMenu" type="Node3D" unique_id=504007306 node_paths=PackedStringArray("main_menu", "start_game_button", "menu_camera", "main_menu_camera_point", "lobby_menu", "lobby_menu_camera_point", "lobby_menu_back_button", "lobby_menu_start_button")]
+[node name="MainMenu" type="Node3D" unique_id=504007306 node_paths=PackedStringArray("main_menu", "singleplayer_button", "host_lobby_button", "join_code_input", "join_lobby_button", "status_label", "menu_camera", "main_menu_camera_point", "lobby_menu", "lobby_code_label", "lobby_menu_back_button", "host_start_game_button")]
 script = ExtResource("1_ppuas")
 main_menu = NodePath("MainMenuUI/MainMenu")
-start_game_button = NodePath("MainMenuUI/MainMenu/ButtonsContainer/StartGameButton")
+singleplayer_button = NodePath("MainMenuUI/MainMenu/MarginContainer/ButtonsContainer/SingleplayerButton")
+host_lobby_button = NodePath("MainMenuUI/MainMenu/MarginContainer/ButtonsContainer/HostLobbyButton")
+join_code_input = NodePath("MainMenuUI/MainMenu/MarginContainer/ButtonsContainer/JoinLobbyButton/MarginContainer/VBoxContainer/LineEdit")
+join_lobby_button = NodePath("MainMenuUI/MainMenu/MarginContainer/ButtonsContainer/JoinLobbyButton")
+status_label = NodePath("MainMenuUI/MultiplayerStatusContianer/MultiplayerStatusLabel")
 menu_camera = NodePath("Camera/MenuCamera3D")
-main_menu_camera_point = NodePath("Camera/CameraPoints/MainMenuCameraPoint")
+main_menu_camera_point = NodePath("Camera/MainMenuCameraPoint")
 lobby_menu = NodePath("MainMenuUI/LobbyMenu")
-lobby_menu_camera_point = NodePath("Camera/CameraPoints/LobbyMenuCameraPoint")
+lobby_code_label = NodePath("MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer/HBoxContainer/LobbyCodeLabel")
 lobby_menu_back_button = NodePath("MainMenuUI/LobbyMenu/ButtonsContainer/LobbyMenuBackButton")
-lobby_menu_start_button = NodePath("MainMenuUI/LobbyMenu/ButtonsContainer/LobbyMenuStartButton")
+host_start_game_button = NodePath("MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer/HostStartGameButton")
 
 [node name="MainMenuUI" type="CanvasLayer" parent="." unique_id=1830849706]
 
 [node name="MainMenu" type="MarginContainer" parent="MainMenuUI" unique_id=418962413]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_top = 103
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 100
+theme_override_constants/margin_right = 100
 theme_override_constants/margin_bottom = 70
 script = ExtResource("2_kxjy1")
 
 [node name="TitleLabel" type="Label" parent="MainMenuUI/MainMenu" unique_id=2088208303]
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 0
 size_flags_vertical = 0
-text = "Main Menu"
+text = "Full Scream Ahead"
 label_settings = SubResource("LabelSettings_esksh")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ButtonsContainer" type="VBoxContainer" parent="MainMenuUI/MainMenu" unique_id=996287514]
+[node name="MarginContainer" type="MarginContainer" parent="MainMenuUI/MainMenu" unique_id=1939344414]
+layout_mode = 2
+size_flags_vertical = 8
+
+[node name="LeaderboardPanelContainer" type="PanelContainer" parent="MainMenuUI/MainMenu/MarginContainer" unique_id=1648984626]
+custom_minimum_size = Vector2(414.45, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_styles/panel = SubResource("StyleBoxFlat_uvbvw")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainMenuUI/MainMenu/MarginContainer/LeaderboardPanelContainer" unique_id=1492908743]
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_constants/separation = 40
+
+[node name="LeaderboardTitleLabel" type="Label" parent="MainMenuUI/MainMenu/MarginContainer/LeaderboardPanelContainer/VBoxContainer" unique_id=1120494461]
+layout_mode = 2
+text = "LEADERBOARD"
+label_settings = SubResource("LabelSettings_uvbvw")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainMenuUI/MainMenu/MarginContainer/LeaderboardPanelContainer/VBoxContainer" unique_id=384214795]
+layout_mode = 2
+
+[node name="LeaderboardLabel1" type="Label" parent="MainMenuUI/MainMenu/MarginContainer/LeaderboardPanelContainer/VBoxContainer/VBoxContainer" unique_id=752403805]
+modulate = Color(1, 0.84375, 0, 1)
+layout_mode = 2
+text = "#1 PLAYER NAME"
+label_settings = SubResource("LabelSettings_uvbvw")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LeaderboardLabel2" type="Label" parent="MainMenuUI/MainMenu/MarginContainer/LeaderboardPanelContainer/VBoxContainer/VBoxContainer" unique_id=1700978819]
+layout_mode = 2
+text = "#2 PLAYER NAME"
+label_settings = SubResource("LabelSettings_uvbvw")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LeaderboardLabel3" type="Label" parent="MainMenuUI/MainMenu/MarginContainer/LeaderboardPanelContainer/VBoxContainer/VBoxContainer" unique_id=455822668]
+layout_mode = 2
+text = "#3 PLAYER NAME"
+label_settings = SubResource("LabelSettings_uvbvw")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LeaderboardLabel4" type="Label" parent="MainMenuUI/MainMenu/MarginContainer/LeaderboardPanelContainer/VBoxContainer/VBoxContainer" unique_id=1289999885]
+layout_mode = 2
+text = "#4 PLAYER NAME"
+label_settings = SubResource("LabelSettings_uvbvw")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LeaderboardLabel5" type="Label" parent="MainMenuUI/MainMenu/MarginContainer/LeaderboardPanelContainer/VBoxContainer/VBoxContainer" unique_id=545422816]
+layout_mode = 2
+text = "#5 PLAYER NAME"
+label_settings = SubResource("LabelSettings_uvbvw")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ButtonsContainer" type="VBoxContainer" parent="MainMenuUI/MainMenu/MarginContainer" unique_id=996287514]
+custom_minimum_size = Vector2(552.45, 0)
+layout_mode = 2
+size_flags_horizontal = 0
 size_flags_vertical = 8
 theme_override_constants/separation = 24
 
-[node name="StartGameButton" type="Button" parent="MainMenuUI/MainMenu/ButtonsContainer" unique_id=557438485]
+[node name="SingleplayerButton" type="Button" parent="MainMenuUI/MainMenu/MarginContainer/ButtonsContainer" unique_id=557438485]
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
-size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 94
-text = "START GAME"
 
-[node name="SettingsButton" type="Button" parent="MainMenuUI/MainMenu/ButtonsContainer" unique_id=1348539131]
+[node name="SingleplayerLabel" type="Label" parent="MainMenuUI/MainMenu/MarginContainer/ButtonsContainer/SingleplayerButton" unique_id=767405407]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -226.5
+offset_top = -44.0
+offset_right = 226.5
+offset_bottom = 44.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "SINGLEPLAYER"
+label_settings = SubResource("LabelSettings_obgdc")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HostLobbyButton" type="Button" parent="MainMenuUI/MainMenu/MarginContainer/ButtonsContainer" unique_id=826417768]
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
-size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 94
+
+[node name="HostLobbyLabel" type="Label" parent="MainMenuUI/MainMenu/MarginContainer/ButtonsContainer/HostLobbyButton" unique_id=1043450589]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -197.0
+offset_top = -44.0
+offset_right = 197.0
+offset_bottom = 44.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "HOST LOBBY"
+label_settings = SubResource("LabelSettings_obgdc")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="JoinLobbyButton" type="Button" parent="MainMenuUI/MainMenu/MarginContainer/ButtonsContainer" unique_id=369798373]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 94
+
+[node name="MarginContainer" type="MarginContainer" parent="MainMenuUI/MainMenu/MarginContainer/ButtonsContainer/JoinLobbyButton" unique_id=1291291807]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_right = 60
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainMenuUI/MainMenu/MarginContainer/ButtonsContainer/JoinLobbyButton/MarginContainer" unique_id=917963528]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="JoinLobbyLabel" type="Label" parent="MainMenuUI/MainMenu/MarginContainer/ButtonsContainer/JoinLobbyButton/MarginContainer/VBoxContainer" unique_id=1030044239]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "JOIN LOBBY"
+label_settings = SubResource("LabelSettings_obgdc")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LineEdit" type="LineEdit" parent="MainMenuUI/MainMenu/MarginContainer/ButtonsContainer/JoinLobbyButton/MarginContainer/VBoxContainer" unique_id=167701907]
+custom_minimum_size = Vector2(0, 68.75)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 36
+placeholder_text = "Enter ID"
+max_length = 4
+
+[node name="SettingsButton" type="Button" parent="MainMenuUI/MainMenu/MarginContainer/ButtonsContainer" unique_id=1348539131]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 94
+
+[node name="SettingsLabel" type="Label" parent="MainMenuUI/MainMenu/MarginContainer/ButtonsContainer/SettingsButton" unique_id=1304141032]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -147.5
+offset_top = -44.0
+offset_right = 147.5
+offset_bottom = 44.0
+grow_horizontal = 2
+grow_vertical = 2
 text = "SETTINGS"
+label_settings = SubResource("LabelSettings_obgdc")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="LobbyMenu" type="MarginContainer" parent="MainMenuUI" unique_id=147643350]
 anchors_preset = 15
@@ -115,6 +305,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 70
 theme_override_constants/margin_top = 103
+theme_override_constants/margin_right = 70
 theme_override_constants/margin_bottom = 70
 script = ExtResource("2_kxjy1")
 
@@ -141,13 +332,82 @@ mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 94
 text = "BACK"
 
-[node name="LobbyMenuStartButton" type="Button" parent="MainMenuUI/LobbyMenu/ButtonsContainer" unique_id=1135111690]
+[node name="PanelContainer" type="PanelContainer" parent="MainMenuUI/LobbyMenu" unique_id=1120304438]
+custom_minimum_size = Vector2(480.55, 356.9)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_styles/panel = SubResource("StyleBoxFlat_xanil")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainMenuUI/LobbyMenu/PanelContainer" unique_id=1465634475]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer" unique_id=193231709]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 0
+
+[node name="LobbyCodePrefixLabel" type="Label" parent="MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer/HBoxContainer" unique_id=977335118]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Lobby Code: "
+label_settings = SubResource("LabelSettings_xanil")
+
+[node name="LobbyCodeLabel" type="Label" parent="MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer/HBoxContainer" unique_id=681778031]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "DFWQ"
+label_settings = SubResource("LabelSettings_xanil")
+
+[node name="CopyLobbyCodeButton" type="Button" parent="MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer" unique_id=1304913954]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 47
+text = "Copy Lobby Code"
+
+[node name="HostStartGameButton" type="Button" parent="MainMenuUI/LobbyMenu/PanelContainer/VBoxContainer" unique_id=1135111690]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 10
+mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 94
 text = "START"
+
+[node name="MultiplayerStatusContianer" type="HBoxContainer" parent="MainMenuUI" unique_id=337080488]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -201.0
+offset_top = -95.0
+offset_right = 201.0
+offset_bottom = -25.0
+grow_horizontal = 2
+grow_vertical = 0
+size_flags_horizontal = 4
+size_flags_vertical = 8
+theme_override_constants/separation = 0
+
+[node name="MultiplayerStatusPrefixLabel" type="Label" parent="MainMenuUI/MultiplayerStatusContianer" unique_id=1200714449]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+text = "STATUS: "
+label_settings = SubResource("LabelSettings_1gqke")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MultiplayerStatusLabel" type="Label" parent="MainMenuUI/MultiplayerStatusContianer" unique_id=1023128388]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+text = "[status]"
+label_settings = SubResource("LabelSettings_1gqke")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Environment" type="Node3D" parent="." unique_id=1163993973]
 
@@ -177,13 +437,8 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2, 1
 cull_mask = 524287
 current = true
 
-[node name="CameraPoints" type="Node3D" parent="Camera" unique_id=1328834558]
-
-[node name="MainMenuCameraPoint" type="Marker3D" parent="Camera/CameraPoints" unique_id=1681056393]
+[node name="MainMenuCameraPoint" type="Marker3D" parent="Camera" unique_id=1681056393]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6202734, 7.0584507)
-
-[node name="LobbyMenuCameraPoint" type="Marker3D" parent="Camera/CameraPoints" unique_id=1360016119]
-transform = Transform3D(-4.3711385e-08, 0, -0.99999994, 0, 1, 0, 0.99999994, 0, -4.3711385e-08, 2, 1.6202734, 7.0584507)
 
 [node name="MainMenu" type="Node3D" parent="." unique_id=1042902168]
 

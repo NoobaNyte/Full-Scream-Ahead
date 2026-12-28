@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 AudioManager="*uid://ch6flf32t3un7"
 Global="*uid://duniejrwrdt36"
+LobbyManager="*uid://p5sjmgw3t8mm"
 
 [debug]
 
