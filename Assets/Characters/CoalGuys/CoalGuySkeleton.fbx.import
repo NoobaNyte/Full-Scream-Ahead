@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://vb653nreysl6"
-path="res://.godot/imported/CoalGuySkeleton.fbx-3a92d883ca248051e68259fd420ebe9f.scn"
+path="res://.godot/imported/CoalGuySkeleton.fbx-768def219ecf9b731daf7afcde7796c0.scn"
 
 [deps]
 
-source_file="res://Assets/Characters/CoalGuySkeleton.fbx"
-dest_files=["res://.godot/imported/CoalGuySkeleton.fbx-3a92d883ca248051e68259fd420ebe9f.scn"]
+source_file="res://Assets/Characters/CoalGuys/CoalGuySkeleton.fbx"
+dest_files=["res://.godot/imported/CoalGuySkeleton.fbx-768def219ecf9b731daf7afcde7796c0.scn"]
 
 [params]
 

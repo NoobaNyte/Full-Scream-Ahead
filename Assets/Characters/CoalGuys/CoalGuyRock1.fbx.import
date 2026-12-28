@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c4klyvhc0kbgr"
-path="res://.godot/imported/CoalGuyRock2.fbx-0d6a6b5469661f6669ba71f9a4ff4e1b.scn"
+uid="uid://cixyv4vj6fpt"
+path="res://.godot/imported/CoalGuyRock1.fbx-437dd8dad429c009af1dbf8bf2bd2e41.scn"
 
 [deps]
 
-source_file="res://Assets/Characters/CoalGuyRock2.fbx"
-dest_files=["res://.godot/imported/CoalGuyRock2.fbx-0d6a6b5469661f6669ba71f9a4ff4e1b.scn"]
+source_file="res://Assets/Characters/CoalGuys/CoalGuyRock1.fbx"
+dest_files=["res://.godot/imported/CoalGuyRock1.fbx-437dd8dad429c009af1dbf8bf2bd2e41.scn"]
 
 [params]
 
@@ -20,7 +20,7 @@ mesh_library/use_node_names_as_mesh_names=false
 mesh_library/create_categories_from_hierarchy=false
 array_mesh/deduplicate_surfaces=true
 nodes/apply_root_scale=true
-nodes/root_scale=1.0
+nodes/root_scale=0.8
 nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
