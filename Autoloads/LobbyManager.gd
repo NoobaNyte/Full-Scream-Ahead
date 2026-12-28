@@ -3,6 +3,7 @@ extends Node
 signal lobby_created(code: String)
 signal lobby_joined(code: String)
 signal lobby_error(message: String)
+signal host_disconnected(reason: String)
 signal player_count_changed(count: int)
 
 @export var firebase_url: String = "https://full-scream-ahead-default-rtdb.firebaseio.com/"
@@ -33,6 +34,7 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(_on_server_disconnected)
 
 
 func _process(delta: float) -> void:
@@ -115,6 +117,7 @@ func join_lobby(raw_code: String) -> void:
 		return
 
 	multiplayer.multiplayer_peer = _rtc_mp
+	connected_peers = [1, my_peer_id]
 
 	# 3. Create WebRTC connection to the host (peer 1)
 	var pc: WebRTCPeerConnection = _create_peer_connection(1)
@@ -142,7 +145,8 @@ func join_lobby(raw_code: String) -> void:
 
 
 func leave_lobby() -> void:
-	if not current_code.is_empty() and is_host:
+	if not current_code.is_empty() and is_host and multiplayer.multiplayer_peer != null:
+		_rpc_host_closed_lobby.rpc("Host left the lobby.")
 		_http_request(HTTPClient.METHOD_DELETE, "/lobbies/%s.json" % current_code, null)
 
 	for peer_id in _peers.keys():
@@ -159,7 +163,6 @@ func leave_lobby() -> void:
 	is_host = false
 	my_peer_id = 0
 	connected_peers.clear()
-
 	_client_answer_applied = false
 	_added_ice_keys.clear()
 
@@ -266,14 +269,28 @@ func _generate_code(length: int) -> String:
 func _on_peer_connected(id: int) -> void:
 	if not connected_peers.has(id):
 		connected_peers.append(id)
-	player_count_changed.emit(connected_peers.size())
+
+	if is_host:
+		connected_peers.sort()
+		_rpc_sync_peer_list.rpc(connected_peers)
+	else:
+		player_count_changed.emit(connected_peers.size())
 
 
 func _on_peer_disconnected(id: int) -> void:
 	connected_peers.erase(id)
 	if _peers.has(id):
 		_peers.erase(id)
-	player_count_changed.emit(connected_peers.size())
+
+	# If the host (peer 1) dropped, kick ourselves back to main menu
+	if not is_host and id == 1:
+		_handle_host_lost("Host disconnected.")
+		return
+
+	if is_host:
+		_rpc_sync_peer_list.rpc(connected_peers)
+	else:
+		player_count_changed.emit(connected_peers.size())
 
 
 func _on_connected_to_server() -> void:
@@ -310,3 +327,26 @@ func _http_request(method: int, path: String, body: Variant) -> bool:
 	var response: Array = await http.request_completed
 	http.queue_free()
 	return response[1] >= 200 and response[1] < 300
+
+func _on_server_disconnected() -> void:
+	if not is_host:
+		_handle_host_lost("Host disconnected.")
+
+
+func _handle_host_lost(reason: String) -> void:
+	leave_lobby()
+	host_disconnected.emit(reason)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_sync_peer_list(peers: Array) -> void:
+	var typed_peers: Array[int] = []
+	for p in peers:
+		typed_peers.append(int(p))
+	connected_peers = typed_peers
+	player_count_changed.emit(connected_peers.size())
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_host_closed_lobby(reason: String) -> void:
+	_handle_host_lost(reason)

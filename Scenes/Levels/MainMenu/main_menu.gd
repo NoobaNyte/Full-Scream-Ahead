@@ -55,6 +55,7 @@ func _ready() -> void:
 	LobbyManager.lobby_joined.connect(_on_lobby_joined)
 	LobbyManager.lobby_error.connect(_on_lobby_error)
 	LobbyManager.player_count_changed.connect(_on_player_count_changed)
+	LobbyManager.host_disconnected.connect(_on_host_disconnected)
 
 	# Position camera statically at the main menu point immediately on startup
 	if menu_camera != null and main_menu_camera_point != null:
@@ -118,28 +119,37 @@ func _attempt_join(code: String) -> void:
 
 func _on_lobby_created(code: String) -> void:
 	if lobby_code_label != null:
-		lobby_code_label.text = "CODE: %s" % code
+		lobby_code_label.text = code
 	if host_start_game_button != null:
 		host_start_game_button.visible = true
 	if status_label != null:
 		status_label.text = ""
 
-	# Immediately spawn the host on Player1Point
 	_sync_lobby_players()
 	_switch_ui(MenuState.LOBBY_MENU, main_menu, lobby_menu)
 
 
 func _on_lobby_joined(code: String) -> void:
 	if lobby_code_label != null:
-		lobby_code_label.text = "CODE: %s" % code
+		lobby_code_label.text = code
 	if host_start_game_button != null:
 		host_start_game_button.visible = false
 	if status_label != null:
 		status_label.text = ""
 
-	# Populate any players currently known on join
 	_sync_lobby_players()
 	_switch_ui(MenuState.LOBBY_MENU, main_menu, lobby_menu)
+
+
+func _on_host_disconnected(reason: String) -> void:
+	if player_point_manager != null:
+		player_point_manager.clear_players()
+
+	if status_label != null:
+		status_label.text = reason
+
+	if current_state != MenuState.MAIN_MENU:
+		_switch_ui(MenuState.MAIN_MENU, lobby_menu, main_menu)
 
 
 func _on_player_count_changed(_count: int) -> void:
