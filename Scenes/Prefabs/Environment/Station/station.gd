@@ -2,11 +2,14 @@ class_name Station
 extends Node3D
 
 signal lever_pulled(station: Station)
+signal train_entered_brake_zone(station: Station, body: Node3D)
 
 @export_group("Station References")
 ## the rotating mesh / body of the gate
 @export var gate_node: Node3D
-@export var gate_open_rotation_deg: Vector3 = Vector3(0.0, 0.0, 0.0) # Adjust axis to match your gate hinge
+@export var brake_zone: Area3D
+@export var spawn_points_parent: Node3D # Assign PlayerSpawnPoints Node3D
+@export var gate_open_rotation_deg: Vector3 = Vector3(0.0, 0.0, 80.0)
 ## how long it takes to open the gate once open_gate function is run
 @export var gate_open_duration: float = 0.75
 
@@ -22,6 +25,33 @@ func _ready() -> void:
 	if gate_node != null:
 		_closed_rot_deg = gate_node.rotation_degrees
 
+	if brake_zone != null:
+		brake_zone.body_entered.connect(_on_brake_zone_body_entered)
+		brake_zone.area_entered.connect(_on_brake_zone_area_entered)
+
+
+## Returns the global transform for Player 1..4 (1-indexed: slot 1 = Player1SpawnPoint)
+func get_player_spawn_transform(player_slot: int) -> Transform3D:
+	var clamped_slot := clampi(player_slot, 1, 4)
+	var parent := spawn_points_parent if spawn_points_parent != null else get_node_or_null("PlayerSpawnPoints")
+	if parent != null:
+		var marker := parent.get_node_or_null("Player%dSpawnPoint" % clamped_slot) as Marker3D
+		if marker != null:
+			return marker.global_transform
+	return global_transform
+
+
+func _on_brake_zone_body_entered(body: Node3D) -> void:
+	# Destination stations only (don't auto-brake at the Start station while departing)
+	if is_start:
+		return
+	train_entered_brake_zone.emit(self, body)
+
+
+func _on_brake_zone_area_entered(area: Area3D) -> void:
+	if is_start:
+		return
+	train_entered_brake_zone.emit(self, area)
 
 ## when the player pulls the station lever, call this func
 ## add an @export for a Station var type and assign the station to it in inspector
@@ -30,7 +60,6 @@ func pull_lever() -> void:
 		return
 	_lever_used = true
 	lever_pulled.emit(self)
-
 
 ## after the lever is pulled, the next stops environment and station befin to generate.
 ## this is automatically called by game_level.gd once the next reachable stop(s) & terrain finish generating for all players

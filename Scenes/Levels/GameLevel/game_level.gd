@@ -13,9 +13,23 @@ signal generation_completed
 @export var stops: Array[StopConfig] = []
 @export var final_stop: StopConfig
 
-@export_group("PEAK Fog")
+@export_group("Fog")
 @export var clear_fog_density: float = 0.0028
 @export var peak_fog_density: float = 0.085
+
+@export_group("Players & Spawning")
+@export var players_container: Node3D # Assign the `Players` Node3D
+@export var player_scene: PackedScene # Same prefab added to MultiplayerSpawner's Auto Spawn List
+@export var auto_brake_duration: float = 2.4 # How long the train takes to screech to a halt
+
+## Manually add player nodes (or peer IDs) here to mark them as left behind.
+## When the train finishes auto-braking at a station, they teleport back to their spawn point.
+var left_behind_players: Array[Node3D] = []
+
+var _players_by_peer_id: Dictionary = {} # peer_id (int) -> player Node3D
+var _player_slots: Dictionary = {} # peer_id (int) -> slot 1..4
+var _players_spawned: bool = false
+var _is_auto_braking: bool = false
 
 var is_generation_complete: bool = false
 var run_map: RunMap = RunMap.new()
@@ -83,19 +97,22 @@ func _load_stop_node(node_id: int) -> void:
 		var end_dist := start_dist + stop_generator.stop_length
 
 		if is_start:
-			# Initial load: spawn BOTH the Starting Station and the first Destination Stop Station
 			var start_st := stop_generator.spawn_station_at_distance(start_dist, node_id, true, false)
 			if start_st != null:
 				start_st.lever_pulled.connect(_on_station_lever_pulled)
+				# Only spawn players once, on the initial Start Station when GameLevel initializes
+				if not _players_spawned:
+					_spawn_all_players(start_st)
 
 			var dest_st := stop_generator.spawn_station_at_distance(end_dist, node_id, false, is_final)
 			if dest_st != null:
 				dest_st.lever_pulled.connect(_on_station_lever_pulled)
+				dest_st.train_entered_brake_zone.connect(_on_train_entered_brake_zone)
 		else:
-			# All subsequent stops: spawn 1 station at the destination end
 			var dest_st := stop_generator.spawn_station_at_distance(end_dist, node_id, false, is_final)
 			if dest_st != null:
 				dest_st.lever_pulled.connect(_on_station_lever_pulled)
+				dest_st.train_entered_brake_zone.connect(_on_train_entered_brake_zone)
 
 		# Position the WebGL shader fog wall beyond the destination station
 		var fog_z := - (stop_generator.stop_length + stop_generator.fog_margin_past_station)
@@ -186,3 +203,86 @@ func _tween_fog(target_density: float, duration: float) -> void:
 	env.fog_enabled = true
 	var tw := create_tween()
 	tw.tween_property(env, "fog_density", target_density, duration)
+
+func _spawn_all_players(start_station: Station) -> void:
+	if _players_spawned or players_container == null or player_scene == null:
+		return
+	_players_spawned = true
+
+	# Only server/host spawns into the MultiplayerSpawner-watched container
+	if not _is_host_or_singleplayer():
+		return
+
+	var peer_ids: Array[int] = [1] # Host is always peer 1
+	if multiplayer.multiplayer_peer != null and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+		for id in multiplayer.get_peers():
+			peer_ids.append(int(id))
+	peer_ids.sort()
+
+	for i in range(peer_ids.size()):
+		var peer_id := peer_ids[i]
+		var slot := clampi(i + 1, 1, 4) # 1..4 -> Player1SpawnPoint..Player4SpawnPoint
+
+		var player := player_scene.instantiate() as Node3D
+		if player == null:
+			continue
+
+		player.name = "Player_%d" % peer_id
+		players_container.add_child(player, true)
+		player.global_transform = start_station.get_player_spawn_transform(slot)
+		player.set_multiplayer_authority(peer_id)
+
+		_players_by_peer_id[peer_id] = player
+		_player_slots[peer_id] = slot
+
+func _on_train_entered_brake_zone(station: Station, _body: Node3D) -> void:
+	if _is_auto_braking or _is_at_station or consist == null:
+		return
+
+	_is_auto_braking = true
+	var target_dist := stop_generator.reverse_margin_behind_start + stop_generator.stop_length + consist.total_length() * 0.5
+
+	# Smoothly screech the train to a halt aligned directly with the station
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(consist, "throttle", 0.0, 0.25)
+	tw.tween_property(consist, "speed", 0.0, auto_brake_duration) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(consist, "front_distance", target_dist, auto_brake_duration) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+	tw.chain().tween_callback(func() -> void:
+		_is_auto_braking = false
+		_on_train_stopped_at_station(station)
+	)
+
+
+func _on_train_stopped_at_station(station: Station) -> void:
+	arrive_at_station()
+	_teleport_left_behind_players(station)
+
+
+func _teleport_left_behind_players(station: Station) -> void:
+	if left_behind_players.is_empty():
+		return
+
+	for player in left_behind_players:
+		if player == null or not is_instance_valid(player):
+			continue
+
+		var peer_id := player.get_multiplayer_authority()
+		var slot: int = int(_player_slots.get(peer_id, 1))
+		var target_xf := station.get_player_spawn_transform(slot)
+
+		if multiplayer.multiplayer_peer != null and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
+			_rpc_teleport_player.rpc(player.get_path(), target_xf)
+		else:
+			player.global_transform = target_xf
+
+	left_behind_players.clear()
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_teleport_player(player_path: NodePath, target_xf: Transform3D) -> void:
+	var p := get_node_or_null(player_path) as Node3D
+	if p != null:
+		p.global_transform = target_xf
