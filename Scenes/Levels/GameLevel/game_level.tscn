@@ -16,7 +16,7 @@
 [ext_resource type="Material" uid="uid://b774tfd1084dl" path="res://Assets/Materials/Tracks/ballast_material.tres" id="13_wu7c8"]
 [ext_resource type="Script" uid="uid://dx3ytkam7glt2" path="res://Scenes/Levels/GameLevel/Scripts/map_overlay.gd" id="14_pjn1n"]
 
-[sub_resource type="Resource" id="Resource_x7vc7"]
+[sub_resource type="Resource" id="Resource_rjq33"]
 script = ExtResource("2_x7vc7")
 display_name = "Tutorial"
 metadata/_custom_type_script = "uid://q4a740omgtd2"
@@ -69,7 +69,7 @@ stop_generator = NodePath("StopGenerator")
 consist = NodePath("consist")
 map_overlay = NodePath("MapOverlay/MapOverlay")
 world_environment = NodePath("Environment/WorldEnvironment")
-stops = Array[ExtResource("2_x7vc7")]([SubResource("Resource_x7vc7"), SubResource("Resource_p5x17"), SubResource("Resource_ykakb"), SubResource("Resource_x7h15")])
+stops = Array[ExtResource("2_x7vc7")]([SubResource("Resource_rjq33"), SubResource("Resource_p5x17"), SubResource("Resource_ykakb"), SubResource("Resource_x7h15")])
 final_stop = SubResource("Resource_pjn1n")
 
 [node name="consist" type="Node3D" parent="." unique_id=1828117539 node_paths=PackedStringArray("track")]
@@ -159,8 +159,8 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 544.0
-offset_right = -544.0
+offset_left = 553.0
+offset_right = -553.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("14_pjn1n")

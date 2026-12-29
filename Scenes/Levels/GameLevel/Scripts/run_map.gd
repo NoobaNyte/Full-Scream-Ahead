@@ -16,6 +16,7 @@ extends RefCounted
 var run_seed: int = 0
 var layers: Array = []
 var nodes_by_id: Dictionary = {}
+var start_node_id: int = -1
 var current_node_id: int = 0
 var final_node_id: int = -1
 
@@ -29,7 +30,29 @@ func generate(seed_val: int, stop_configs: Array[StopConfig], final_config: Stop
 	rng.seed = seed_val
 	var next_id := 0
 
-	# 1. Create nodes for each StopConfig tier
+	# 0. Create the guaranteed single Start Station layer (layer 0)
+	var start_biome := StopGenerator.Biome.DESERT
+	if not stop_configs.is_empty() and not stop_configs[0].allowed_biomes.is_empty():
+		start_biome = stop_configs[0].allowed_biomes[rng.randi_range(0, stop_configs[0].allowed_biomes.size() - 1)]
+
+	var start_node := {
+		"id": next_id,
+		"layer": 0,
+		"index": 0,
+		"biome": start_biome,
+		"time_limit": 0.0, # Starting station (no timer pressure until departure)
+		"is_start": true,
+		"is_final": false,
+		"next": [],
+		"fork_t": 0.5,
+		"stop_seed": rng.randi(),
+	}
+	nodes_by_id[next_id] = start_node
+	start_node_id = next_id
+	layers.append([start_node])
+	next_id += 1
+
+	# 1. Create nodes for each StopConfig tier (shifted by +1 layer index)
 	for layer_idx in range(stop_configs.size()):
 		var cfg := stop_configs[layer_idx]
 		var count := rng.randi_range(mini(cfg.min_stop_count, cfg.max_stop_count), maxi(cfg.min_stop_count, cfg.max_stop_count))
@@ -42,10 +65,11 @@ func generate(seed_val: int, stop_configs: Array[StopConfig], final_config: Stop
 
 			var node_data := {
 				"id": next_id,
-				"layer": layer_idx,
+				"layer": layer_idx + 1,
 				"index": j,
 				"biome": biome,
 				"time_limit": cfg.time_limit_seconds,
+				"is_start": false,
 				"is_final": false,
 				"next": [],
 				"fork_t": rng.randf_range(0.33, 0.80),
@@ -68,6 +92,7 @@ func generate(seed_val: int, stop_configs: Array[StopConfig], final_config: Stop
 		"index": 0,
 		"biome": final_biome,
 		"time_limit": final_config.time_limit_seconds if final_config != null else 120.0,
+		"is_start": false,
 		"is_final": true,
 		"next": [],
 		"fork_t": 0.5,
@@ -84,7 +109,6 @@ func generate(seed_val: int, stop_configs: Array[StopConfig], final_config: Stop
 		var curr_n := curr.size()
 		var nxt_n := nxt.size()
 
-		# Special case: final layer has 1 node -> everything connects directly (no fork)
 		if nxt_n == 1:
 			for c in curr:
 				c["next"] = [nxt[0]["id"]]
@@ -95,18 +119,14 @@ func generate(seed_val: int, stop_configs: Array[StopConfig], final_config: Stop
 
 		for i in range(curr_n):
 			var c: Dictionary = curr[i]
-			# Normalized target index in the next layer so left stays left and right stays right
 			var ideal := 0
 			if curr_n > 1:
 				ideal = roundi((float(i) / float(curr_n - 1)) * float(nxt_n - 1))
-			else:
-				ideal = 0
 
 			var primary := clampi(maxi(ideal, last_target_idx), 0, nxt_n - 1)
 			var targets: Array[int] = [nxt[primary]["id"]]
 			reached[primary] = true
 
-			# Optionally fork to the immediate right neighbor (never skips across the web)
 			var can_fork := (primary + 1 < nxt_n)
 			var must_fork := (curr_n == 1 and nxt_n >= 2)
 			if can_fork and (must_fork or rng.randf() < 0.55):
@@ -116,7 +136,6 @@ func generate(seed_val: int, stop_configs: Array[StopConfig], final_config: Stop
 			c["next"] = targets
 			last_target_idx = primary
 
-		# Guarantee every node in `nxt` has at least one incoming path
 		for j in range(nxt_n):
 			if not reached.has(j):
 				var closest_i := 0
@@ -126,12 +145,11 @@ func generate(seed_val: int, stop_configs: Array[StopConfig], final_config: Stop
 				var owner_next: Array = owner["next"]
 				if owner_next.size() < 2 and not owner_next.has(nxt[j]["id"]):
 					owner_next.append(nxt[j]["id"])
-					# Keep left-to-right ordering
 					owner_next.sort_custom(func(a: int, b: int) -> bool:
 						return nodes_by_id[a]["index"] < nodes_by_id[b]["index"]
 					)
 
-	current_node_id = layers[0][0]["id"] if not layers.is_empty() and not layers[0].is_empty() else -1
+	current_node_id = start_node_id
 
 
 func get_node_data(node_id: int) -> Dictionary:

@@ -34,8 +34,8 @@ func _draw() -> void:
 	# Subtle dark backdrop
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.06, 0.05, 0.04, 0.85))
 
-	var layer_count := _run_map.layers.size()
-	var margin_x := 110.0
+	var layer_count: int = _run_map.layers.size()
+	var margin_x := 160.0 # Increased left/right padding
 	var margin_y := 80.0
 	var usable_w := size.x - margin_x * 2.0
 	var usable_h := size.y - margin_y * 2.0
@@ -100,14 +100,18 @@ func _draw() -> void:
 			var id: int = int(node_data["id"])
 			var pos: Vector2 = node_positions[id]
 			var is_curr: bool = (id == _run_map.current_node_id)
-			var is_final: bool = node_data["is_final"]
+			var is_start: bool = bool(node_data.get("is_start", false))
+			var is_final: bool = bool(node_data.get("is_final", false))
 
-			var radius := 18.0 if is_final else (15.0 if is_curr else 11.0)
-			var col := Color(0.9, 0.25, 0.2) if is_final else _biome_color(node_data["biome"])
+			var radius := 18.0 if (is_final or is_start) else (15.0 if is_curr else 11.0)
+			var col := _biome_color(int(node_data["biome"]))
+			if is_final:
+				col = Color(0.9, 0.25, 0.2)
+			elif is_start:
+				col = Color(0.28, 0.8, 0.45)
 
 			draw_circle(pos, radius + 3.0, Color.WHITE if is_curr else Color(0.15, 0.12, 0.1))
 			draw_circle(pos, radius, col)
-
 
 func _biome_color(biome: int) -> Color:
 	match biome:
