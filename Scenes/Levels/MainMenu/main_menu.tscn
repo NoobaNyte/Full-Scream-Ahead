@@ -16,11 +16,14 @@ content_margin_top = 25.0
 content_margin_bottom = 25.0
 bg_color = Color(0, 0, 0, 0.49019608)
 
-[sub_resource type="LabelSettings" id="LabelSettings_uvbvw"]
+[sub_resource type="LabelSettings" id="LabelSettings_x4bcx"]
 font_size = 38
 
+[sub_resource type="LabelSettings" id="LabelSettings_uvbvw"]
+font_size = 32
+
 [sub_resource type="LabelSettings" id="LabelSettings_obgdc"]
-font_size = 64
+font_size = 48
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xanil"]
 content_margin_left = 35.0
@@ -36,7 +39,7 @@ font_size = 41
 font_size = 36
 
 [sub_resource type="LabelSettings" id="LabelSettings_1gqke"]
-font_size = 51
+font_size = 41
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_xanil"]
 shader = ExtResource("2_l4hdp")
@@ -103,7 +106,6 @@ lobby_player_scene = ExtResource("5_xanil")
 [node name="MainMenuUI" type="CanvasLayer" parent="." unique_id=1830849706]
 
 [node name="MainMenu" type="MarginContainer" parent="MainMenuUI" unique_id=418962413]
-visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -139,17 +141,18 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_uvbvw")
 [node name="VBoxContainer" type="VBoxContainer" parent="MainMenuUI/MainMenu/MarginContainer/LeaderboardPanelContainer" unique_id=1492908743]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 40
+theme_override_constants/separation = 23
 
 [node name="LeaderboardTitleLabel" type="Label" parent="MainMenuUI/MainMenu/MarginContainer/LeaderboardPanelContainer/VBoxContainer" unique_id=1120494461]
 layout_mode = 2
 text = "LEADERBOARD"
-label_settings = SubResource("LabelSettings_uvbvw")
+label_settings = SubResource("LabelSettings_x4bcx")
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MainMenuUI/MainMenu/MarginContainer/LeaderboardPanelContainer/VBoxContainer" unique_id=384214795]
 layout_mode = 2
+theme_override_constants/separation = 10
 
 [node name="LeaderboardLabel1" type="Label" parent="MainMenuUI/MainMenu/MarginContainer/LeaderboardPanelContainer/VBoxContainer/VBoxContainer" unique_id=752403805]
 modulate = Color(1, 0.84375, 0, 1)
@@ -307,6 +310,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="LobbyMenu" type="MarginContainer" parent="MainMenuUI" unique_id=147643350 node_paths=PackedStringArray("copy_lobby_code_button", "copy_lobby_code_button_label", "lobby_code_label")]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -414,22 +418,22 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -201.0
-offset_top = -95.0
-offset_right = 201.0
-offset_bottom = -25.0
+offset_left = -348.0
+offset_top = -57.0
+offset_right = 348.0
 grow_horizontal = 2
 grow_vertical = 0
 size_flags_horizontal = 4
 size_flags_vertical = 8
 theme = ExtResource("4_1gqke")
 theme_override_constants/separation = 0
+alignment = 1
 
 [node name="MultiplayerStatusPrefixLabel" type="Label" parent="MainMenuUI/MultiplayerStatusContianer" unique_id=1200714449]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 8
-text = "STATUS: "
+text = "MULTIPLAYER STATUS: "
 label_settings = SubResource("LabelSettings_1gqke")
 horizontal_alignment = 1
 vertical_alignment = 1
