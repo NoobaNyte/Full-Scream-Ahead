@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://b2qwth5j77y5a"]
+
+[ext_resource type="PackedScene" uid="uid://wl4rtf8lrrwj" path="res://Scenes/Prefabs/Player/player.tscn" id="1_ss4xl"]
+[ext_resource type="PackedScene" uid="uid://bp1wgl1sthpuh" path="res://Scenes/Prefabs/Objects/Lever.tscn" id="2_ytf4i"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ss4xl"]
+size = Vector3(4.477051, 3.5634766, 2.8583984)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pg1hx"]
+size = Vector3(48.4209, 0.23583984, 55.322754)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ss4xl"]
+size = Vector3(47.668335, 1, 55.37433)
+
+[node name="TestLevel" type="Node3D" unique_id=1249641161]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=227109532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.327057, 2.3017511, -1.6598454)
+mesh = SubResource("BoxMesh_ss4xl")
+
+[node name="Player" parent="." unique_id=1294814921 instance=ExtResource("1_ss4xl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11747122, 0, 0.80035424)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1217523320]
+transform = Transform3D(-1, -8.486273e-08, -2.1001398e-08, 0, -0.240228, 0.9707165, -8.742278e-08, 0.9707165, 0.240228, 10.38916, -0.38208008, -120.55481)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=137018365]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=1569212024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9470387, -0.2209549, -15.259842)
+mesh = SubResource("BoxMesh_pg1hx")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1271897640]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.564392, -0.38208008, -15.39328)
+shape = SubResource("BoxShape3D_ss4xl")
+
+[node name="Lever" parent="." unique_id=1530308039 instance=ExtResource("2_ytf4i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3884215, 0.75934327, -2.812974)
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=1703014106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015792847, 0.9598355, -19.357422)
+mesh = SubResource("BoxMesh_ss4xl")
