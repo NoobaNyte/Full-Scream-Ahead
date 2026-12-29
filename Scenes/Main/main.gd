@@ -71,14 +71,16 @@ func load_level(scene_path: String, fade_in_time: float = 0.5, fade_out_time: fl
 	level_container.add_child(next_level)
 	_current_level = next_level
 
-	# Connect menu signal if this is the MainMenu
 	if next_level is MainMenu and next_level.has_signal("start_game_requested"):
 		next_level.start_game_requested.connect(_on_start_game_requested)
 
-	# Wait 1 frame for _ready / procedural terrain generation to finish behind the loading screen
-	await get_tree().process_frame
+	# Exception: when loading GameLevel, hold the loading screen until generation finishes
+	if next_level.has_signal("generation_completed"):
+		if not next_level.get("is_generation_complete"):
+			await next_level.generation_completed
+	else:
+		await get_tree().process_frame
 
-	# 4. Fade out the loading screen
 	if fade_out_time > 0.0:
 		await loading_screen.fade_out(loading_screen, fade_out_time)
 	else:

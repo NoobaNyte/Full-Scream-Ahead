@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" uid="uid://xddrwe6iyqq7" path="res://Scenes/Levels/GameLevel/game_level.gd" id="1_m8hrs"]
 [ext_resource type="Script" uid="uid://bwak1yip1qdhl" path="res://Scenes/Prefabs/Train/consist.gd" id="2_440gy"]
+[ext_resource type="Script" uid="uid://q4a740omgtd2" path="res://Scenes/Levels/GameLevel/Scripts/stop_config.gd" id="2_x7vc7"]
 [ext_resource type="PackedScene" uid="uid://do1pnsv8uc7hx" path="res://Scenes/Prefabs/Train/Cars/Engine.tscn" id="3_tieuk"]
 [ext_resource type="Script" uid="uid://og16ikk0csb5" path="res://Scenes/Prefabs/Train/debug_controls.gd" id="4_imgta"]
-[ext_resource type="Script" uid="uid://balmn58nsdop7" path="res://Scenes/Levels/GameLevel/stop_generator.gd" id="4_xgvoe"]
+[ext_resource type="Script" uid="uid://balmn58nsdop7" path="res://Scenes/Levels/GameLevel/Scripts/stop_generator.gd" id="4_xgvoe"]
 [ext_resource type="Material" uid="uid://b132c4m5i3g2b" path="res://Assets/Materials/Environment/snow_cliff_material.tres" id="5_tw2c8"]
 [ext_resource type="Material" uid="uid://c23xme6bhclbr" path="res://Assets/Materials/Environment/desert_ground_material.tres" id="5_x0mh6"]
 [ext_resource type="Material" uid="uid://cds0mtt0dry3v" path="res://Assets/Materials/Environment/plains_ground_material.tres" id="7_0c2lq"]
@@ -13,6 +14,37 @@
 [ext_resource type="Material" uid="uid://dv4rs5kbx21ic" path="res://Assets/Materials/Environment/plains_grass_material.tres" id="10_aq2p5"]
 [ext_resource type="Material" uid="uid://ckeimcnrnu222" path="res://Assets/Materials/Tracks/ties_material.tres" id="10_ytd0e"]
 [ext_resource type="Material" uid="uid://b774tfd1084dl" path="res://Assets/Materials/Tracks/ballast_material.tres" id="13_wu7c8"]
+[ext_resource type="Script" uid="uid://dx3ytkam7glt2" path="res://Scenes/Levels/GameLevel/Scripts/map_overlay.gd" id="14_pjn1n"]
+
+[sub_resource type="Resource" id="Resource_x7vc7"]
+script = ExtResource("2_x7vc7")
+display_name = "Tutorial"
+metadata/_custom_type_script = "uid://q4a740omgtd2"
+
+[sub_resource type="Resource" id="Resource_p5x17"]
+script = ExtResource("2_x7vc7")
+display_name = "Stop 1"
+min_stop_count = 2
+max_stop_count = 2
+metadata/_custom_type_script = "uid://q4a740omgtd2"
+
+[sub_resource type="Resource" id="Resource_ykakb"]
+script = ExtResource("2_x7vc7")
+display_name = "Stop 2"
+min_stop_count = 3
+max_stop_count = 4
+metadata/_custom_type_script = "uid://q4a740omgtd2"
+
+[sub_resource type="Resource" id="Resource_x7h15"]
+script = ExtResource("2_x7vc7")
+display_name = "Stop 3"
+min_stop_count = 2
+max_stop_count = 4
+metadata/_custom_type_script = "uid://q4a740omgtd2"
+
+[sub_resource type="Resource" id="Resource_pjn1n"]
+script = ExtResource("2_x7vc7")
+metadata/_custom_type_script = "uid://q4a740omgtd2"
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_x7vc7"]
 
@@ -31,10 +63,14 @@ sky = SubResource("Sky_imgta")
 
 [sub_resource type="Curve3D" id="Curve3D_xgvoe"]
 
-[node name="GameLevel" type="Node3D" unique_id=313613778 node_paths=PackedStringArray("stop_generator")]
+[node name="GameLevel" type="Node3D" unique_id=313613778 node_paths=PackedStringArray("stop_generator", "consist", "map_overlay", "world_environment")]
 script = ExtResource("1_m8hrs")
 stop_generator = NodePath("StopGenerator")
-override_biome = 1
+consist = NodePath("consist")
+map_overlay = NodePath("MapOverlay/MapOverlay")
+world_environment = NodePath("Environment/WorldEnvironment")
+stops = Array[ExtResource("2_x7vc7")]([SubResource("Resource_x7vc7"), SubResource("Resource_p5x17"), SubResource("Resource_ykakb"), SubResource("Resource_x7h15")])
+final_stop = SubResource("Resource_pjn1n")
 
 [node name="consist" type="Node3D" parent="." unique_id=1828117539 node_paths=PackedStringArray("track")]
 transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 0, 0)
@@ -45,9 +81,10 @@ track = NodePath("../StopGenerator/TrackPath")
 transform = Transform3D(0.27, 0, 0, 0, 0.27, 0, 0, 0, 0.27, 0, 0, 0)
 ride_height = 0.0
 
-[node name="DebugControls" type="Node" parent="consist/TrainCar" unique_id=1578363579 node_paths=PackedStringArray("consist")]
+[node name="DebugControls" type="Node" parent="consist/TrainCar" unique_id=1578363579 node_paths=PackedStringArray("consist", "game_level")]
 script = ExtResource("4_imgta")
 consist = NodePath("../..")
+game_level = NodePath("../../..")
 
 [node name="Camera3D" type="Camera3D" parent="consist/TrainCar" unique_id=393778977]
 transform = Transform3D(-1, 2.7884314e-08, -8.2856545e-08, 0, 0.9477685, 0.31895933, 8.742278e-08, 0.31895936, -0.9477684, 0, 20.51982, -28.570404)
@@ -114,3 +151,16 @@ multimesh = SubResource("MultiMesh_xgvoe")
 
 [node name="TrackPath" type="Path3D" parent="StopGenerator" unique_id=1200760569]
 curve = SubResource("Curve3D_xgvoe")
+
+[node name="MapOverlay" type="CanvasLayer" parent="." unique_id=701188252]
+
+[node name="MapOverlay" type="Control" parent="MapOverlay" unique_id=378661424]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 544.0
+offset_right = -544.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("14_pjn1n")
