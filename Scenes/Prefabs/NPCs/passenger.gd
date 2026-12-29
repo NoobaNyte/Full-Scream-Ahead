@@ -31,7 +31,7 @@ func _physics_process(delta: float) -> void:
  
 	match state:
 		State.RIDING:
-			global_transform = car.global_transform * _local
+			global_transform = car.global_transform.orthonormalized() * _local
 			mood = move_toward(mood, 70.0, delta)   # slowly calms down
 			if car.consist.is_derailed:
 				release(Vector3.UP * 5.0)
@@ -55,7 +55,7 @@ func _ride(new_car: TrainCar) -> void:
 	car = new_car
 	state = State.RIDING
 	freeze = true
-	var local := car.global_transform.affine_inverse() * global_transform
+	var local := car.global_transform.orthonormalized().affine_inverse() * global_transform
 	_local = Transform3D(Basis(Vector3.UP, local.basis.get_euler().y), local.origin)
 	_play("idle")
  
@@ -92,7 +92,7 @@ func fare() -> int:
 ## True if standing on, or held near, a car still joined to an engine.
 func is_aboard() -> bool:
 	for c: TrainCar in get_tree().get_nodes_in_group("cars"):
-		var p := c.to_local(global_position)
+		var p := c.global_transform.orthonormalized().affine_inverse() * global_position
 		if absf(p.x) < 3.0 and absf(p.z) < c.length * 0.5 and p.y > -1.0 and p.y < 4.0:
 			return c.consist.has_engine()
 	return false

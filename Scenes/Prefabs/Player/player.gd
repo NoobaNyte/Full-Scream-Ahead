@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## WASD move, Space jump, left click grab/drop, right click throw, E use.
  
 @export var speed := 5.0
-@export var jump_velocity := 4.5
+@export var jump_velocity := 5.5
 @export var throw_speed := 8.0
 @export var mouse_sensitivity := 0.0025
  

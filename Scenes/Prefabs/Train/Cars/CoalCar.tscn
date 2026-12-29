@@ -23,40 +23,40 @@ script = ExtResource("1_q15vl")
 is_engine = true
 
 [node name="WallCollider2" type="CollisionShape3D" parent="." unique_id=530762412]
-transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 3.8900335, 1.7326374, -0.28617638)
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 3.8900335, 2.052618, -0.28617638)
 shape = SubResource("BoxShape3D_bufl8")
 
 [node name="WallCollider" type="CollisionShape3D" parent="." unique_id=1684542098]
-transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, -4.0586376, 1.8145962, -0.2914641)
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, -4.0586376, 2.1345768, -0.2914641)
 shape = SubResource("BoxShape3D_h1we2")
 
 [node name="FloorCollider" type="CollisionShape3D" parent="." unique_id=1997800352]
-transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 0.005706544, -0.1321373, -0.22388285)
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 0.005706544, 0.18784332, -0.22388285)
 shape = SubResource("BoxShape3D_kpm5c")
 
 [node name="Coupler" type="Area3D" parent="." unique_id=1171073728]
-transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 0.004988782, 0.91274405, -13.051174)
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 0.004988782, 1.2327247, -10.47332)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Coupler" unique_id=435404625]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3002396, -0.21708107, -0.014878556)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.037769318, -0.21708107, -0.029663485)
 shape = SubResource("BoxShape3D_f03fw")
 
 [node name="CoalCar" parent="." unique_id=734476079 instance=ExtResource("3_q0etn")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.065317154, -0.119372845, 0.068288326)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.065317154, 0.20060778, 0.068288326)
 
 [node name="Armature_002" parent="CoalCar" index="1" unique_id=334301735]
 transform = Transform3D(7.12149e-13, -1.6292068e-05, 100, -100, -4.371139e-06, 0, 4.371139e-06, -100, -1.6292068e-05, 0, 0, 0)
 
 [node name="WallCollider3" type="CollisionShape3D" parent="." unique_id=498451669]
-transform = Transform3D(-0.99991995, 0, 0.012646951, 0, 1, 0, -0.012646951, 0, -0.99991995, -0.10179186, 1.8099566, -9.648378)
+transform = Transform3D(-0.99991995, 0, 0.012646951, 0, 1, 0, -0.012646951, 0, -0.99991995, -0.10179186, 2.1299372, -9.648378)
 shape = SubResource("BoxShape3D_rrcdg")
 
 [node name="WallCollider4" type="CollisionShape3D" parent="." unique_id=321796672]
-transform = Transform3D(-0.99991995, 0, 0.012646951, 0, 1, 0, -0.012646951, 0, -0.99991995, -0.07986267, 1.8099566, 9.301436)
+transform = Transform3D(-0.99991995, 0, 0.012646951, 0, 1, 0, -0.012646951, 0, -0.99991995, -0.07986267, 2.1299372, 9.301436)
 shape = SubResource("BoxShape3D_rrcdg")
 
 [node name="Coupler2" type="Area3D" parent="." unique_id=1911067873]
-transform = Transform3D(-0.99991995, 0, 0.012646951, 0, 1, 0, -0.012646951, 0, -0.99991995, -2.3038874, 1.0436516, 9.664312)
+transform = Transform3D(-0.99991995, 0, 0.012646951, 0, 1, 0, -0.012646951, 0, -0.99991995, -2.3038874, 1.3636322, 9.664312)
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="Coupler2" unique_id=2055407649]
 transform = Transform3D(1.0000014, 0, 0, 0, 1, 0, 0, 0, 1.0000014, -2.2595372, -0.43416214, -0.6550026)
