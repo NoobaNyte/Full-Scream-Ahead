@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dfkpyc52wnwyv"]
 
-[ext_resource type="Script" uid="uid://drb4ll8qllqgw" path="res://Scenes/LoadingScreens/BootScreen/boot_screen.gd" id="1_fe8am"]
-[ext_resource type="PackedScene" uid="uid://cjwdjhe4bk66p" path="res://Scenes/LoadingScreens/loading_screen_contents.tscn" id="2_joknl"]
+[ext_resource type="Script" uid="uid://drb4ll8qllqgw" path="res://Scenes/BootScreen/boot_screen.gd" id="1_fe8am"]
+[ext_resource type="PackedScene" uid="uid://cjwdjhe4bk66p" path="res://Scenes/BootScreen/loading_screen_contents.tscn" id="2_joknl"]
 
 [node name="BootScreen" type="Control" unique_id=1639633984]
 editor_description = "This scene loads the main scene and swaps to it when it is done loading. It should be the default Main scene that runs when you hit play.
