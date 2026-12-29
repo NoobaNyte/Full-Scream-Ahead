@@ -1,19 +1,20 @@
 [gd_scene format=3 uid="uid://cgswqfl37i80h"]
 
 [ext_resource type="Script" uid="uid://bgrio8px7bprr" path="res://Scenes/Main/main.gd" id="1_2w1kt"]
-[ext_resource type="PackedScene" uid="uid://dvtcjt4v671wf" path="res://Scenes/LoadingScreens/LoadingScreen/loading_screen.tscn" id="2_bo1nx"]
 [ext_resource type="PackedScene" uid="uid://b8wv43lofgnpk" path="res://Scenes/Levels/MainMenu/main_menu.tscn" id="2_qw60k"]
-[ext_resource type="PackedScene" uid="uid://chlwwa10sx10q" path="res://Scenes/Levels/GameLevel/game_level.tscn" id="3_5yls4"]
+[ext_resource type="PackedScene" uid="uid://cjwdjhe4bk66p" path="res://Scenes/LoadingScreens/loading_screen_contents.tscn" id="3_qw60k"]
 
 [node name="Main" type="Node3D" unique_id=380256277]
 script = ExtResource("1_2w1kt")
+main_menu_scene = "uid://b8wv43lofgnpk"
+game_level_scene = "uid://chlwwa10sx10q"
 
-[node name="MainMenu" parent="." unique_id=1632210355 instance=ExtResource("2_qw60k")]
+[node name="LevelContainer" type="Node3D" parent="." unique_id=1757494129]
 
-[node name="GameLevel" parent="." unique_id=313613778 instance=ExtResource("3_5yls4")]
+[node name="MainMenu" parent="LevelContainer" unique_id=1632210355 instance=ExtResource("2_qw60k")]
 
 [node name="GlobalUI" type="CanvasLayer" parent="." unique_id=361144630]
 layer = 100
 
-[node name="LoadingScreen" parent="GlobalUI" unique_id=939684719 instance=ExtResource("2_bo1nx")]
+[node name="LoadingScreen" parent="GlobalUI" unique_id=1356687794 instance=ExtResource("3_qw60k")]
 visible = false

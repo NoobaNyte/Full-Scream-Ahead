@@ -2,8 +2,11 @@ extends Node3D
 class_name Main
 
 @onready var loading_screen: Control = $GlobalUI/LoadingScreen
-@onready var main_menu: MainMenu = $MainMenu
-@onready var game_level: GameLevel = $GameLevel
+@onready var level_container: Node3D = $LevelContainer
+
+@export_group("Scene Paths")
+@export_file("*.tscn") var main_menu_scene: String = ""
+@export_file("*.tscn") var game_level_scene: String = ""
 
 ## Dev Settings
 @export_group("Dev Settings")
@@ -15,62 +18,74 @@ var _is_swapping: bool = false
 
 
 func _ready() -> void:
-	# Connect signals from the menu (and optionally the game level for returning to menu)
-	main_menu.start_game_requested.connect(_on_start_game_requested)
-	loading_screen.fade_out(loading_screen, 0)
-	
-	# Ensure both start completely inactive before picking one
-	_set_level_active(main_menu, false)
-	_set_level_active(game_level, false)
+	# Register this Main instance on Global so Global.load_next_level() can drive it
+	if Global != null:
+		Global.main = self
+
+	loading_screen.fade_out(loading_screen, 0.0)
+
+	# Clear any leftover editor preview children inside LevelContainer on boot
+	for child in level_container.get_children():
+		child.queue_free()
 
 	if start_on_game_level:
-		# Singleplayer dev test: go straight to game level without menu
-		_current_level = game_level
-		_set_level_active(game_level, true)
+		load_level(game_level_scene, 0.0, 0.5)
 	else:
-		_current_level = main_menu
-		_set_level_active(main_menu, true)
+		load_level(main_menu_scene, 0.0, 0.5)
 
 
-## Swaps the currently active level to target_level using the loading screen.
-func swap_active_level(target_level: Node) -> void:
-	if _is_swapping or _current_level == target_level:
+## Called by Global.load_next_level(scene_path, fade_in_time, fade_out_time)
+func load_level(scene_path: String, fade_in_time: float = 0.5, fade_out_time: float = 0.5) -> void:
+	if _is_swapping:
 		return
+	if scene_path.is_empty():
+		push_warning("Main.load_level: scene_path is empty.")
+		return
+
 	_is_swapping = true
 
 	# 1. Fade in the loading screen
-	# If your fade_in returns a Tween or is a coroutine, await it so the swap happens behind the screen
-	await loading_screen.fade_in(loading_screen, 1)
+	if fade_in_time > 0.0:
+		await loading_screen.fade_in(loading_screen, fade_in_time)
+	else:
+		loading_screen.fade_in(loading_screen, 0.0)
 
-	# 2. Activate the next level first, then deactivate the current level
-	_set_level_active(target_level, true)
-	
-	if _current_level != null:
-		_set_level_active(_current_level, false)
-		
-	_current_level = target_level
-
-	# Optional: wait 1 frame to let _ready/physics/rendering settle before fading out
 	await get_tree().process_frame
 
-	# 3. Fade out the loading screen (adjust if your fade_out signature differs)
-	await loading_screen.fade_out(loading_screen, 1)
-	
+	# 2. Free the previous level completely (releases WebGL memory & old state)
+	for child in level_container.get_children():
+		child.queue_free()
+	_current_level = null
+
+	# Wait 1 frame so freed nodes finish exiting the tree before instantiating the next
+	await get_tree().process_frame
+
+	# 3. Load and instantiate the new level into LevelContainer
+	var packed := ResourceLoader.load(scene_path) as PackedScene
+	if packed == null:
+		push_error("Main.load_level: Failed to load PackedScene at '%s'" % scene_path)
+		_is_swapping = false
+		return
+
+	var next_level := packed.instantiate()
+	level_container.add_child(next_level)
+	_current_level = next_level
+
+	# Connect menu signal if this is the MainMenu
+	if next_level is MainMenu and next_level.has_signal("start_game_requested"):
+		next_level.start_game_requested.connect(_on_start_game_requested)
+
+	# Wait 1 frame for _ready / procedural terrain generation to finish behind the loading screen
+	await get_tree().process_frame
+
+	# 4. Fade out the loading screen
+	if fade_out_time > 0.0:
+		await loading_screen.fade_out(loading_screen, fade_out_time)
+	else:
+		loading_screen.fade_out(loading_screen, 0.0)
+
 	_is_swapping = false
 
 
-## Helper to cleanly enable/disable visibility and processing for a node and its CanvasLayers.
-func _set_level_active(level: Node, active: bool) -> void:
-	if level == null:
-		return
-	
-	level.visible = active
-	level.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
-	
-	# CanvasLayers ignore parent Node3D visibility, so toggle them explicitly
-	for child in level.find_children("*", "CanvasLayer", true, false):
-		child.visible = active
-
-
 func _on_start_game_requested() -> void:
-	swap_active_level(game_level)
+	Global.load_next_level(game_level_scene, 0.5, 0.5)

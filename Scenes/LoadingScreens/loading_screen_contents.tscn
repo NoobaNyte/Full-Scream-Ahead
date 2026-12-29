@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://cjwdjhe4bk66p"]
+
+[ext_resource type="Script" uid="uid://786d55wtt5iv" path="res://Utility/base_ui_element.gd" id="1_q45k2"]
+[ext_resource type="Theme" uid="uid://d3b3yq35u5go3" path="res://Assets/Themes/regular_font.tres" id="1_swpxx"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_8ku50"]
+font_size = 120
+
+[node name="LoadingScreenContents" type="MarginContainer" unique_id=1356687794]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_swpxx")
+script = ExtResource("1_q45k2")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1000730084]
+layout_mode = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Label" type="Label" parent="." unique_id=1251253715]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "LOADING..."
+label_settings = SubResource("LabelSettings_8ku50")
+horizontal_alignment = 1
+vertical_alignment = 1

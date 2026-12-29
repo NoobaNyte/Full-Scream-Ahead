@@ -1,0 +1,6 @@
+[gd_resource type="Theme" format=3 uid="uid://d3b3yq35u5go3"]
+
+[ext_resource type="FontFile" uid="uid://d1688pk0q1cvr" path="res://Assets/Fonts/AlfaSlabOne-Regular.ttf" id="1_ohrc8"]
+
+[resource]
+default_font = ExtResource("1_ohrc8")

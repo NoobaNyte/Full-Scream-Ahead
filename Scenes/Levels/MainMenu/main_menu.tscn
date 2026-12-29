@@ -5,6 +5,7 @@
 [ext_resource type="Shader" uid="uid://benca18cdmgbq" path="res://Assets/Shaders/main_menu_sky.gdshader" id="2_l4hdp"]
 [ext_resource type="Script" uid="uid://dcd04lls07fmg" path="res://Scenes/Levels/MainMenu/Scripts/player_point_manager.gd" id="2_xanil"]
 [ext_resource type="Script" uid="uid://3we1k0m53oyq" path="res://Scenes/Levels/MainMenu/lobby_menu.gd" id="3_obgdc"]
+[ext_resource type="Theme" uid="uid://d3b3yq35u5go3" path="res://Assets/Themes/regular_font.tres" id="4_1gqke"]
 [ext_resource type="PackedScene" uid="uid://c0wsm58uhehcv" path="res://Scenes/Prefabs/Player/lobby_player.tscn" id="5_xanil"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_esksh"]
@@ -37,7 +38,7 @@ font_size = 36
 [sub_resource type="LabelSettings" id="LabelSettings_1gqke"]
 font_size = 51
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_kxjy1"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xanil"]
 shader = ExtResource("2_l4hdp")
 shader_parameter/zenith_color = Color(0.54, 0.42, 0.67, 1)
 shader_parameter/pink_color = Color(0.89, 0.56, 0.56, 1)
@@ -57,9 +58,9 @@ shader_parameter/sun_size = 0.05
 shader_parameter/sun_glow_strength = 0.25
 
 [sub_resource type="Sky" id="Sky_l4hdp"]
-sky_material = SubResource("ShaderMaterial_kxjy1")
+sky_material = SubResource("ShaderMaterial_xanil")
 
-[sub_resource type="Environment" id="Environment_kxjy1"]
+[sub_resource type="Environment" id="Environment_1gqke"]
 background_mode = 2
 sky = SubResource("Sky_l4hdp")
 ambient_light_source = 2
@@ -108,6 +109,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("4_1gqke")
 theme_override_constants/margin_left = 100
 theme_override_constants/margin_top = 100
 theme_override_constants/margin_right = 100
@@ -310,6 +312,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("4_1gqke")
 theme_override_constants/margin_left = 70
 theme_override_constants/margin_top = 103
 theme_override_constants/margin_right = 70
@@ -419,6 +422,7 @@ grow_horizontal = 2
 grow_vertical = 0
 size_flags_horizontal = 4
 size_flags_vertical = 8
+theme = ExtResource("4_1gqke")
 theme_override_constants/separation = 0
 
 [node name="MultiplayerStatusPrefixLabel" type="Label" parent="MainMenuUI/MultiplayerStatusContianer" unique_id=1200714449]
@@ -447,8 +451,8 @@ vertical_alignment = 1
 transform = Transform3D(-0.0017479658, 0.9042702, -0.42695695, -0.13175826, 0.423027, 0.8964864, 0.9912803, 0.05782215, 0.118405625, 0, 0, 0)
 shadow_enabled = true
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=242295905]
-environment = SubResource("Environment_kxjy1")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=729341725]
+environment = SubResource("Environment_1gqke")
 
 [node name="Ground" type="StaticBody3D" parent="Environment" unique_id=175498203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055236816, 0, 8.167969)

@@ -1,9 +1,7 @@
 [gd_scene format=3 uid="uid://dfkpyc52wnwyv"]
 
 [ext_resource type="Script" uid="uid://drb4ll8qllqgw" path="res://Scenes/LoadingScreens/BootScreen/boot_screen.gd" id="1_fe8am"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_8ku50"]
-font_size = 120
+[ext_resource type="PackedScene" uid="uid://cjwdjhe4bk66p" path="res://Scenes/LoadingScreens/loading_screen_contents.tscn" id="2_joknl"]
 
 [node name="BootScreen" type="Control" unique_id=1639633984]
 editor_description = "This scene loads the main scene and swaps to it when it is done loading. It should be the default Main scene that runs when you hit play.
@@ -20,30 +18,5 @@ size_flags_vertical = 3
 script = ExtResource("1_fe8am")
 main_scene_file_path = "res://Scenes/Main/main.tscn"
 
-[node name="Background" type="ColorRect" parent="." unique_id=1124882171]
+[node name="LoadingScreenContents" parent="." unique_id=1356687794 instance=ExtResource("2_joknl")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 1)
-
-[node name="Label" type="Label" parent="." unique_id=1528994596]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -321.5
-offset_top = -82.5
-offset_right = 321.5
-offset_bottom = 82.5
-grow_horizontal = 2
-grow_vertical = 2
-text = "LOADING..."
-label_settings = SubResource("LabelSettings_8ku50")
-horizontal_alignment = 1
-vertical_alignment = 1
