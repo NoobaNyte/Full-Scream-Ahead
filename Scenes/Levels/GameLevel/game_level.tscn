@@ -3,27 +3,85 @@
 [ext_resource type="Script" uid="uid://xddrwe6iyqq7" path="res://Scenes/Levels/GameLevel/game_level.gd" id="1_m8hrs"]
 [ext_resource type="Script" uid="uid://bwak1yip1qdhl" path="res://Scenes/Prefabs/Train/consist.gd" id="2_440gy"]
 [ext_resource type="PackedScene" uid="uid://do1pnsv8uc7hx" path="res://Scenes/Prefabs/Train/Cars/Engine.tscn" id="3_tieuk"]
+[ext_resource type="Script" uid="uid://og16ikk0csb5" path="res://Scenes/Prefabs/Train/debug_controls.gd" id="4_imgta"]
+[ext_resource type="Script" uid="uid://balmn58nsdop7" path="res://Scenes/Levels/GameLevel/stop_generator.gd" id="4_xgvoe"]
+[ext_resource type="Material" uid="uid://b132c4m5i3g2b" path="res://Assets/Materials/Environment/snow_cliff_material.tres" id="5_tw2c8"]
+[ext_resource type="Material" uid="uid://c23xme6bhclbr" path="res://Assets/Materials/Environment/desert_ground_material.tres" id="5_x0mh6"]
+[ext_resource type="Material" uid="uid://cds0mtt0dry3v" path="res://Assets/Materials/Environment/plains_ground_material.tres" id="7_0c2lq"]
+[ext_resource type="Material" uid="uid://g3h8bk6mfkek" path="res://Assets/Materials/Environment/snow_ground_material.tres" id="7_cua05"]
 
-[sub_resource type="Curve3D" id="Curve3D_m8hrs"]
-_data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -7.3604198, 0, 0, 0, 0, 0, 0, 0, 0, 19.911049, 0, 0, 0, 0, 0, 0, 0, 0, 55.36933, 1.5083342, -14.103613, 0, 0, 0, 0, 0, 0, 101.286896, 0, -0.68346834),
-"tilts": PackedFloat32Array(0, 0, 0, 0)
-}
-point_count = 4
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_x7vc7"]
 
-[node name="GameLevel" type="Node3D" unique_id=313613778]
+[sub_resource type="Sky" id="Sky_imgta"]
+sky_material = SubResource("ProceduralSkyMaterial_x7vc7")
+
+[sub_resource type="Environment" id="Environment_imgta"]
+background_mode = 2
+sky = SubResource("Sky_imgta")
+
+[sub_resource type="BoxMesh" id="BoxMesh_x0mh6"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_xgvoe"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_xgvoe"]
+
+[sub_resource type="Curve3D" id="Curve3D_xgvoe"]
+
+[node name="GameLevel" type="Node3D" unique_id=313613778 node_paths=PackedStringArray("stop_generator")]
 script = ExtResource("1_m8hrs")
-
-[node name="RailPath" type="Path3D" parent="." unique_id=9097072]
-curve = SubResource("Curve3D_m8hrs")
+stop_generator = NodePath("StopGenerator")
 
 [node name="consist" type="Node3D" parent="." unique_id=1828117539 node_paths=PackedStringArray("track")]
-transform = Transform3D(0.9958218, -0.07712286, 0.048899427, 0.076934345, 0.99701965, 0.005728428, -0.049195483, -0.0019424721, 0.9987873, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("2_440gy")
-track = NodePath("../RailPath")
+track = NodePath("../StopGenerator/TrackPath")
 
 [node name="TrainCar" parent="consist" unique_id=1642983221 instance=ExtResource("3_tieuk")]
-transform = Transform3D(0.9958217, 0.076934345, -0.049195483, -0.07712286, 0.99701977, -0.0019424479, 0.048899416, 0.0057284525, 0.9987873, 9.797993, -0.7588198, 0.48112646)
+transform = Transform3D(0.27, 0, 0, 0, 0.27, 0, 0, 0, 0.27, 0, 0, 0)
+ride_height = 0.0
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=393778977]
-transform = Transform3D(-0.99057025, -2.681133e-09, -0.13700587, -2.7066562e-09, 1, 3.8380757e-17, 0.13700587, 3.708278e-10, -0.99057025, 39.216927, 24.80774, -75.74655)
+[node name="DebugControls" type="Node" parent="consist/TrainCar" unique_id=1578363579 node_paths=PackedStringArray("consist")]
+script = ExtResource("4_imgta")
+consist = NodePath("../..")
+
+[node name="Camera3D" type="Camera3D" parent="consist/TrainCar" unique_id=393778977]
+transform = Transform3D(-1, 2.7884314e-08, -8.2856545e-08, 0, 0.9477685, 0.31895933, 8.742278e-08, 0.31895936, -0.9477684, 0, 20.51982, -28.570404)
+current = true
+
+[node name="Environment" type="Node3D" parent="." unique_id=1983702521]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=1286793083]
+environment = SubResource("Environment_imgta")
+
+[node name="Lighting" type="Node3D" parent="Environment" unique_id=1856586448]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment/Lighting" unique_id=814811328]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_energy = 0.534
+shadow_enabled = true
+
+[node name="StopGenerator" type="Node3D" parent="." unique_id=784077714 node_paths=PackedStringArray("terrain_mesh_instance", "track_mesh_instance", "ties_multimesh_instance", "track_path", "world_environment")]
+script = ExtResource("4_xgvoe")
+terrain_mesh_instance = NodePath("TerrainMesh")
+track_mesh_instance = NodePath("TrackMesh")
+ties_multimesh_instance = NodePath("TiesMultiMesh")
+track_path = NodePath("TrackPath")
+world_environment = NodePath("../Environment/WorldEnvironment")
+desert_ground_material = ExtResource("5_x0mh6")
+desert_cliff_material = ExtResource("5_tw2c8")
+plains_ground_material = ExtResource("7_0c2lq")
+plains_cliff_material = ExtResource("5_tw2c8")
+snow_ground_material = ExtResource("7_cua05")
+snow_cliff_material = ExtResource("5_tw2c8")
+
+[node name="TerrainMesh" type="MeshInstance3D" parent="StopGenerator" unique_id=2042426187]
+mesh = SubResource("BoxMesh_x0mh6")
+
+[node name="TrackMesh" type="MeshInstance3D" parent="StopGenerator" unique_id=482447029]
+mesh = SubResource("BoxMesh_xgvoe")
+
+[node name="TiesMultiMesh" type="MultiMeshInstance3D" parent="StopGenerator" unique_id=1734660393]
+multimesh = SubResource("MultiMesh_xgvoe")
+
+[node name="TrackPath" type="Path3D" parent="StopGenerator" unique_id=1200760569]
+curve = SubResource("Curve3D_xgvoe")

@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://g3h8bk6mfkek"]
+
+[ext_resource type="Texture2D" uid="uid://60l8yvmnnqr2" path="res://Assets/Materials/Environment/SnowGround/SnowGroundColor.png" id="1_2djdc"]
+[ext_resource type="Texture2D" uid="uid://c5hl2cw5rnq3y" path="res://Assets/Materials/Environment/SnowGround/SnowGroundNormal.png" id="2_tqf28"]
+[ext_resource type="Texture2D" uid="uid://btvimcs64lob2" path="res://Assets/Materials/Environment/SnowGround/SnowGroundRoughness.png" id="3_8xqa8"]
+
+[resource]
+albedo_color = Color(0.88839287, 0.88839287, 0.88839287, 1)
+albedo_texture = ExtResource("1_2djdc")
+roughness = 0.57
+roughness_texture = ExtResource("3_8xqa8")
+normal_enabled = true
+normal_scale = 2.21
+normal_texture = ExtResource("2_tqf28")
+uv1_scale = Vector3(1.5, 1.5, 1.5)
+uv1_triplanar = true

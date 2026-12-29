@@ -16,4 +16,3 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo() and event.physical_keycode == KEY_C:
 		if consist.cars.size() > 1:
 			consist.cut_after(consist.cars[-2])
- 

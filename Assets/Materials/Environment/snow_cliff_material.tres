@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://b132c4m5i3g2b"]
+
+[ext_resource type="Texture2D" uid="uid://c2s7julue07v1" path="res://Assets/Materials/Environment/SnowCliff/SnowCliffColor.png" id="1_th3ic"]
+[ext_resource type="Texture2D" uid="uid://dhl5hmvvp37vb" path="res://Assets/Materials/Environment/SnowCliff/SnowCliffNormal.png" id="2_rilng"]
+[ext_resource type="Texture2D" uid="uid://npl4u1dkc7a3" path="res://Assets/Materials/Environment/SnowCliff/SnowCliffRoughness.png" id="3_yc6sh"]
+
+[resource]
+albedo_color = Color(0.61830354, 0.61830354, 0.61830354, 1)
+albedo_texture = ExtResource("1_th3ic")
+roughness = 0.93
+roughness_texture = ExtResource("3_yc6sh")
+normal_enabled = true
+normal_scale = 1.09
+normal_texture = ExtResource("2_rilng")
+uv1_scale = Vector3(0.02, 0.02, 0.02)
+uv1_triplanar = true

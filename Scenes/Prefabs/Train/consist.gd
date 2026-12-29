@@ -5,23 +5,23 @@ extends Node3D
 signal derailed
 
 @export var track: Path3D
-@export var front_distance := 40.0   # meters along the track
+@export var front_distance := 40.0 # meters along the track
 @export var coupling_gap := 0.6
-@export var engine_force := 600.0
+@export var engine_force := 300.0
 @export var rolling_friction := 0.15
 @export var drag := 0.02
 @export var brake_force := 6.0
-@export var gravity_scale := 1.0     # lower = gentler hills
-@export var safe_limit := 4.0        # max speed^2 * curvature
+@export var gravity_scale := 1.0 # lower = gentler hills
+@export var safe_limit := 4.0 # max speed^2 * curvature
 @export var burn_rate := 1.0
 @export var fuel := 100.0
 
 var cars: Array[TrainCar] = []
 var speed := 0.0
-var throttle := 0.0   # 0..1
-var brake := 0.0      # 0..1
+var throttle := 0.0 # 0..1
+var brake := 0.0 # 0..1
 var is_derailed := false
-var ahead: Consist    # cut neighbors, so halves can't overlap
+var ahead: Consist # cut neighbors, so halves can't overlap
 var behind: Consist
 var _danger_time := 0.0
 
@@ -34,8 +34,11 @@ func _ready() -> void:
 				child.consist = self
 	_place_cars()
 
+func _track_ready() -> bool:
+	return track != null and track.curve != null and track.curve.point_count >= 2
+
 func _physics_process(delta: float) -> void:
-	if is_derailed or cars.is_empty():
+	if is_derailed or cars.is_empty() or not _track_ready():
 		return
 	_update_speed(delta)
 	front_distance += speed * delta
@@ -63,6 +66,13 @@ func has_engine() -> bool:
 	return cars.any(func(c: TrainCar): return c.is_engine)
 
 func _update_speed(delta: float) -> void:
+	if is_derailed:
+		print("TRAIN STALLED: derailed!")
+	elif fuel <= 0.0:
+		print("TRAIN STALLED: out of fuel!")
+	elif not has_engine():
+		print("TRAIN STALLED: no car has is_engine = true!")
+	
 	var mass := total_mass()
 	var slope := 0.0
 	for car in cars:
@@ -79,6 +89,8 @@ func _update_speed(delta: float) -> void:
 	speed = move_toward(speed, 0.0, resist * delta)
 
 func _keep_on_track() -> void:
+	if not _track_ready():
+		return
 	var lowest := total_length()
 	var highest := track.curve.get_baked_length()
 	if front_distance < lowest or front_distance > highest:
@@ -94,6 +106,8 @@ func _keep_apart() -> void:
 		speed = maxf(speed, behind.speed)
 
 func _place_cars() -> void:
+	if not _track_ready():
+		return
 	var d := front_distance
 	for car in cars:
 		car.place(track, d - car.length * 0.5)
