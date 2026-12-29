@@ -1,14 +1,4 @@
 [gd_resource type="StandardMaterial3D" format=3 uid="uid://cds0mtt0dry3v"]
 
-[ext_resource type="Texture2D" uid="uid://hxwfm76rk6fl" path="res://Assets/Materials/Environment/PlainsGround/PlainsGroundColor.png" id="1_dwqtu"]
-[ext_resource type="Texture2D" uid="uid://dvtilbi2qt568" path="res://Assets/Materials/Environment/PlainsGround/PlainsGroundRoughness.png" id="2_o0v6g"]
-[ext_resource type="Texture2D" uid="uid://55w6ujev3b3a" path="res://Assets/Materials/Environment/PlainsGround/PlainsGroundNormal.png" id="2_r6ojv"]
-
 [resource]
-albedo_texture = ExtResource("1_dwqtu")
-roughness = 0.48
-roughness_texture = ExtResource("2_o0v6g")
-normal_enabled = true
-normal_texture = ExtResource("2_r6ojv")
-uv1_scale = Vector3(0.1, 0.1, 0.1)
-uv1_triplanar = true
+albedo_color = Color(0.08125671, 0.38, 0.041800003, 1)

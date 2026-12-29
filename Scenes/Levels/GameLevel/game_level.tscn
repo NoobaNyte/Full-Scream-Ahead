@@ -9,6 +9,10 @@
 [ext_resource type="Material" uid="uid://c23xme6bhclbr" path="res://Assets/Materials/Environment/desert_ground_material.tres" id="5_x0mh6"]
 [ext_resource type="Material" uid="uid://cds0mtt0dry3v" path="res://Assets/Materials/Environment/plains_ground_material.tres" id="7_0c2lq"]
 [ext_resource type="Material" uid="uid://g3h8bk6mfkek" path="res://Assets/Materials/Environment/snow_ground_material.tres" id="7_cua05"]
+[ext_resource type="Material" uid="uid://bgormq8ut43vc" path="res://Assets/Materials/Tracks/rail_material.tres" id="10_8ysxp"]
+[ext_resource type="Material" uid="uid://dv4rs5kbx21ic" path="res://Assets/Materials/Environment/plains_grass_material.tres" id="10_aq2p5"]
+[ext_resource type="Material" uid="uid://ckeimcnrnu222" path="res://Assets/Materials/Tracks/ties_material.tres" id="10_ytd0e"]
+[ext_resource type="Material" uid="uid://b774tfd1084dl" path="res://Assets/Materials/Tracks/ballast_material.tres" id="13_wu7c8"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_x7vc7"]
 
@@ -18,6 +22,7 @@ sky_material = SubResource("ProceduralSkyMaterial_x7vc7")
 [sub_resource type="Environment" id="Environment_imgta"]
 background_mode = 2
 sky = SubResource("Sky_imgta")
+fog_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_x0mh6"]
 
@@ -30,6 +35,7 @@ sky = SubResource("Sky_imgta")
 [node name="GameLevel" type="Node3D" unique_id=313613778 node_paths=PackedStringArray("stop_generator")]
 script = ExtResource("1_m8hrs")
 stop_generator = NodePath("StopGenerator")
+override_biome = 1
 
 [node name="consist" type="Node3D" parent="." unique_id=1828117539 node_paths=PackedStringArray("track")]
 transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 0, 0)
@@ -60,19 +66,37 @@ transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545
 light_energy = 0.534
 shadow_enabled = true
 
-[node name="StopGenerator" type="Node3D" parent="." unique_id=784077714 node_paths=PackedStringArray("terrain_mesh_instance", "track_mesh_instance", "ties_multimesh_instance", "track_path", "world_environment")]
+[node name="StopGenerator" type="Node3D" parent="." unique_id=784077714 node_paths=PackedStringArray("terrain_mesh_instance", "ballast_mesh_instance", "track_mesh_instance", "ties_multimesh_instance", "grass_multimesh_instance", "track_path", "world_environment")]
 script = ExtResource("4_xgvoe")
 terrain_mesh_instance = NodePath("TerrainMesh")
+ballast_mesh_instance = NodePath("BallastMesh")
 track_mesh_instance = NodePath("TrackMesh")
 ties_multimesh_instance = NodePath("TiesMultiMesh")
+grass_multimesh_instance = NodePath("GrassMultiMesh")
 track_path = NodePath("TrackPath")
 world_environment = NodePath("../Environment/WorldEnvironment")
 desert_ground_material = ExtResource("5_x0mh6")
 desert_cliff_material = ExtResource("5_tw2c8")
 plains_ground_material = ExtResource("7_0c2lq")
+plains_grass_material = ExtResource("10_aq2p5")
 plains_cliff_material = ExtResource("5_tw2c8")
 snow_ground_material = ExtResource("7_cua05")
 snow_cliff_material = ExtResource("5_tw2c8")
+rail_material = ExtResource("10_8ysxp")
+tie_material = ExtResource("10_ytd0e")
+ballast_material = ExtResource("13_wu7c8")
+ground_jitter_height = 0.25
+cliff_jitter_x = 3.0
+grass_count = 30000
+grass_min_scale = 1.0
+grass_max_scale = 1.5
+grass_track_clearance = 3.0
+track_ground_clearance = 0.25
+tie_spacing = 3.0
+tie_thickness = 0.4
+rail_half_width = 0.1
+tier_1_height = 18.0
+tier_2_height = 30.0
 
 [node name="TerrainMesh" type="MeshInstance3D" parent="StopGenerator" unique_id=2042426187]
 mesh = SubResource("BoxMesh_x0mh6")
@@ -80,7 +104,13 @@ mesh = SubResource("BoxMesh_x0mh6")
 [node name="TrackMesh" type="MeshInstance3D" parent="StopGenerator" unique_id=482447029]
 mesh = SubResource("BoxMesh_xgvoe")
 
+[node name="BallastMesh" type="MeshInstance3D" parent="StopGenerator" unique_id=1837772258]
+mesh = SubResource("BoxMesh_xgvoe")
+
 [node name="TiesMultiMesh" type="MultiMeshInstance3D" parent="StopGenerator" unique_id=1734660393]
+multimesh = SubResource("MultiMesh_xgvoe")
+
+[node name="GrassMultiMesh" type="MultiMeshInstance3D" parent="StopGenerator" unique_id=790398164]
 multimesh = SubResource("MultiMesh_xgvoe")
 
 [node name="TrackPath" type="Path3D" parent="StopGenerator" unique_id=1200760569]

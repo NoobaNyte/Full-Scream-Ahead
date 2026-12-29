@@ -9,8 +9,10 @@ enum Biome {
 
 @export_group("Scene Nodes")
 @export var terrain_mesh_instance: MeshInstance3D
+@export var ballast_mesh_instance: MeshInstance3D
 @export var track_mesh_instance: MeshInstance3D
 @export var ties_multimesh_instance: MultiMeshInstance3D
+@export var grass_multimesh_instance: MultiMeshInstance3D
 @export var track_path: Path3D
 @export var world_environment: WorldEnvironment
 
@@ -18,22 +20,70 @@ enum Biome {
 @export var desert_ground_material: Material
 @export var desert_cliff_material: Material
 @export var plains_ground_material: Material
+@export var plains_grass_material: Material
 @export var plains_cliff_material: Material
 @export var snow_ground_material: Material
 @export var snow_cliff_material: Material
 
+@export_group("Track Materials")
+@export var rail_material: Material
+@export var tie_material: Material
+@export var ballast_material: Material
+
 @export_group("Stop Dimensions")
 @export var stop_length: float = 400.0
 @export var z_steps: int = 80
-@export var flat_half_width: float = 45.0 # Wide open ground before cliffs
-@export var cliff_top_width: float = 75.0 # Outer canyon wall edge
-@export var cliff_height: float = 24.0
+@export var flat_half_width: float = 135.0
+@export var cliff_top_width: float = 225.0
+@export var cliff_height: float = 48.0
 @export var track_lateral_curve: float = 18.0
-@export var rail_gauge: float = 1.25 # 1.25m each side = 2.5m wheel-to-wheel
+@export var rail_gauge: float = 1.25
+
+@export_group("Low-Poly Faceting")
+@export var valley_columns_per_side: int = 10 # Subdivides each side so triangles stay chunky/square
+@export var cliff_wall_columns: int = 2 # Subdivides each vertical cliff face
+@export var tier_ledge_columns: int = 2 # Subdivides the flat shelf between cliff walls
+@export var plateau_columns: int = 6 # Subdivides the outer top plateau
+@export var ground_jitter_height: float = 1.35 # Y bump on open ground
+@export var ground_jitter_xz: float = 2.4 # X/Z nudge for that decimated look
+@export var cliff_jitter_height: float = 5.5 # Y bump on cliff walls
+@export var cliff_jitter_x: float = 5.0 # X nudge on cliff walls
+@export_range(0.0, 1.0, 0.05) var cliff_edge_jitter_scale: float = 0.45 # 0 = flat rim, 0.45 = natural in-between, 1.0 = jagged spikes
+
+@export_group("Plains Grass")
+@export var grass_count: int = 900
+@export var grass_min_scale: float = 0.7
+@export var grass_max_scale: float = 1.4
+@export var grass_track_clearance: float = 6.0
+
+@export_group("Track Dimensions")
+@export var track_ground_clearance: float = 0.85 # Lifts the entire track, ties, rails & ballast above the ground
+@export var tie_spacing: float = 2.4
+@export var tie_thickness: float = 0.22
+@export var tie_depth: float = 0.45
+@export var rail_half_width: float = 0.15
+@export var rail_base_y: float = 0.05
+@export var rail_top_y: float = 0.38
+
+@export_group("Ballast Dimensions")
+@export var ballast_top_half_width: float = 2.5
+@export var ballast_bottom_half_width: float = 4.6
+@export var ballast_top_y: float = -0.05 # Keeps top of gravel just under the wooden ties
+@export var ballast_skirt_depth: float = 3.0 # Extends deep enough to stay planted in the ground
+@export var ballast_step: float = 2.0 # Smaller Z segments = chunkier rubble facets
+@export var ballast_slope_jitter_x: float = 0.55 # Jagged left/right edge width
+@export var ballast_slope_jitter_y: float = 0.25 # Rough rocky bumps along the slope edges
+@export var ballast_top_jitter_y: float = 0.04 # Keep tiny so wooden ties don't clip
 
 @export_group("Hills")
 @export var hill_amplitude_1: float = 4.0
 @export var hill_amplitude_2: float = 1.5
+
+@export_group("Cliff Tiers")
+@export var tier_1_height: float = 22.0
+@export var tier_1_width: float = 28.0
+@export var tier_2_height: float = 26.0
+@export var cliff_top_plateau: float = 120.0
 
 var current_seed: int = 0
 var current_biome: Biome = Biome.DESERT
@@ -64,15 +114,16 @@ func generate_stop(stop_seed: int, biome: Biome) -> void:
 	_apply_biome_environment(biome)
 	_build_terrain_ribbon(stop_seed, biome)
 	_build_track_curve(stop_seed)
+	_build_ballast()
 	_build_rails_and_ties()
+	_build_plains_grass(stop_seed, biome)
 
 
 func get_track_height(z: float, stop_seed: int) -> float:
 	var dist := absf(z)
-	# Keep the first 60m flat so the train always spawns and starts cleanly
 	if dist < 60.0:
 		return 0.0
-	var blend := smoothstep(60.0, 100.0, dist) # Smooth ramp into the hills
+	var blend := smoothstep(60.0, 100.0, dist)
 	var h1 := sin(z * 0.015 + stop_seed * 1.7) * hill_amplitude_1
 	var h2 := sin(z * 0.037 + stop_seed * 3.1) * hill_amplitude_2
 	return max(0.0, h1 + h2) * blend
@@ -90,7 +141,7 @@ func _apply_biome_environment(biome: Biome) -> void:
 	var env := world_environment.environment
 	env.fog_enabled = true
 	env.fog_light_color = BIOME_PALETTES[biome]["fog"]
-	env.fog_density = 0.004
+	env.fog_density = 0.0028
 
 
 func _get_biome_materials(biome: Biome) -> Dictionary:
@@ -103,7 +154,6 @@ func _get_biome_materials(biome: Biome) -> Dictionary:
 			return {"ground": snow_ground_material, "cliff": snow_cliff_material}
 	return {"ground": null, "cliff": null}
 
-
 func _build_terrain_ribbon(stop_seed: int, biome: Biome) -> void:
 	if terrain_mesh_instance == null:
 		return
@@ -113,39 +163,105 @@ func _build_terrain_ribbon(stop_seed: int, biome: Biome) -> void:
 
 	var st_ground := SurfaceTool.new()
 	st_ground.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st_ground.set_smooth_group(-1)
 
 	var st_cliff := SurfaceTool.new()
 	st_cliff.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st_cliff.set_smooth_group(-1)
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = stop_seed
 
-	# Precompute cross-section slices along -Z (forward in Godot)
+	var wall_slope_w := 18.0
+
+	var profile_x: Array[float] = []
+	var profile_y: Array[float] = []
+	var col_is_cliff: Array[bool] = []
+
+	var add_span := func(x0: float, y0: float, x1: float, y1: float, segs: int, is_cliff: bool) -> void:
+		for s in range(segs):
+			var t := float(s) / float(segs)
+			profile_x.append(lerpf(x0, x1, t))
+			profile_y.append(lerpf(y0, y1, t))
+			col_is_cliff.append(is_cliff)
+
+	var x_l_base := -flat_half_width
+	var x_l_t1_in := x_l_base - wall_slope_w
+	var x_l_t1_out := x_l_t1_in - tier_1_width
+	var x_l_top_in := x_l_t1_out - wall_slope_w
+	var x_l_top_out := x_l_top_in - cliff_top_plateau
+
+	var x_r_base := flat_half_width
+	var x_r_t1_in := x_r_base + wall_slope_w
+	var x_r_t1_out := x_r_t1_in + tier_1_width
+	var x_r_top_in := x_r_t1_out + wall_slope_w
+	var x_r_top_out := x_r_top_in + cliff_top_plateau
+
+	var y_t1 := tier_1_height
+	var y_top := tier_1_height + tier_2_height
+
+	# Left plateau -> Wall 2 -> Tier 1 ledge -> Wall 1 -> Continuous Valley -> Wall 1 -> Tier 1 ledge -> Wall 2 -> Right plateau
+	add_span.call(x_l_top_out, y_top, x_l_top_in, y_top, plateau_columns, false)
+	add_span.call(x_l_top_in, y_top, x_l_t1_out, y_t1, cliff_wall_columns, true)
+	add_span.call(x_l_t1_out, y_t1, x_l_t1_in, y_t1, tier_ledge_columns, false)
+	add_span.call(x_l_t1_in, y_t1, x_l_base, 0.0, cliff_wall_columns, true)
+	add_span.call(x_l_base, 0.0, x_r_base, 0.0, valley_columns_per_side * 2, false)
+	add_span.call(x_r_base, 0.0, x_r_t1_in, y_t1, cliff_wall_columns, true)
+	add_span.call(x_r_t1_in, y_t1, x_r_t1_out, y_t1, tier_ledge_columns, false)
+	add_span.call(x_r_t1_out, y_t1, x_r_top_in, y_top, cliff_wall_columns, true)
+	add_span.call(x_r_top_in, y_top, x_r_top_out, y_top, plateau_columns, false)
+
+	profile_x.append(x_r_top_out)
+	profile_y.append(y_top)
+
+	var num_cols := profile_x.size()
+	var z_step_len := stop_length / float(z_steps)
+
 	var slices: Array[Array] = []
 	for i in range(z_steps + 1):
-		var z := - (float(i) / float(z_steps)) * stop_length
-		var cx := get_track_x(z, stop_seed)
-		var cy := get_track_height(z, stop_seed)
+		var z_base := - (float(i) / float(z_steps)) * stop_length
+		var cx := get_track_x(z_base, stop_seed)
+		var cy := get_track_height(z_base, stop_seed)
 
-		var left_jitter := rng.randf_range(-1.5, 1.5)
-		var right_jitter := rng.randf_range(-1.5, 1.5)
+		var row: Array[Vector3] = []
+		for j in range(num_cols):
+			var base_x := profile_x[j]
+			var base_y := profile_y[j]
 
-		var row := [
-			Vector3(cx - cliff_top_width, cy + cliff_height + left_jitter, z),
-			Vector3(cx - flat_half_width, cy, z),
-			Vector3(cx - 2.0, cy, z),
-			Vector3(cx + 2.0, cy, z),
-			Vector3(cx + flat_half_width, cy, z),
-			Vector3(cx + cliff_top_width, cy + cliff_height + right_jitter, z),
-		]
+			var left_is_cliff := (j > 0 and col_is_cliff[j - 1])
+			var right_is_cliff := (j < col_is_cliff.size() and col_is_cliff[j])
+			var is_interior_cliff_vert := left_is_cliff and right_is_cliff
+			var is_cliff_edge_vert := (left_is_cliff != right_is_cliff)
+
+			var jx_amt := ground_jitter_xz
+			var jy_amt := ground_jitter_height
+
+			if is_interior_cliff_vert:
+				jx_amt = cliff_jitter_x
+				jy_amt = cliff_jitter_height
+			elif is_cliff_edge_vert:
+				# Blend between smooth ground and jagged cliff using the Inspector slider
+				jx_amt = lerpf(ground_jitter_xz, cliff_jitter_x, cliff_edge_jitter_scale)
+				jy_amt = lerpf(ground_jitter_height, cliff_jitter_height, cliff_edge_jitter_scale)
+
+			var jx := rng.randf_range(-jx_amt, jx_amt)
+			var jy := rng.randf_range(-jy_amt, jy_amt)
+			var jz := 0.0
+			if i > 0 and i < z_steps:
+				jz = rng.randf_range(-z_step_len * 0.28, z_step_len * 0.28)
+
+			var track_dip := 0.0
+			if absf(base_x) < ballast_bottom_half_width:
+				track_dip = -0.35
+
+			row.append(Vector3(cx + base_x + jx, cy + base_y + jy + track_dip, z_base + jz))
 		slices.append(row)
 
-	# Build unindexed flat-shaded triangles split into ground (surface 0) and cliff (surface 1)
 	for i in range(z_steps):
 		var r0: Array = slices[i]
 		var r1: Array = slices[i + 1]
-		for j in range(r0.size() - 1):
-			var is_cliff := (j == 0 or j == r0.size() - 2)
+		for j in range(num_cols - 1):
+			var is_cliff := col_is_cliff[j]
 			var st := st_cliff if is_cliff else st_ground
 			var col := cliff_col if is_cliff else ground_col
 
@@ -154,16 +270,14 @@ func _build_terrain_ribbon(stop_seed: int, biome: Biome) -> void:
 			var c: Vector3 = r1[j + 1]
 			var d: Vector3 = r1[j]
 
-			# Reversed winding order (a, c, b) and (a, d, c) so normals point UP along -Z
+			st.set_smooth_group(-1)
 			st.set_color(col)
-			st.add_vertex(a)
-			st.add_vertex(c)
-			st.add_vertex(b)
-
-			st.set_color(col)
-			st.add_vertex(a)
-			st.add_vertex(d)
-			st.add_vertex(c)
+			if (i + j) % 2 == 0:
+				st.add_vertex(a); st.add_vertex(c); st.add_vertex(b)
+				st.add_vertex(a); st.add_vertex(d); st.add_vertex(c)
+			else:
+				st.add_vertex(a); st.add_vertex(d); st.add_vertex(b)
+				st.add_vertex(b); st.add_vertex(d); st.add_vertex(c)
 
 	st_ground.generate_normals()
 	st_cliff.generate_normals()
@@ -172,18 +286,24 @@ func _build_terrain_ribbon(stop_seed: int, biome: Biome) -> void:
 	st_ground.commit(mesh)
 	st_cliff.commit(mesh)
 	terrain_mesh_instance.mesh = mesh
-	terrain_mesh_instance.material_override = null # <-- Crucial! Otherwise it overrides both surfaces
+	terrain_mesh_instance.material_override = null
 
 	var mats := _get_biome_materials(biome)
 	if mats["ground"] != null:
 		terrain_mesh_instance.set_surface_override_material(0, mats["ground"])
+	else:
+		var fallback_ground := StandardMaterial3D.new()
+		fallback_ground.vertex_color_use_as_albedo = true
+		fallback_ground.roughness = 0.95
+		terrain_mesh_instance.set_surface_override_material(0, fallback_ground)
+
 	if mats["cliff"] != null:
 		terrain_mesh_instance.set_surface_override_material(1, mats["cliff"])
-
-	if mats["ground"] is BaseMaterial3D:
-		(mats["ground"] as BaseMaterial3D).uv1_triplanar = true
-		(mats["ground"] as BaseMaterial3D).uv1_world_triplanar = true
-
+	else:
+		var fallback_cliff := StandardMaterial3D.new()
+		fallback_cliff.vertex_color_use_as_albedo = true
+		fallback_cliff.roughness = 0.95
+		terrain_mesh_instance.set_surface_override_material(1, fallback_cliff)
 
 func _build_track_curve(stop_seed: int) -> void:
 	if track_path == null:
@@ -194,11 +314,81 @@ func _build_track_curve(stop_seed: int) -> void:
 	for i in range(steps + 1):
 		var z := - (float(i) / float(steps)) * stop_length
 		var x := get_track_x(z, stop_seed)
-		var y := get_track_height(z, stop_seed) + 0.08
+		var y := get_track_height(z, stop_seed) + track_ground_clearance
 		curve.add_point(Vector3(x, y, z))
 
 	track_path.curve = curve
 
+## Generates a trapezoidal gravel/ballast rubble bed directly beneath the ties
+## that covers the uneven low-poly ground facets without clipping.
+func _build_ballast() -> void:
+	if ballast_mesh_instance == null or track_path == null or track_path.curve == null:
+		return
+
+	var curve := track_path.curve
+	var length := curve.get_baked_length()
+	var count := maxi(1, int(length / ballast_step))
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = current_seed + 7777
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	st.set_color(Color(0.42, 0.40, 0.37))
+
+	var slices: Array[Array] = []
+	for i in range(count + 1):
+		var dist := minf(float(i) * ballast_step, length)
+		# Slight Z nudge on interior slices to break up straight lines
+		var z_jitter := 0.0
+		if i > 0 and i < count:
+			z_jitter = rng.randf_range(-ballast_step * 0.22, ballast_step * 0.22)
+
+		var xf := curve.sample_baked_with_rotation(clampf(dist + z_jitter, 0.0, length))
+
+		# Mid-slope vertices give the ballast the same stepped, decimated cliff look
+		var mid_hw := lerpf(ballast_top_half_width, ballast_bottom_half_width, 0.5)
+		var mid_y := lerpf(ballast_top_y, -ballast_skirt_depth, 0.45)
+
+		var row := [
+			xf * Vector3(-ballast_bottom_half_width + rng.randf_range(-ballast_slope_jitter_x, ballast_slope_jitter_x), -ballast_skirt_depth, 0.0),
+			xf * Vector3(-mid_hw + rng.randf_range(-ballast_slope_jitter_x, ballast_slope_jitter_x), mid_y + rng.randf_range(-ballast_slope_jitter_y, ballast_slope_jitter_y), 0.0),
+			xf * Vector3(-ballast_top_half_width + rng.randf_range(-ballast_slope_jitter_x * 0.5, ballast_slope_jitter_x * 0.5), ballast_top_y + rng.randf_range(-ballast_top_jitter_y, ballast_top_jitter_y), 0.0),
+			xf * Vector3(ballast_top_half_width + rng.randf_range(-ballast_slope_jitter_x * 0.5, ballast_slope_jitter_x * 0.5), ballast_top_y + rng.randf_range(-ballast_top_jitter_y, ballast_top_jitter_y), 0.0),
+			xf * Vector3(mid_hw + rng.randf_range(-ballast_slope_jitter_x, ballast_slope_jitter_x), mid_y + rng.randf_range(-ballast_slope_jitter_y, ballast_slope_jitter_y), 0.0),
+			xf * Vector3(ballast_bottom_half_width + rng.randf_range(-ballast_slope_jitter_x, ballast_slope_jitter_x), -ballast_skirt_depth, 0.0),
+		]
+		slices.append(row)
+
+	# Alternating diagonals + flat normals per triangle = crisp low-poly rubble facets
+	for i in range(count):
+		var r0: Array = slices[i]
+		var r1: Array = slices[i + 1]
+		for j in range(r0.size() - 1):
+			var a: Vector3 = r0[j]
+			var b: Vector3 = r0[j + 1]
+			var c: Vector3 = r1[j + 1]
+			var d: Vector3 = r1[j]
+
+			st.set_smooth_group(-1)
+			if (i + j) % 2 == 0:
+				st.add_vertex(a); st.add_vertex(c); st.add_vertex(b)
+				st.add_vertex(a); st.add_vertex(d); st.add_vertex(c)
+			else:
+				st.add_vertex(a); st.add_vertex(d); st.add_vertex(b)
+				st.add_vertex(b); st.add_vertex(d); st.add_vertex(c)
+
+	st.generate_normals()
+	ballast_mesh_instance.mesh = st.commit()
+
+	if ballast_material != null:
+		ballast_mesh_instance.material_override = ballast_material
+	else:
+		var fallback := StandardMaterial3D.new()
+		fallback.vertex_color_use_as_albedo = true
+		fallback.roughness = 0.98
+		ballast_mesh_instance.material_override = fallback
 
 func _build_rails_and_ties() -> void:
 	if track_path == null or track_path.curve == null:
@@ -206,9 +396,6 @@ func _build_rails_and_ties() -> void:
 
 	var curve := track_path.curve
 	var length := curve.get_baked_length()
-	var rail_half_w := 0.09
-	var rail_base_y := 0.05
-	var rail_top_y := 0.24
 
 	if track_mesh_instance != null:
 		var st := SurfaceTool.new()
@@ -229,8 +416,8 @@ func _build_rails_and_ties() -> void:
 				var off_top := Vector3(side * rail_gauge, rail_top_y, 0.0)
 				var off_bot := Vector3(side * rail_gauge, rail_base_y, 0.0)
 
-				var r0 := t0.basis.x * rail_half_w
-				var r1 := t1.basis.x * rail_half_w
+				var r0 := t0.basis.x * rail_half_width
+				var r1 := t1.basis.x * rail_half_width
 
 				var tl0 := t0 * off_top - r0
 				var tr0 := t0 * off_top + r0
@@ -242,36 +429,38 @@ func _build_rails_and_ties() -> void:
 				var bl1 := t1 * off_bot - r1
 				var br1 := t1 * off_bot + r1
 
-				# Top face
 				st.add_vertex(tl0); st.add_vertex(tr0); st.add_vertex(tr1)
 				st.add_vertex(tl0); st.add_vertex(tr1); st.add_vertex(tl1)
-				# Left side face
 				st.add_vertex(bl0); st.add_vertex(tl0); st.add_vertex(tl1)
 				st.add_vertex(bl0); st.add_vertex(tl1); st.add_vertex(bl1)
-				# Right side face
 				st.add_vertex(tr0); st.add_vertex(br0); st.add_vertex(br1)
 				st.add_vertex(tr0); st.add_vertex(br1); st.add_vertex(tr1)
 
 		st.generate_normals()
 		track_mesh_instance.mesh = st.commit()
 
-		var rail_mat := StandardMaterial3D.new()
-		rail_mat.vertex_color_use_as_albedo = true
-		rail_mat.metallic = 0.7
-		rail_mat.roughness = 0.35
-		rail_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		track_mesh_instance.material_override = rail_mat
+		if rail_material != null:
+			track_mesh_instance.material_override = rail_material
+		else:
+			var fallback_rail_mat := StandardMaterial3D.new()
+			fallback_rail_mat.vertex_color_use_as_albedo = true
+			fallback_rail_mat.metallic = 0.7
+			fallback_rail_mat.roughness = 0.35
+			fallback_rail_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			track_mesh_instance.material_override = fallback_rail_mat
 
 	if ties_multimesh_instance != null:
-		var tie_spacing := 1.6
 		var tie_count := int(length / tie_spacing)
 
 		var tie_mesh := BoxMesh.new()
-		tie_mesh.size = Vector3(rail_gauge * 2.0 + 1.1, 0.1, 0.32)
+		tie_mesh.size = Vector3(rail_gauge * 2.0 + 1.3, tie_thickness, tie_depth)
 
-		var tie_mat := StandardMaterial3D.new()
-		tie_mat.albedo_color = Color(0.34, 0.22, 0.12)
-		tie_mesh.material = tie_mat
+		if tie_material != null:
+			tie_mesh.material = tie_material
+		else:
+			var fallback_tie_mat := StandardMaterial3D.new()
+			fallback_tie_mat.albedo_color = Color(0.34, 0.22, 0.12)
+			tie_mesh.material = fallback_tie_mat
 
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -284,3 +473,76 @@ func _build_rails_and_ties() -> void:
 			mm.set_instance_transform(i, xf)
 
 		ties_multimesh_instance.multimesh = mm
+
+
+func _build_plains_grass(stop_seed: int, biome: Biome) -> void:
+	if grass_multimesh_instance == null:
+		return
+
+	if biome != Biome.PLAINS:
+		grass_multimesh_instance.visible = false
+		return
+
+	grass_multimesh_instance.visible = true
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = stop_seed + 4242
+
+	var tuft_mesh := _create_grass_tuft_mesh()
+
+	if plains_grass_material != null:
+		tuft_mesh.surface_set_material(0, plains_grass_material)
+	else:
+		var fallback := StandardMaterial3D.new()
+		fallback.albedo_color = Color(0.32, 0.62, 0.22)
+		fallback.roughness = 0.9
+		fallback.cull_mode = BaseMaterial3D.CULL_DISABLED
+		tuft_mesh.surface_set_material(0, fallback)
+
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = tuft_mesh
+	mm.instance_count = grass_count
+
+	for i in range(grass_count):
+		var z := -rng.randf_range(0.0, stop_length)
+		var cx := get_track_x(z, stop_seed)
+		var cy := get_track_height(z, stop_seed)
+
+		var side := -1.0 if rng.randf() < 0.5 else 1.0
+		var offset_x := rng.randf_range(grass_track_clearance, flat_half_width - 2.0) * side
+		var x := cx + offset_x
+
+		var s := rng.randf_range(grass_min_scale, grass_max_scale)
+		var rot_y := rng.randf_range(0.0, TAU)
+		var tuft_basis := Basis(Vector3.UP, rot_y).scaled(Vector3(s, s * rng.randf_range(0.8, 1.3), s))
+		mm.set_instance_transform(i, Transform3D(tuft_basis, Vector3(x, cy - 0.05, z)))
+
+	grass_multimesh_instance.multimesh = mm
+
+
+func _create_grass_tuft_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+
+	var blade_count := 3
+	var base_w := 0.28
+	var height := 0.95
+	var tilt := 0.35
+
+	for i in range(blade_count):
+		var angle := (float(i) / float(blade_count)) * TAU
+		var dir := Vector3(cos(angle), 0.0, sin(angle))
+		var perp := Vector3(-dir.z, 0.0, dir.x) * (base_w * 0.5)
+
+		var p_left := dir * 0.12 - perp
+		var p_right := dir * 0.12 + perp
+		var p_tip := dir * (0.12 + tilt) + Vector3(0.0, height, 0.0)
+
+		st.add_vertex(p_left)
+		st.add_vertex(p_right)
+		st.add_vertex(p_tip)
+
+	st.generate_normals()
+	return st.commit()

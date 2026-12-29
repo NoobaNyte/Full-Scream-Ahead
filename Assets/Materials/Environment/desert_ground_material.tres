@@ -1,14 +1,4 @@
 [gd_resource type="StandardMaterial3D" format=3 uid="uid://c23xme6bhclbr"]
 
-[ext_resource type="Texture2D" uid="uid://cx3uh12n6ett8" path="res://Assets/Materials/Environment/DesertGround/DesertGroundColor.png" id="1_ote54"]
-[ext_resource type="Texture2D" uid="uid://bvo7ioocl8r5t" path="res://Assets/Materials/Environment/DesertGround/DesertGroundNormal.png" id="2_fsfhd"]
-[ext_resource type="Texture2D" uid="uid://h7mlkqrv2huw" path="res://Assets/Materials/Environment/DesertGround/DesertGroundRoughness.png" id="2_r4vbh"]
-
 [resource]
-albedo_texture = ExtResource("1_ote54")
-roughness_texture = ExtResource("2_r4vbh")
-normal_enabled = true
-normal_scale = 1.93
-normal_texture = ExtResource("2_fsfhd")
-uv1_scale = Vector3(0.03, 0.03, 0.03)
-uv1_triplanar = true
+albedo_color = Color(1, 0.86049104, 0.44196427, 1)

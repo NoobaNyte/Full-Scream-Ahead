@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvo7ioocl8r5t"
-path.s3tc="res://.godot/imported/DesertGroundNormal.png-ebc13d3f9b7c2bb12c9484407e652bc1.s3tc.ctex"
+uid="uid://cexvpxpjch7vh"
+path.s3tc="res://.godot/imported/BallastNormal.png-a23b8d27ee826aa90474e053f6def287.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://Assets/Materials/Environment/DesertGround/DesertGroundNormal.png"
-dest_files=["res://.godot/imported/DesertGroundNormal.png-ebc13d3f9b7c2bb12c9484407e652bc1.s3tc.ctex"]
+source_file="res://Assets/Materials/Tracks/Ballast/BallastNormal.png"
+dest_files=["res://.godot/imported/BallastNormal.png-a23b8d27ee826aa90474e053f6def287.s3tc.ctex"]
 
 [params]
 
