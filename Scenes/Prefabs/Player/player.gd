@@ -25,7 +25,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT and pulling:
 			_release_lever()
 	elif event is InputEventMouseButton:
-		if not captured:   # browsers only allow capture after a click
+		if not captured: # browsers only allow capture after a click
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if held:
@@ -35,7 +35,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_RIGHT and held:
 			_let_go(throw_speed)
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_E:
+		if event.physical_keycode == KEY_ESCAPE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		elif event.physical_keycode == KEY_E:
 			var target := ray.get_collider()
 			if target and target.has_method("interact"):
 				target.interact()
@@ -93,4 +95,3 @@ func _let_go(power: float) -> void:
 	get_tree().create_timer(0.3).timeout.connect(func():
 		if is_instance_valid(thrown):
 			remove_collision_exception_with(thrown))
- 

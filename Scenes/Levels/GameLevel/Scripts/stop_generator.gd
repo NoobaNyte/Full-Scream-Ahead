@@ -30,6 +30,11 @@ enum Biome {
 @export var tie_material: Material
 @export var ballast_material: Material
 
+@export_group("Collision")
+@export var generate_collision: bool = true
+@export_flags_3d_physics var collision_layer: int = 1
+@export_flags_3d_physics var collision_mask: int = 1
+
 @export_group("Stop Dimensions")
 @export var stop_length: float = 400.0
 @export var z_steps: int = 80
@@ -346,6 +351,8 @@ func _build_terrain_ribbon(stop_seed: int, biome: Biome) -> void:
 		fallback_cliff.vertex_color_use_as_albedo = true
 		fallback_cliff.roughness = 0.95
 		terrain_mesh_instance.set_surface_override_material(1, fallback_cliff)
+	
+	_sync_trimesh_collision(terrain_mesh_instance, "TerrainStaticBody")
 
 func _build_track_curve(stop_seed: int) -> void:
 	if track_path == null:
@@ -435,6 +442,8 @@ func _build_ballast() -> void:
 		fallback.vertex_color_use_as_albedo = true
 		fallback.roughness = 0.98
 		ballast_mesh_instance.material_override = fallback
+	
+	_sync_trimesh_collision(ballast_mesh_instance, "BallastStaticBody")
 
 func _build_rails_and_ties() -> void:
 	if track_path == null or track_path.curve == null:
@@ -484,6 +493,7 @@ func _build_rails_and_ties() -> void:
 
 		st.generate_normals()
 		track_mesh_instance.mesh = st.commit()
+		_sync_trimesh_collision(track_mesh_instance, "RailsStaticBody")
 
 		if rail_material != null:
 			track_mesh_instance.material_override = rail_material
@@ -519,6 +529,7 @@ func _build_rails_and_ties() -> void:
 			mm.set_instance_transform(i, xf)
 
 		ties_multimesh_instance.multimesh = mm
+		_sync_ties_collision(ties_multimesh_instance, tie_mesh.size)
 
 
 func _build_plains_grass(stop_seed: int, biome: Biome) -> void:
@@ -709,6 +720,7 @@ func build_physical_fork(stop_seed: int, fork_t: float, enabled: bool) -> void:
 
 		st.generate_normals()
 		secondary_track_mesh.mesh = st.commit()
+		_sync_trimesh_collision(secondary_track_mesh, "SecondaryRailsStaticBody")
 		if rail_material != null:
 			secondary_track_mesh.material_override = rail_material
 
@@ -743,3 +755,55 @@ func tween_fog_wall(target_density: float, duration: float) -> void:
 	, float(mat.get_shader_parameter("density")), target_density, duration)
 	if target_density <= 0.01:
 		tw.finished.connect(func() -> void: fog_wall_mesh.visible = false)
+
+## Creates or refreshes a StaticBody3D trimesh collider as a child of the given MeshInstance3D.
+func _sync_trimesh_collision(mesh_inst: MeshInstance3D, body_name: String) -> void:
+	if mesh_inst == null or not generate_collision:
+		return
+
+	var old := mesh_inst.get_node_or_null(body_name)
+	if old != null:
+		old.queue_free()
+
+	if mesh_inst.mesh == null:
+		return
+
+	var body := StaticBody3D.new()
+	body.name = body_name
+	body.collision_layer = collision_layer
+	body.collision_mask = collision_mask
+
+	var shape_node := CollisionShape3D.new()
+	shape_node.shape = mesh_inst.mesh.create_trimesh_shape()
+	body.add_child(shape_node)
+	mesh_inst.add_child(body)
+
+
+## Builds a single StaticBody3D containing one BoxShape3D per tie from a MultiMeshInstance3D.
+func _sync_ties_collision(mm_inst: MultiMeshInstance3D, tie_size: Vector3) -> void:
+	if mm_inst == null or not generate_collision:
+		return
+
+	var old := mm_inst.get_node_or_null("TiesStaticBody")
+	if old != null:
+		old.queue_free()
+
+	if mm_inst.multimesh == null:
+		return
+
+	var body := StaticBody3D.new()
+	body.name = "TiesStaticBody"
+	body.collision_layer = collision_layer
+	body.collision_mask = collision_mask
+
+	var shared_box := BoxShape3D.new()
+	shared_box.size = tie_size
+
+	var count := mm_inst.multimesh.instance_count
+	for i in range(count):
+		var shape_node := CollisionShape3D.new()
+		shape_node.shape = shared_box
+		shape_node.transform = mm_inst.multimesh.get_instance_transform(i)
+		body.add_child(shape_node)
+
+	mm_inst.add_child(body)
