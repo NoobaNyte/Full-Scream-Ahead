@@ -5,24 +5,26 @@ signal generation_completed
 
 @export_group("Scene Nodes")
 @export var stop_generator: StopGenerator
-@export var consist: Consist
 @export var map_overlay: MapOverlay
-@export var world_environment: WorldEnvironment
 
 @export_group("Run Configuration")
 @export var stops: Array[StopConfig] = []
 @export var final_stop: StopConfig
-
-@export_group("Fog")
-@export var clear_fog_density: float = 0.0028
-@export var peak_fog_density: float = 0.085
 
 @export_group("Players & Spawning")
 @export var players_container: Node3D # Assign the `Players` Node3D
 @export var player_scene: PackedScene # Same prefab added to MultiplayerSpawner's Auto Spawn List
 @export var auto_brake_duration: float = 2.4 # How long the train takes to screech to a halt
 
-## Manually add player nodes (or peer IDs) here to mark them as left behind.
+@export_group("Train & Spawning")
+@export var train_container: Node3D # Assign the `TrainContainer` Node3D
+@export var train_scene: PackedScene # Same Consist prefab added to TrainSpawner's Auto Spawn List
+@export var train_start_offset: float = 0.0 # Fine-tune forward/back alignment beside the Start Station
+
+var consist: Consist = null # Assigned automatically when spawned into TrainContainer
+var _train_spawned: bool = false
+
+## Manually add player nodes here to mark them as left behind.
 ## When the train finishes auto-braking at a station, they teleport back to their spawn point.
 var left_behind_players: Array[Node3D] = []
 
@@ -40,6 +42,16 @@ var _is_at_station: bool = false
 
 
 func _ready() -> void:
+	# Replicate track reference for joining clients when MultiplayerSpawner spawns the train
+	if train_container != null:
+		train_container.child_entered_tree.connect(func(node: Node) -> void:
+			if node is Consist:
+				consist = node
+				if stop_generator != null:
+					consist.track = stop_generator.track_path
+					consist._place_cars()
+		)
+
 	# Host (or singleplayer) generates the master seed and initiates environment generation
 	if _is_host_or_singleplayer():
 		var master_seed := randi()
@@ -100,7 +112,8 @@ func _load_stop_node(node_id: int) -> void:
 			var start_st := stop_generator.spawn_station_at_distance(start_dist, node_id, true, false)
 			if start_st != null:
 				start_st.lever_pulled.connect(_on_station_lever_pulled)
-				# Only spawn players once, on the initial Start Station when GameLevel initializes
+				if not _train_spawned:
+					_spawn_train(start_dist)
 				if not _players_spawned:
 					_spawn_all_players(start_st)
 
@@ -114,15 +127,15 @@ func _load_stop_node(node_id: int) -> void:
 				dest_st.lever_pulled.connect(_on_station_lever_pulled)
 				dest_st.train_entered_brake_zone.connect(_on_train_entered_brake_zone)
 
+			if consist != null:
+				consist.track = stop_generator.track_path
+				consist.front_distance = start_dist + consist.total_length() * 0.5 + train_start_offset
+				consist.speed = 0.0
+				consist._place_cars()
+
 		# Position the WebGL shader fog wall beyond the destination station
 		var fog_z := - (stop_generator.stop_length + stop_generator.fog_margin_past_station)
 		stop_generator.position_fog_wall(fog_z, stop_seed, biome)
-
-		# Point consist at the primary track and line the train up directly beside the start station
-		if consist != null:
-			consist.track = stop_generator.track_path
-			consist.front_distance = start_dist + consist.total_length() * 0.5
-			consist.speed = 0.0
 
 	if map_overlay != null:
 		map_overlay.refresh()
@@ -137,20 +150,17 @@ func _advance_to_stop(next_id: int) -> void:
 		if stop_generator.current_station != null:
 			stop_generator.current_station.open_gate()
 
+
 func _on_station_lever_pulled(_station: Station) -> void:
 	depart_station()
 
 
-## Called when the train hits the end of the current stop track
 func arrive_at_station() -> void:
 	if _is_at_station:
 		return
 	_is_at_station = true
-	# Roll in heavy PEAK-style fog while parked at the station
-	_tween_fog(peak_fog_density, 1.0)
 
 
-## Called by your station "Depart / Campfire" button
 func depart_station() -> void:
 	if not _is_host_or_singleplayer():
 		_rpc_request_depart.rpc_id(1)
@@ -183,12 +193,12 @@ func _do_depart() -> void:
 func _rpc_advance_to_stop(next_id: int) -> void:
 	_advance_to_stop(next_id)
 
+
 func set_fork_branch(branch: int) -> void:
 	selected_fork_branch = clampi(branch, 0, 1)
 	var label := "LEFT" if selected_fork_branch == 0 else "RIGHT"
 	print("Fork switch set to: ", label)
 
-	# Swap the active track Path3D on the consist when a physical fork exists
 	if stop_generator != null and stop_generator.has_fork and consist != null:
 		if selected_fork_branch == 1 and stop_generator.secondary_track_path != null:
 			consist.track = stop_generator.secondary_track_path
@@ -196,24 +206,15 @@ func set_fork_branch(branch: int) -> void:
 			consist.track = stop_generator.track_path
 
 
-func _tween_fog(target_density: float, duration: float) -> void:
-	if world_environment == null or world_environment.environment == null:
-		return
-	var env := world_environment.environment
-	env.fog_enabled = true
-	var tw := create_tween()
-	tw.tween_property(env, "fog_density", target_density, duration)
-
 func _spawn_all_players(start_station: Station) -> void:
 	if _players_spawned or players_container == null or player_scene == null:
 		return
 	_players_spawned = true
 
-	# Only server/host spawns into the MultiplayerSpawner-watched container
 	if not _is_host_or_singleplayer():
 		return
 
-	var peer_ids: Array[int] = [1] # Host is always peer 1
+	var peer_ids: Array[int] = [1]
 	if multiplayer.multiplayer_peer != null and not multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		for id in multiplayer.get_peers():
 			peer_ids.append(int(id))
@@ -221,7 +222,7 @@ func _spawn_all_players(start_station: Station) -> void:
 
 	for i in range(peer_ids.size()):
 		var peer_id := peer_ids[i]
-		var slot := clampi(i + 1, 1, 4) # 1..4 -> Player1SpawnPoint..Player4SpawnPoint
+		var slot := clampi(i + 1, 1, 4)
 
 		var player := player_scene.instantiate() as Node3D
 		if player == null:
@@ -235,14 +236,15 @@ func _spawn_all_players(start_station: Station) -> void:
 		_players_by_peer_id[peer_id] = player
 		_player_slots[peer_id] = slot
 
+
 func _on_train_entered_brake_zone(station: Station, _body: Node3D) -> void:
-	if _is_auto_braking or _is_at_station or consist == null:
+	# Only auto-brake when actually driving toward the destination station
+	if _is_auto_braking or _is_at_station or consist == null or consist.front_distance < stop_generator.stop_length * 0.5:
 		return
 
 	_is_auto_braking = true
 	var target_dist := stop_generator.reverse_margin_behind_start + stop_generator.stop_length + consist.total_length() * 0.5
 
-	# Smoothly screech the train to a halt aligned directly with the station
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(consist, "throttle", 0.0, 0.25)
 	tw.tween_property(consist, "speed", 0.0, auto_brake_duration) \
@@ -286,3 +288,28 @@ func _rpc_teleport_player(player_path: NodePath, target_xf: Transform3D) -> void
 	var p := get_node_or_null(player_path) as Node3D
 	if p != null:
 		p.global_transform = target_xf
+
+
+func _spawn_train(start_dist: float) -> void:
+	if _train_spawned or train_container == null or train_scene == null:
+		return
+	_train_spawned = true
+
+	if not _is_host_or_singleplayer():
+		return
+
+	var inst := train_scene.instantiate() as Consist
+	if inst == null:
+		push_error("GameLevel: train_scene root must have the Consist script attached.")
+		return
+
+	inst.name = "TrainConsist"
+	train_container.add_child(inst, true)
+	consist = inst
+
+	# Assign the freshly generated Path3D and snap right beside the Start Station
+	consist.track = stop_generator.track_path
+	var aligned_dist := start_dist + consist.total_length() * 0.5 + train_start_offset
+	consist.front_distance = aligned_dist
+	consist.speed = 0.0
+	consist._place_cars()
