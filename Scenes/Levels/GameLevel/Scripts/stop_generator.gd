@@ -85,6 +85,21 @@ enum Biome {
 @export var tier_2_height: float = 26.0
 @export var cliff_top_plateau: float = 120.0
 
+@export_group("Station & Fog Wall")
+@export var station_scene: PackedScene
+@export var station_container: Node3D
+@export var fog_wall_mesh: MeshInstance3D # QuadMesh with fog_wall.gdshader
+@export var station_side_offset: float = 2.6 # Half track/ballast width + manual margin
+@export var station_side: float = 1.0 # 1.0 = Right side of track, -1.0 = Left side
+@export var station_flat_zone_length: float = 42.0 # Semi-flat zone length around the station
+@export var reverse_margin_behind_start: float = 65.0 # Extra track behind the start station
+@export var fog_margin_past_station: float = 38.0 # Extra track/terrain past the station before fog wall
+
+@export_group("Physical Fork Settings")
+@export var fork_branch_offset_x: float = 22.0 # How far left/right the secondary rail splits
+@export var secondary_track_mesh: MeshInstance3D # Optional MeshInstance3D for the alternate rail branch
+@export var secondary_track_path: Path3D # Alternate Path3D the train swaps to if RIGHT is chosen
+
 var current_seed: int = 0
 var current_biome: Biome = Biome.DESERT
 
@@ -106,6 +121,12 @@ const BIOME_PALETTES := {
 	},
 }
 
+var current_station: Station = null # The station you're currently parked at (whose lever you pull)
+var destination_station: Station = null # The station at the end of the current track
+var has_fork: bool = false
+var current_fork_t: float = 0.5
+##var _active_start_z: float = 0.0 # Negative or positive start Z (for reverse margin)
+
 
 func generate_stop(stop_seed: int, biome: Biome) -> void:
 	current_seed = stop_seed
@@ -120,19 +141,38 @@ func generate_stop(stop_seed: int, biome: Biome) -> void:
 
 
 func get_track_height(z: float, stop_seed: int) -> float:
-	var dist := absf(z)
-	if dist < 60.0:
-		return 0.0
-	var blend := smoothstep(60.0, 100.0, dist)
+	var dist_from_start := absf(z)
+	var dist_from_end := absf(absf(z) - stop_length)
+
+	# Keep start and end station zones mostly flat with subtle natural variation
+	var start_blend := smoothstep(station_flat_zone_length * 0.5, station_flat_zone_length, dist_from_start)
+	var end_blend := smoothstep(station_flat_zone_length * 0.5, station_flat_zone_length, dist_from_end)
+	var zone_blend := minf(start_blend, end_blend)
+
 	var h1 := sin(z * 0.015 + stop_seed * 1.7) * hill_amplitude_1
 	var h2 := sin(z * 0.037 + stop_seed * 3.1) * hill_amplitude_2
-	return max(0.0, h1 + h2) * blend
+	var raw_h := maxf(0.0, h1 + h2)
+
+	# Slight 10% undulation even in station zones so it doesn't feel artificially dead-flat
+	return lerpf(raw_h * 0.1, raw_h, zone_blend)
 
 
 func get_track_x(z: float, stop_seed: int) -> float:
-	var t := clampf(absf(z) / stop_length, 0.0, 1.0)
+	# Keep the entire reverse margin behind z=0 and fog margin past z=-stop_length straight
+	if z >= 0.0 or z <= -stop_length:
+		return 0.0
+
+	var dist_from_start := absf(z)
+	var dist_from_end := absf(stop_length - dist_from_start)
+
+	# Smoothly blend lateral curve to 0 inside the station zones
+	var start_blend := smoothstep(station_flat_zone_length * 0.5, station_flat_zone_length, dist_from_start)
+	var end_blend := smoothstep(station_flat_zone_length * 0.5, station_flat_zone_length, dist_from_end)
+	var zone_blend := minf(start_blend, end_blend)
+
+	var t := clampf(dist_from_start / stop_length, 0.0, 1.0)
 	var dir := 1.0 if (stop_seed % 2 == 0) else -1.0
-	return sin(t * PI) * track_lateral_curve * dir
+	return sin(t * PI) * track_lateral_curve * dir * zone_blend
 
 
 func _apply_biome_environment(biome: Biome) -> void:
@@ -215,11 +255,14 @@ func _build_terrain_ribbon(stop_seed: int, biome: Biome) -> void:
 	profile_y.append(y_top)
 
 	var num_cols := profile_x.size()
-	var z_step_len := stop_length / float(z_steps)
+	var z_start := reverse_margin_behind_start
+	var z_end := - (stop_length + fog_margin_past_station)
+	var total_span := z_start - z_end
+	var z_step_len := total_span / float(z_steps)
 
 	var slices: Array[Array] = []
 	for i in range(z_steps + 1):
-		var z_base := - (float(i) / float(z_steps)) * stop_length
+		var z_base := z_start - (float(i) / float(z_steps)) * total_span
 		var cx := get_track_x(z_base, stop_seed)
 		var cy := get_track_height(z_base, stop_seed)
 
@@ -240,7 +283,6 @@ func _build_terrain_ribbon(stop_seed: int, biome: Biome) -> void:
 				jx_amt = cliff_jitter_x
 				jy_amt = cliff_jitter_height
 			elif is_cliff_edge_vert:
-				# Blend between smooth ground and jagged cliff using the Inspector slider
 				jx_amt = lerpf(ground_jitter_xz, cliff_jitter_x, cliff_edge_jitter_scale)
 				jy_amt = lerpf(ground_jitter_height, cliff_jitter_height, cliff_edge_jitter_scale)
 
@@ -310,9 +352,13 @@ func _build_track_curve(stop_seed: int) -> void:
 		return
 
 	var curve := Curve3D.new()
-	var steps := z_steps
+	var z_start := reverse_margin_behind_start # e.g. +65m behind the start station
+	var z_end := - (stop_length + fog_margin_past_station) # e.g. -438m past the end station
+	var total_span := z_start - z_end
+	var steps := z_steps + int(reverse_margin_behind_start / 5.0) + int(fog_margin_past_station / 5.0)
+
 	for i in range(steps + 1):
-		var z := - (float(i) / float(steps)) * stop_length
+		var z := z_start - (float(i) / float(steps)) * total_span
 		var x := get_track_x(z, stop_seed)
 		var y := get_track_height(z, stop_seed) + track_ground_clearance
 		curve.add_point(Vector3(x, y, z))
@@ -546,3 +592,154 @@ func _create_grass_tuft_mesh() -> ArrayMesh:
 
 	st.generate_normals()
 	return st.commit()
+
+func clear_stations() -> void:
+	if station_container == null:
+		return
+	for child in station_container.get_children():
+		child.queue_free()
+	current_station = null
+	destination_station = null
+
+
+## Spawns a Station aligned to the exact Curve3D transform at `dist_along_track`.
+## Local X is the ONLY axis offset (station_side * station_side_offset).
+func spawn_station_at_distance(dist_along_track: float, node_id: int, is_start: bool, is_final: bool) -> Station:
+	if station_scene == null or station_container == null or track_path == null or track_path.curve == null:
+		return null
+
+	var inst := station_scene.instantiate() as Station
+	if inst == null:
+		push_error("StopGenerator: station_scene root must have station.gd attached.")
+		return null
+
+	station_container.add_child(inst)
+	inst.node_id = node_id
+	inst.is_start = is_start
+	inst.is_final = is_final
+
+	var curve := track_path.curve
+	var clamped_d := clampf(dist_along_track, 0.0, curve.get_baked_length())
+	var track_xf := track_path.global_transform * curve.sample_baked_with_rotation(clamped_d)
+
+	# Align Y & Z identically to the track centerline, offset ONLY on local X
+	var local_offset := Vector3(station_side * station_side_offset, 0.0, 0.0)
+	inst.global_transform = Transform3D(track_xf.basis, track_xf * local_offset)
+
+	# Flip 180° around local Y only if placing on the opposite side of the track
+	if station_side < 0.0:
+		inst.rotate_object_local(Vector3.UP, PI)
+
+	inst.close_gate_instant()
+
+	if is_start:
+		current_station = inst
+	else:
+		destination_station = inst
+
+	return inst
+
+
+## Builds a secondary branching Curve3D + iron rails if this stop has a 2-way fork
+func build_physical_fork(stop_seed: int, fork_t: float, enabled: bool) -> void:
+	has_fork = enabled
+	current_fork_t = fork_t
+
+	if secondary_track_path == null:
+		return
+
+	if not enabled:
+		secondary_track_path.curve = Curve3D.new()
+		if secondary_track_mesh != null:
+			secondary_track_mesh.mesh = null
+		return
+
+	var curve := Curve3D.new()
+	var split_z := -stop_length * fork_t
+
+	for i in range(z_steps + 1):
+		var z := - (float(i) / float(z_steps)) * (stop_length + fog_margin_past_station)
+		var base_x := get_track_x(z, stop_seed)
+		var y := get_track_height(z, stop_seed) + track_ground_clearance
+
+		var offset_x := 0.0
+		if z < split_z:
+			var t := clampf(absf(z - split_z) / (stop_length * (1.0 - fork_t)), 0.0, 1.0)
+			offset_x = smoothstep(0.0, 1.0, t) * fork_branch_offset_x
+
+		curve.add_point(Vector3(base_x + offset_x, y, z))
+
+	secondary_track_path.curve = curve
+
+	# Build visible iron rails for the secondary fork branch
+	if secondary_track_mesh != null:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_color(Color(0.28, 0.30, 0.34))
+
+		var length := curve.get_baked_length()
+		var rail_step := 2.0
+		var count := int(length / rail_step)
+
+		for side in [-1.0, 1.0]:
+			for i in range(count):
+				var d0 := float(i) * rail_step
+				var d1 := minf(d0 + rail_step, length)
+				if absf(curve.sample_baked(d0).z) < absf(split_z) - 2.0:
+					continue # Only draw the branch after the split point
+
+				var t0 := curve.sample_baked_with_rotation(d0)
+				var t1 := curve.sample_baked_with_rotation(d1)
+				var off_top := Vector3(side * rail_gauge, rail_top_y, 0.0)
+				var off_bot := Vector3(side * rail_gauge, rail_base_y, 0.0)
+				var r0 := t0.basis.x * rail_half_width
+				var r1 := t1.basis.x * rail_half_width
+
+				var tl0 := t0 * off_top - r0; var tr0 := t0 * off_top + r0
+				var tl1 := t1 * off_top - r1; var tr1 := t1 * off_top + r1
+				var bl0 := t0 * off_bot - r0; var br0 := t0 * off_bot + r0
+				var bl1 := t1 * off_bot - r1; var br1 := t1 * off_bot + r1
+
+				st.add_vertex(tl0); st.add_vertex(tr0); st.add_vertex(tr1)
+				st.add_vertex(tl0); st.add_vertex(tr1); st.add_vertex(tl1)
+				st.add_vertex(bl0); st.add_vertex(tl0); st.add_vertex(tl1)
+				st.add_vertex(bl0); st.add_vertex(tl1); st.add_vertex(bl1)
+				st.add_vertex(tr0); st.add_vertex(br0); st.add_vertex(br1)
+				st.add_vertex(tr0); st.add_vertex(br1); st.add_vertex(tr1)
+
+		st.generate_normals()
+		secondary_track_mesh.mesh = st.commit()
+		if rail_material != null:
+			secondary_track_mesh.material_override = rail_material
+
+
+## Places the shader QuadMesh fog wall `fog_margin_past_station` meters past the station
+func position_fog_wall(z_pos: float, stop_seed: int, biome: Biome) -> void:
+	if fog_wall_mesh == null:
+		return
+
+	var cx := get_track_x(z_pos, stop_seed)
+	var cy := get_track_height(z_pos, stop_seed) + 28.0
+	fog_wall_mesh.global_position = Vector3(cx, cy, z_pos)
+	fog_wall_mesh.visible = true
+
+	var mat := fog_wall_mesh.material_override as ShaderMaterial
+	if mat != null:
+		mat.set_shader_parameter("fog_color", BIOME_PALETTES[biome]["fog"])
+		mat.set_shader_parameter("density", 1.0)
+
+
+func tween_fog_wall(target_density: float, duration: float) -> void:
+	if fog_wall_mesh == null:
+		return
+	var mat := fog_wall_mesh.material_override as ShaderMaterial
+	if mat == null:
+		return
+
+	fog_wall_mesh.visible = true
+	var tw := create_tween()
+	tw.tween_method(func(v: float) -> void:
+		mat.set_shader_parameter("density", v)
+	, float(mat.get_shader_parameter("density")), target_density, duration)
+	if target_density <= 0.01:
+		tw.finished.connect(func() -> void: fog_wall_mesh.visible = false)

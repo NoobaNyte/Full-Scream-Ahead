@@ -68,14 +68,60 @@ func _load_stop_node(node_id: int) -> void:
 	run_map.current_node_id = node_id
 	selected_fork_branch = 0
 
+	var stop_seed := int(data["stop_seed"])
+	var biome := data["biome"] as StopGenerator.Biome
+	var is_start: bool = bool(data.get("is_start", false))
+	var is_final: bool = bool(data.get("is_final", false))
+	var next_opts: Array[int] = run_map.get_next_options(node_id)
+
 	if stop_generator != null:
-		stop_generator.generate_stop(int(data["stop_seed"]), data["biome"] as StopGenerator.Biome)
+		stop_generator.generate_stop(stop_seed, biome)
+		stop_generator.build_physical_fork(stop_seed, float(data.get("fork_t", 0.5)), next_opts.size() == 2)
+		stop_generator.clear_stations()
+
+		var start_dist := stop_generator.reverse_margin_behind_start
+		var end_dist := start_dist + stop_generator.stop_length
+
+		if is_start:
+			# Initial load: spawn BOTH the Starting Station and the first Destination Stop Station
+			var start_st := stop_generator.spawn_station_at_distance(start_dist, node_id, true, false)
+			if start_st != null:
+				start_st.lever_pulled.connect(_on_station_lever_pulled)
+
+			var dest_st := stop_generator.spawn_station_at_distance(end_dist, node_id, false, is_final)
+			if dest_st != null:
+				dest_st.lever_pulled.connect(_on_station_lever_pulled)
+		else:
+			# All subsequent stops: spawn 1 station at the destination end
+			var dest_st := stop_generator.spawn_station_at_distance(end_dist, node_id, false, is_final)
+			if dest_st != null:
+				dest_st.lever_pulled.connect(_on_station_lever_pulled)
+
+		# Position the WebGL shader fog wall beyond the destination station
+		var fog_z := - (stop_generator.stop_length + stop_generator.fog_margin_past_station)
+		stop_generator.position_fog_wall(fog_z, stop_seed, biome)
+
+		# Point consist at the primary track and line the train up directly beside the start station
+		if consist != null:
+			consist.track = stop_generator.track_path
+			consist.front_distance = start_dist + consist.total_length() * 0.5
+			consist.speed = 0.0
 
 	if map_overlay != null:
 		map_overlay.refresh()
 
-	# Clear fog so the player sees the newly generated stop
-	_tween_fog(clear_fog_density, 1.2)
+
+func _advance_to_stop(next_id: int) -> void:
+	_is_at_station = false
+	_load_stop_node(next_id)
+
+	if stop_generator != null:
+		stop_generator.tween_fog_wall(0.0, 1.4)
+		if stop_generator.current_station != null:
+			stop_generator.current_station.open_gate()
+
+func _on_station_lever_pulled(_station: Station) -> void:
+	depart_station()
 
 
 ## Called when the train hits the end of the current stop track
@@ -120,19 +166,17 @@ func _do_depart() -> void:
 func _rpc_advance_to_stop(next_id: int) -> void:
 	_advance_to_stop(next_id)
 
-
-func _advance_to_stop(next_id: int) -> void:
-	_is_at_station = false
-	_load_stop_node(next_id)
-	if consist != null:
-		consist.front_distance = consist.total_length() + 5.0
-		consist.speed = 0.0
-
-
 func set_fork_branch(branch: int) -> void:
 	selected_fork_branch = clampi(branch, 0, 1)
 	var label := "LEFT" if selected_fork_branch == 0 else "RIGHT"
 	print("Fork switch set to: ", label)
+
+	# Swap the active track Path3D on the consist when a physical fork exists
+	if stop_generator != null and stop_generator.has_fork and consist != null:
+		if selected_fork_branch == 1 and stop_generator.secondary_track_path != null:
+			consist.track = stop_generator.secondary_track_path
+		else:
+			consist.track = stop_generator.track_path
 
 
 func _tween_fog(target_density: float, duration: float) -> void:

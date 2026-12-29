@@ -15,6 +15,8 @@
 [ext_resource type="Material" uid="uid://ckeimcnrnu222" path="res://Assets/Materials/Tracks/ties_material.tres" id="10_ytd0e"]
 [ext_resource type="Material" uid="uid://b774tfd1084dl" path="res://Assets/Materials/Tracks/ballast_material.tres" id="13_wu7c8"]
 [ext_resource type="Script" uid="uid://dx3ytkam7glt2" path="res://Scenes/Levels/GameLevel/Scripts/map_overlay.gd" id="14_pjn1n"]
+[ext_resource type="Material" uid="uid://c8enpx4s77sc3" path="res://Assets/Materials/Environment/fog_wall_material.tres" id="15_p5x17"]
+[ext_resource type="PackedScene" uid="uid://l8wu1j5burjd" path="res://Scenes/Prefabs/Environment/Station/station.tscn" id="15_ykakb"]
 
 [sub_resource type="Resource" id="Resource_rjq33"]
 script = ExtResource("2_x7vc7")
@@ -55,13 +57,18 @@ sky_material = SubResource("ProceduralSkyMaterial_x7vc7")
 background_mode = 2
 sky = SubResource("Sky_imgta")
 
+[sub_resource type="QuadMesh" id="QuadMesh_p5x17"]
+material = ExtResource("15_p5x17")
+
 [sub_resource type="BoxMesh" id="BoxMesh_x0mh6"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_xgvoe"]
 
 [sub_resource type="MultiMesh" id="MultiMesh_xgvoe"]
 
-[sub_resource type="Curve3D" id="Curve3D_xgvoe"]
+[sub_resource type="Curve3D" id="Curve3D_x7h15"]
+
+[sub_resource type="Curve3D" id="Curve3D_ykakb"]
 
 [node name="GameLevel" type="Node3D" unique_id=313613778 node_paths=PackedStringArray("stop_generator", "consist", "map_overlay", "world_environment")]
 script = ExtResource("1_m8hrs")
@@ -87,7 +94,7 @@ consist = NodePath("../..")
 game_level = NodePath("../../..")
 
 [node name="Camera3D" type="Camera3D" parent="consist/TrainCar" unique_id=393778977]
-transform = Transform3D(-1, 2.7884314e-08, -8.2856545e-08, 0, 0.9477685, 0.31895933, 8.742278e-08, 0.31895936, -0.9477684, 0, 20.51982, -28.570404)
+transform = Transform3D(-3.7037036, 1.0327524e-07, -3.0687607e-07, -2.404747e-08, 3.4128225, 1.438772, 3.228938e-07, 1.438772, -3.4128222, 0, 22.624805, -27.51527)
 current = true
 
 [node name="Environment" type="Node3D" parent="." unique_id=1983702521]
@@ -102,7 +109,7 @@ transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545
 light_energy = 0.534
 shadow_enabled = true
 
-[node name="StopGenerator" type="Node3D" parent="." unique_id=784077714 node_paths=PackedStringArray("terrain_mesh_instance", "ballast_mesh_instance", "track_mesh_instance", "ties_multimesh_instance", "grass_multimesh_instance", "track_path", "world_environment")]
+[node name="StopGenerator" type="Node3D" parent="." unique_id=784077714 node_paths=PackedStringArray("terrain_mesh_instance", "ballast_mesh_instance", "track_mesh_instance", "ties_multimesh_instance", "grass_multimesh_instance", "track_path", "world_environment", "station_container", "fog_wall_mesh", "secondary_track_mesh", "secondary_track_path")]
 script = ExtResource("4_xgvoe")
 terrain_mesh_instance = NodePath("TerrainMesh")
 ballast_mesh_instance = NodePath("BallastMesh")
@@ -133,11 +140,23 @@ tie_thickness = 0.4
 rail_half_width = 0.1
 tier_1_height = 18.0
 tier_2_height = 30.0
+station_scene = ExtResource("15_ykakb")
+station_container = NodePath("StationContainer")
+fog_wall_mesh = NodePath("FogWall")
+station_side = -1.0
+secondary_track_mesh = NodePath("SecondaryTrackMesh")
+secondary_track_path = NodePath("SecondaryTrackPath")
+
+[node name="FogWall" type="MeshInstance3D" parent="StopGenerator" unique_id=454080421]
+mesh = SubResource("QuadMesh_p5x17")
 
 [node name="TerrainMesh" type="MeshInstance3D" parent="StopGenerator" unique_id=2042426187]
 mesh = SubResource("BoxMesh_x0mh6")
 
 [node name="TrackMesh" type="MeshInstance3D" parent="StopGenerator" unique_id=482447029]
+mesh = SubResource("BoxMesh_xgvoe")
+
+[node name="SecondaryTrackMesh" type="MeshInstance3D" parent="StopGenerator" unique_id=155751775]
 mesh = SubResource("BoxMesh_xgvoe")
 
 [node name="BallastMesh" type="MeshInstance3D" parent="StopGenerator" unique_id=1837772258]
@@ -150,7 +169,12 @@ multimesh = SubResource("MultiMesh_xgvoe")
 multimesh = SubResource("MultiMesh_xgvoe")
 
 [node name="TrackPath" type="Path3D" parent="StopGenerator" unique_id=1200760569]
-curve = SubResource("Curve3D_xgvoe")
+curve = SubResource("Curve3D_x7h15")
+
+[node name="SecondaryTrackPath" type="Path3D" parent="StopGenerator" unique_id=1478352272]
+curve = SubResource("Curve3D_ykakb")
+
+[node name="StationContainer" type="Node3D" parent="StopGenerator" unique_id=1815638461]
 
 [node name="MapOverlay" type="CanvasLayer" parent="." unique_id=701188252]
 

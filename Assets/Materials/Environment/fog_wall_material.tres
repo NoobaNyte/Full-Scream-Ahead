@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c8enpx4s77sc3"]
+
+[ext_resource type="Shader" uid="uid://b57ee7uaoq4fo" path="res://Assets/Shaders/fog_wall.gdshader" id="1_822sn"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_822sn")
+shader_parameter/fog_color = Color(0.95, 0.8, 0.65, 1)
+shader_parameter/density = 1.0
+shader_parameter/noise_speed = 1.48
+shader_parameter/edge_softness = 0.26900001207898006
