@@ -40,6 +40,8 @@ var run_map: RunMap = RunMap.new()
 var selected_fork_branch: int = 0
 var _is_at_station: bool = false
 
+var _next_segment_z: float = 0.0
+var _active_generator: StopGenerator = null
 
 func _ready() -> void:
 	# Replicate track reference for joining clients when MultiplayerSpawner spawns the train
@@ -101,14 +103,22 @@ func _load_stop_node(node_id: int) -> void:
 	var next_opts: Array[int] = run_map.get_next_options(node_id)
 
 	if stop_generator != null:
+		# Place the new segment beyond the current world Z (additive, never replacing)
+		var segment_origin_z := 0.0 if is_start else _next_segment_z
+		stop_generator.global_position = Vector3(0.0, 0.0, segment_origin_z)
+		_active_generator = stop_generator
+
 		stop_generator.generate_stop(stop_seed, biome)
-		stop_generator.build_physical_fork(stop_seed, float(data.get("fork_t", 0.5)), next_opts.size() == 2)
-		stop_generator.clear_stations()
+
+		# Never generate a fork in the starting area
+		var allow_fork := (not is_start) and (next_opts.size() == 2)
+		stop_generator.build_physical_fork(stop_seed, float(data.get("fork_t", 0.5)), allow_fork)
 
 		var start_dist := stop_generator.reverse_margin_behind_start
 		var end_dist := start_dist + stop_generator.stop_length
 
 		if is_start:
+			stop_generator.clear_stations()
 			var start_st := stop_generator.spawn_station_at_distance(start_dist, node_id, true, false)
 			if start_st != null:
 				start_st.lever_pulled.connect(_on_station_lever_pulled)
@@ -121,21 +131,29 @@ func _load_stop_node(node_id: int) -> void:
 			if dest_st != null:
 				dest_st.lever_pulled.connect(_on_station_lever_pulled)
 				dest_st.train_entered_brake_zone.connect(_on_train_entered_brake_zone)
+
+			# Place the fog wall at the far edge of the initial area
+			var initial_fog_z := segment_origin_z - (stop_generator.stop_length + stop_generator.fog_margin_past_station)
+			stop_generator.position_fog_wall(initial_fog_z, stop_seed, biome)
 		else:
 			var dest_st := stop_generator.spawn_station_at_distance(end_dist, node_id, false, is_final)
 			if dest_st != null:
 				dest_st.lever_pulled.connect(_on_station_lever_pulled)
 				dest_st.train_entered_brake_zone.connect(_on_train_entered_brake_zone)
 
+			# Auto-swap the train to the newly generated Path3D behind the fog
 			if consist != null:
 				consist.track = stop_generator.track_path
-				consist.front_distance = start_dist + consist.total_length() * 0.5 + train_start_offset
+				consist.front_distance = consist.total_length() * 0.5 + train_start_offset
 				consist.speed = 0.0
 				consist._place_cars()
 
-		# Position the WebGL shader fog wall beyond the destination station
-		var fog_z := - (stop_generator.stop_length + stop_generator.fog_margin_past_station)
-		stop_generator.position_fog_wall(fog_z, stop_seed, biome)
+			# Fade old fog out to 0, then move it to the new far edge
+			var next_fog_z := segment_origin_z - (stop_generator.stop_length + stop_generator.fog_margin_past_station)
+			stop_generator.fade_out_and_move_fog_wall(next_fog_z, stop_seed, biome, 1.4)
+
+		# Advance the world cursor for the next stop
+		_next_segment_z = segment_origin_z - stop_generator.stop_length
 
 	if map_overlay != null:
 		map_overlay.refresh()
@@ -144,14 +162,15 @@ func _load_stop_node(node_id: int) -> void:
 func _advance_to_stop(next_id: int) -> void:
 	_is_at_station = false
 	_load_stop_node(next_id)
-
-	if stop_generator != null:
-		stop_generator.tween_fog_wall(0.0, 1.4)
-		if stop_generator.current_station != null:
-			stop_generator.current_station.open_gate()
+	if stop_generator != null and stop_generator.current_station != null:
+		stop_generator.current_station.open_gate()
 
 
-func _on_station_lever_pulled(_station: Station) -> void:
+func _on_station_lever_pulled(station: Station) -> void:
+	if station != null and station.is_start:
+		# Initial starting station: don't generate anything, just lift the gate
+		station.open_gate()
+		return
 	depart_station()
 
 

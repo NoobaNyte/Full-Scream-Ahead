@@ -725,13 +725,20 @@ func build_physical_fork(stop_seed: int, fork_t: float, enabled: bool) -> void:
 			secondary_track_mesh.material_override = rail_material
 
 
-## Places the shader QuadMesh fog wall `fog_margin_past_station` meters past the station
+## Places and auto-resizes the shader QuadMesh fog wall to cover the full canyon edge.
 func position_fog_wall(z_pos: float, stop_seed: int, biome: Biome) -> void:
 	if fog_wall_mesh == null:
 		return
 
+	# Auto-scale the QuadMesh to span the full valley + cliffs
+	var quad := fog_wall_mesh.mesh as QuadMesh
+	if quad != null:
+		quad.size = Vector2((flat_half_width + cliff_top_plateau) * 2.2, (tier_1_height + tier_2_height) * 2.5)
+	else:
+		fog_wall_mesh.scale = Vector3((flat_half_width + cliff_top_plateau) * 2.2, (tier_1_height + tier_2_height) * 2.5, 1.0)
+
 	var cx := get_track_x(z_pos, stop_seed)
-	var cy := get_track_height(z_pos, stop_seed) + 28.0
+	var cy := get_track_height(z_pos, stop_seed) + (tier_1_height + tier_2_height) * 0.65
 	fog_wall_mesh.global_position = Vector3(cx, cy, z_pos)
 	fog_wall_mesh.visible = true
 
@@ -740,6 +747,27 @@ func position_fog_wall(z_pos: float, stop_seed: int, biome: Biome) -> void:
 		mat.set_shader_parameter("fog_color", BIOME_PALETTES[biome]["fog"])
 		mat.set_shader_parameter("density", 1.0)
 
+
+## Fades the fog wall out to density 0, hides it, and ONLY THEN moves it to `next_z_pos`.
+func fade_out_and_move_fog_wall(next_z_pos: float, next_stop_seed: int, next_biome: Biome, duration: float = 1.4) -> void:
+	if fog_wall_mesh == null:
+		return
+	var mat := fog_wall_mesh.material_override as ShaderMaterial
+	if mat == null:
+		position_fog_wall(next_z_pos, next_stop_seed, next_biome)
+		return
+
+	fog_wall_mesh.visible = true
+	var start_density := float(mat.get_shader_parameter("density"))
+	var tw := create_tween()
+	tw.tween_method(func(v: float) -> void:
+		mat.set_shader_parameter("density", v)
+	, start_density, 0.0, duration)
+
+	tw.finished.connect(func() -> void:
+		fog_wall_mesh.visible = false
+		position_fog_wall(next_z_pos, next_stop_seed, next_biome)
+	)
 
 func tween_fog_wall(target_density: float, duration: float) -> void:
 	if fog_wall_mesh == null:
