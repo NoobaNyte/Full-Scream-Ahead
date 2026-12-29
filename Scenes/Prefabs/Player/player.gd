@@ -71,10 +71,17 @@ func _physics_process(delta: float) -> void:
  
 func _grab() -> void:
 	var target := ray.get_collider()
+	var lever_node: Lever = null
+	if target is Lever:
+		lever_node = target
+	elif target != null and target.get_parent() is Lever:
+		lever_node = target.get_parent() as Lever
+
 	print("[player] click hit: ", target.get_path() if target else "nothing",
-		" is Lever=", target is Lever)
-	if target is Lever and not target.held:
-		pulling = target
+		" is Lever=", lever_node != null)
+
+	if lever_node != null and not lever_node.held:
+		pulling = lever_node
 		pulling.grab(hold_point.global_position)
 	elif target is Passenger:
 		held = target

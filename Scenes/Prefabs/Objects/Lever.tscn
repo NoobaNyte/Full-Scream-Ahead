@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" uid="uid://cy3b6s2uqxkj0" path="res://Scenes/Prefabs/Objects/lever.gd" id="1_ggiuh"]
 
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ggiuh"]
+data = PackedVector3Array(-0.2272, 0.23719999, 0.19999999, 0.2272, 0.23719999, 0.19999999, -0.2272, -0.23719999, 0.19999999, 0.2272, 0.23719999, 0.19999999, 0.2272, -0.23719999, 0.19999999, -0.2272, -0.23719999, 0.19999999, 0.2272, 0.23719999, -0.19999999, -0.2272, 0.23719999, -0.19999999, 0.2272, -0.23719999, -0.19999999, -0.2272, 0.23719999, -0.19999999, -0.2272, -0.23719999, -0.19999999, 0.2272, -0.23719999, -0.19999999, 0.2272, 0.23719999, 0.19999999, 0.2272, 0.23719999, -0.19999999, 0.2272, -0.23719999, 0.19999999, 0.2272, 0.23719999, -0.19999999, 0.2272, -0.23719999, -0.19999999, 0.2272, -0.23719999, 0.19999999, -0.2272, 0.23719999, -0.19999999, -0.2272, 0.23719999, 0.19999999, -0.2272, -0.23719999, -0.19999999, -0.2272, 0.23719999, 0.19999999, -0.2272, -0.23719999, 0.19999999, -0.2272, -0.23719999, -0.19999999, 0.2272, 0.23719999, 0.19999999, -0.2272, 0.23719999, 0.19999999, 0.2272, 0.23719999, -0.19999999, -0.2272, 0.23719999, 0.19999999, -0.2272, 0.23719999, -0.19999999, 0.2272, 0.23719999, -0.19999999, -0.2272, -0.23719999, 0.19999999, 0.2272, -0.23719999, 0.19999999, -0.2272, -0.23719999, -0.19999999, 0.2272, -0.23719999, 0.19999999, 0.2272, -0.23719999, -0.19999999, -0.2272, -0.23719999, -0.19999999)
+
 [sub_resource type="BoxMesh" id="BoxMesh_tixw6"]
 size = Vector3(1, 0.76031494, 1)
 
@@ -11,19 +14,25 @@ size = Vector3(0.327919, 0.69433594, 0.2874756)
 [sub_resource type="BoxMesh" id="BoxMesh_ggiuh"]
 size = Vector3(0.4543457, 0.47436523, 0.40002728)
 
-[node name="Lever" type="Node3D" unique_id=1530308039]
-
-[node name="Lever" type="Area3D" parent="." unique_id=1190588723]
+[node name="Lever" type="StaticBody3D" unique_id=1429477821]
 script = ExtResource("1_ggiuh")
+metadata/_edit_group_ = true
 
-[node name="HandleMesh" type="MeshInstance3D" parent="Lever" unique_id=993500810]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1448566464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012573242, 0.23579532, 0.011783123)
+shape = SubResource("ConcavePolygonShape3D_ggiuh")
+
+[node name="LeverArea" type="Area3D" parent="." unique_id=1190588723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+
+[node name="HandleMesh" type="MeshInstance3D" parent="LeverArea" unique_id=993500810]
 transform = Transform3D(0.125, 0, 0, 0, 1, 0, 0, 0, 0.13, 0, -0.021722704, 0)
 mesh = SubResource("BoxMesh_tixw6")
 
-[node name="HandleCollision" type="CollisionShape3D" parent="Lever" unique_id=953401027]
+[node name="HandleCollision" type="CollisionShape3D" parent="LeverArea" unique_id=953401027]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0051231384, 0.048339844, -0.008239746)
 shape = SubResource("BoxShape3D_ggiuh")
 
 [node name="LeverBaseMesh" type="MeshInstance3D" parent="." unique_id=388392887]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012573242, -0.5642047, 0.011783123)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012573242, 0.23579532, 0.011783123)
 mesh = SubResource("BoxMesh_ggiuh")
