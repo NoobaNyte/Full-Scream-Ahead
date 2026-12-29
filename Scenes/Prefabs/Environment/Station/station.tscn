@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://l8wu1j5burjd"]
 
 [ext_resource type="Script" uid="uid://cvk7lysbvjlxh" path="res://Scenes/Prefabs/Environment/Station/station.gd" id="1_x1pif"]
+[ext_resource type="PackedScene" uid="uid://bp1wgl1sthpuh" path="res://Scenes/Prefabs/Objects/Lever.tscn" id="2_x1pif"]
 
 [node name="Station" type="Node3D" unique_id=1062053764 node_paths=PackedStringArray("gate_node")]
 script = ExtResource("1_x1pif")
 gate_node = NodePath("Gate/GatePivot")
-gate_open_rotation_deg = Vector3(0, 0, 0)
 gate_open_duration = 1.5
 
 [node name="Building" type="CSGCombiner3D" parent="." unique_id=1680758744]
@@ -17,13 +17,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 0)
 size = Vector3(9, 1, 17)
 
 [node name="BuildingCSGMesh3D2" type="CSGBox3D" parent="Building" unique_id=1540780495]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 3.5, 0)
-size = Vector3(5, 6, 14)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 3.5, -0.5)
+size = Vector3(5, 6, 13)
 
 [node name="BuildingCSGMesh3D3" type="CSGPolygon3D" parent="Building" unique_id=1184501614]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 6.5, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 6.5, 7)
 polygon = PackedVector2Array(-7, 0, 0, 1, 0, 0)
-depth = 16.0
+depth = 15.0
+
+[node name="Lever3" parent="." unique_id=1530308039 instance=ExtResource("2_x1pif")]
+transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 1.6, 2.1, 7)
 
 [node name="Gate" type="CSGCombiner3D" parent="." unique_id=416304899]
 transform = Transform3D(1, 0, 3.496911e-07, 0, 1, 0, -3.496911e-07, 0, 1, -6.2999964, 0, 13)
