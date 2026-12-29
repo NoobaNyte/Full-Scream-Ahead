@@ -29,9 +29,9 @@ func _ready() -> void:
 		child.queue_free()
 
 	if start_on_game_level:
-		load_level(game_level_scene, 0.0, 0.5)
+		load_level(game_level_scene, 0.0, 0.0)
 	else:
-		load_level(main_menu_scene, 0.0, 0.5)
+		load_level(main_menu_scene, 0.0, 0.0)
 
 
 ## Called by Global.load_next_level(scene_path, fade_in_time, fade_out_time)
