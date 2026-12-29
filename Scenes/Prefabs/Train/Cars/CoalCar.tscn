@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://cfss4i6li6dtx"]
+
+[ext_resource type="Script" uid="uid://7ybkhekg1koo" path="res://Scenes/Prefabs/Train/train_car.gd" id="1_q15vl"]
+[ext_resource type="PackedScene" uid="uid://3tyxl24hdtye" path="res://Assets/Train/CoalCar.fbx" id="3_q0etn"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bufl8"]
+size = Vector3(19.267365, 2.605835, 0.41375732)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h1we2"]
+size = Vector3(19.053526, 2.4730988, 0.38610458)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kpm5c"]
+size = Vector3(19.212399, 0.84054565, 8.72168)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f03fw"]
+size = Vector3(1.4650879, 1, 1.5651855)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rrcdg"]
+size = Vector3(8.078097, 2.4730988, 0.38610458)
+
+[node name="TrainCar" type="AnimatableBody3D" unique_id=1642983221]
+script = ExtResource("1_q15vl")
+is_engine = true
+
+[node name="WallCollider2" type="CollisionShape3D" parent="." unique_id=530762412]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 3.8900335, 4.3475, -0.28617638)
+shape = SubResource("BoxShape3D_bufl8")
+
+[node name="WallCollider" type="CollisionShape3D" parent="." unique_id=1684542098]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, -4.0586376, 4.4294586, -0.2914641)
+shape = SubResource("BoxShape3D_h1we2")
+
+[node name="FloorCollider" type="CollisionShape3D" parent="." unique_id=1997800352]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 0.005706544, 2.4827251, -0.22388285)
+shape = SubResource("BoxShape3D_kpm5c")
+
+[node name="Coupler" type="Area3D" parent="." unique_id=1171073728]
+transform = Transform3D(0.006323602, 0, 0.99998, 0, 1, 0, -0.99998, 0, 0.006323602, 0.004988782, 3.5276065, -13.051174)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Coupler" unique_id=435404625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3002396, -0.21708107, -0.014878556)
+shape = SubResource("BoxShape3D_f03fw")
+
+[node name="CoalCar" parent="." unique_id=734476079 instance=ExtResource("3_q0etn")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.065317154, 2.4954896, 0.068288326)
+
+[node name="WallCollider3" type="CollisionShape3D" parent="." unique_id=498451669]
+transform = Transform3D(-0.99991995, 0, 0.012646951, 0, 1, 0, -0.012646951, 0, -0.99991995, -0.10179186, 4.424819, -9.648378)
+shape = SubResource("BoxShape3D_rrcdg")
+
+[node name="WallCollider4" type="CollisionShape3D" parent="." unique_id=321796672]
+transform = Transform3D(-0.99991995, 0, 0.012646951, 0, 1, 0, -0.012646951, 0, -0.99991995, -0.07986267, 4.424819, 9.301436)
+shape = SubResource("BoxShape3D_rrcdg")
+
+[node name="Coupler2" type="Area3D" parent="." unique_id=1911067873]
+transform = Transform3D(-0.99991995, 0, 0.012646951, 0, 1, 0, -0.012646951, 0, -0.99991995, -2.3038874, 3.658514, 9.664312)
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Coupler2" unique_id=2055407649]
+transform = Transform3D(1.0000014, 0, 0, 0, 1, 0, 0, 0, 1.0000014, -2.2595372, -0.43416214, -0.6550026)
+shape = SubResource("BoxShape3D_f03fw")
