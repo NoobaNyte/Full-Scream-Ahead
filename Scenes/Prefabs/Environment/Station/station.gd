@@ -9,6 +9,7 @@ signal train_entered_brake_zone(station: Station, body: Node3D)
 @export var gate_node: Node3D
 @export var brake_zone: Area3D
 @export var spawn_points_parent: Node3D # Assign PlayerSpawnPoints Node3D
+@export var departure_lever: Lever # Assign your Lever node here
 @export var gate_open_rotation_deg: Vector3 = Vector3(0.0, 0.0, 80.0)
 ## how long it takes to open the gate once open_gate function is run
 @export var gate_open_duration: float = 0.75
@@ -28,6 +29,15 @@ func _ready() -> void:
 	if brake_zone != null:
 		brake_zone.body_entered.connect(_on_brake_zone_body_entered)
 		brake_zone.area_entered.connect(_on_brake_zone_area_entered)
+
+	if departure_lever != null:
+		departure_lever.toggled.connect(_on_lever_toggled)
+
+
+func _on_lever_toggled(on: bool) -> void:
+	# Only trigger when flipped ON
+	if on:
+		pull_lever()
 
 
 ## Returns the global transform for Player 1..4 (1-indexed: slot 1 = Player1SpawnPoint)
@@ -78,3 +88,6 @@ func close_gate_instant() -> void:
 	_lever_used = false
 	if gate_node != null:
 		gate_node.rotation_degrees = _closed_rot_deg
+	if departure_lever != null:
+		departure_lever.on = false
+		departure_lever.let_go() # Resets the lever handle back to the off angle

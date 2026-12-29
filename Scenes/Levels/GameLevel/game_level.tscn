@@ -193,3 +193,5 @@ curve = SubResource("Curve3D_ykakb")
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="Players" unique_id=167602967]
 _spawnable_scenes = PackedStringArray("uid://wl4rtf8lrrwj")
 spawn_path = NodePath("..")
+
+[node name="TrainContainer" type="Node3D" parent="." unique_id=752762376]
