@@ -6,7 +6,7 @@ extends AnimatableBody3D
 @export var mass := 100.0
 @export var is_engine := false
 @export var ride_height := 1.0   # floor height above the track curve
-@export var turn_smoothing := 4.0   # meters; higher = gentler turns
+@export var turn_smoothing := 15.0   # meters; higher = gentler turns
 @export var bank_effect := 1.0      # 0 = rail tilt never affects derailing
 
 var cargo_mass := 0.0
