@@ -31,6 +31,8 @@
 [sub_resource type="Resource" id="Resource_rjq33"]
 script = ExtResource("2_x7vc7")
 display_name = "Tutorial"
+min_length = 3000.0
+max_length = 3500.0
 metadata/_custom_type_script = "uid://q4a740omgtd2"
 
 [sub_resource type="Resource" id="Resource_p5x17"]
@@ -53,6 +55,17 @@ metadata/_custom_type_script = "uid://q4a740omgtd2"
 [sub_resource type="Resource" id="Resource_pjn1n"]
 script = ExtResource("2_x7vc7")
 metadata/_custom_type_script = "uid://q4a740omgtd2"
+
+[sub_resource type="Gradient" id="Gradient_06kke"]
+offsets = PackedFloat32Array(0.6845209, 0.6846847)
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_06kke"]
+gradient = SubResource("Gradient_06kke")
+width = 512
+height = 512
+fill = 1
+fill_from = Vector2(0.5, 0.5)
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_x7vc7"]
 
@@ -199,6 +212,26 @@ offset_right = -553.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("14_pjn1n")
+
+[node name="PlayerHUD" type="CanvasLayer" parent="." unique_id=879187998]
+
+[node name="TextureRect" type="TextureRect" parent="PlayerHUD" unique_id=1906336328]
+modulate = Color(1, 1, 1, 0.4862745)
+custom_maximum_size = Vector2(20, 20)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_06kke")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Environment" type="Node3D" parent="." unique_id=1983702521]
 
