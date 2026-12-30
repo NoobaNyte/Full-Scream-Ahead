@@ -7,14 +7,12 @@
 [ext_resource type="Script" uid="uid://05mvcp5p57a8" path="res://Scenes/Levels/GameLevel/Scripts/StopGenerator/track_builder.gd" id="4_4whni"]
 [ext_resource type="PackedScene" uid="uid://cupdd7e4r1mlt" path="res://Scenes/Prefabs/Train/consist.tscn" id="4_p5x17"]
 [ext_resource type="Script" uid="uid://balmn58nsdop7" path="res://Scenes/Levels/GameLevel/Scripts/StopGenerator/stop_generator.gd" id="4_xgvoe"]
-[ext_resource type="Material" uid="uid://b132c4m5i3g2b" path="res://Assets/Materials/Environment/snow_cliff_material.tres" id="5_tw2c8"]
-[ext_resource type="Material" uid="uid://c23xme6bhclbr" path="res://Assets/Materials/Environment/desert_ground_material.tres" id="5_x0mh6"]
+[ext_resource type="Material" uid="uid://b4jdhmbttjbrr" path="res://Assets/Materials/Environment/biome_blend_ground_material.tres" id="4_y2d0n"]
+[ext_resource type="Material" uid="uid://bko53dp1hb4l4" path="res://Assets/Materials/Environment/biome_blend_cliff_material.tres" id="5_ndtch"]
 [ext_resource type="Script" uid="uid://bfwhkikt46vqa" path="res://Scenes/Levels/GameLevel/Scripts/StopGenerator/fork_builder.gd" id="5_yderp"]
 [ext_resource type="Script" uid="uid://cjp7bj3fqt8sj" path="res://Scenes/Levels/GameLevel/Scripts/player_spawner_controller.gd" id="5_ykakb"]
 [ext_resource type="Script" uid="uid://dw6oj57jhvcp5" path="res://Scenes/Levels/GameLevel/train_spawner_controller.gd" id="6_x7h15"]
 [ext_resource type="Script" uid="uid://ctinq1rgd5rkj" path="res://Scenes/Levels/GameLevel/Scripts/StopGenerator/grass_builder.gd" id="6_y2d0n"]
-[ext_resource type="Material" uid="uid://cds0mtt0dry3v" path="res://Assets/Materials/Environment/plains_ground_material.tres" id="7_0c2lq"]
-[ext_resource type="Material" uid="uid://g3h8bk6mfkek" path="res://Assets/Materials/Environment/snow_ground_material.tres" id="7_cua05"]
 [ext_resource type="Script" uid="uid://dw4il26ged88f" path="res://Scenes/Levels/GameLevel/Scripts/station_flow_controller.gd" id="7_rjq33"]
 [ext_resource type="Script" uid="uid://cyfcgb68pesa8" path="res://Scenes/Levels/GameLevel/Scripts/StopGenerator/station_placer.gd" id="7_y2d0n"]
 [ext_resource type="Script" uid="uid://ccwipp3hhboq4" path="res://Scenes/Levels/GameLevel/Scripts/StopGenerator/fogwall_controller.gd" id="8_ndtch"]
@@ -96,12 +94,8 @@ final_stop = SubResource("Resource_pjn1n")
 [node name="TerrainBuilder" type="Node" parent="Scripts/StopGenerator" unique_id=1435447967 node_paths=PackedStringArray("terrain_mesh_instance")]
 script = ExtResource("3_shyfu")
 terrain_mesh_instance = NodePath("../../../StopGenerator/TerrainMesh")
-desert_ground_material = ExtResource("5_x0mh6")
-desert_cliff_material = ExtResource("5_tw2c8")
-plains_ground_material = ExtResource("7_0c2lq")
-plains_cliff_material = ExtResource("5_tw2c8")
-snow_ground_material = ExtResource("7_cua05")
-snow_cliff_material = ExtResource("5_tw2c8")
+ground_shader_material = ExtResource("4_y2d0n")
+cliff_shader_material = ExtResource("5_ndtch")
 ground_jitter_height = 0.5
 
 [node name="TrackBuilder" type="Node" parent="Scripts/StopGenerator" unique_id=1035882365 node_paths=PackedStringArray("track_path", "ballast_mesh_instance", "track_mesh_instance", "ties_multimesh_instance")]
@@ -124,6 +118,9 @@ ballast_bottom_half_width = 9.2
 
 [node name="ForkBuilder" type="Node" parent="Scripts/StopGenerator" unique_id=587016544 node_paths=PackedStringArray("secondary_track_path", "secondary_track_mesh", "secondary_ballast_mesh", "secondary_ties_multimesh")]
 script = ExtResource("5_yderp")
+fork_divider_cliff_height = 34.0
+fork_divider_cliff_width = 25.0
+fork_track_margin = 40.0
 secondary_track_path = NodePath("../../../StopGenerator/SecondaryTrackPath")
 secondary_track_mesh = NodePath("../../../StopGenerator/SecondaryTrackMesh")
 secondary_ballast_mesh = NodePath("../../../StopGenerator/SecondaryBallastMesh")

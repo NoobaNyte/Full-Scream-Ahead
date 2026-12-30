@@ -92,6 +92,19 @@ func load_stop_node(node_id: int) -> void:
 
 	stop_generator.has_fork = allow_fork
 	stop_generator.current_fork_t = float(data.get("fork_t", 0.5))
+	stop_generator.prev_biome = biome
+
+	if next_opts.size() >= 1:
+		var left_data := run_map.get_node_data(next_opts[0])
+		stop_generator.left_next_biome = left_data.get("biome", biome) as StopGenerator.Biome
+	else:
+		stop_generator.left_next_biome = biome
+
+	if next_opts.size() == 2:
+		var right_data := run_map.get_node_data(next_opts[1])
+		stop_generator.right_next_biome = right_data.get("biome", biome) as StopGenerator.Biome
+	else:
+		stop_generator.right_next_biome = stop_generator.left_next_biome
 	stop_generator.generate_stop(stop_seed, biome)
 	stop_generator.build_physical_fork(stop_seed, stop_generator.current_fork_t, allow_fork)
 	stop_generator.clear_stations()

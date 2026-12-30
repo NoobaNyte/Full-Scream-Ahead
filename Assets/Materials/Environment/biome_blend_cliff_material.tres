@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bko53dp1hb4l4"]
+
+[ext_resource type="Shader" uid="uid://boytbu1xtures" path="res://Assets/Shaders/biome_blend.gdshader" id="1_v6ymn"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_v6ymn")
+shader_parameter/start_biome = 0
+shader_parameter/left_biome = 0
+shader_parameter/right_biome = 0
+shader_parameter/is_fork = false
+shader_parameter/fork_split_z = -200.0
+shader_parameter/fork_blend_x_start = 10.0
+shader_parameter/fork_blend_x_end = 42.0
+shader_parameter/transition_start_z = -120.0
+shader_parameter/transition_end_z = -156.0
+shader_parameter/desert_albedo = Color(0.5, 0.42166668, 0.265, 1)
+shader_parameter/desert_roughness = 0.95
+shader_parameter/desert_metallic = 0.0
+shader_parameter/desert_specular = 0.5
+shader_parameter/plains_albedo = Color(0.31044, 0.30960003, 0.36, 1)
+shader_parameter/plains_roughness = 0.92
+shader_parameter/plains_metallic = 0.0
+shader_parameter/plains_specular = 0.5
+shader_parameter/snow_albedo = Color(0.32, 0.32, 0.32, 1)
+shader_parameter/snow_roughness = 0.85
+shader_parameter/snow_metallic = 0.05
+shader_parameter/snow_specular = 0.6

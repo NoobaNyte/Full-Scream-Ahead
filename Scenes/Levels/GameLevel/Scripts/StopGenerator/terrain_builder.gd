@@ -3,13 +3,10 @@ extends Node
 
 @export var terrain_mesh_instance: MeshInstance3D
 
-@export_group("Biome Materials")
-@export var desert_ground_material: Material
-@export var desert_cliff_material: Material
-@export var plains_ground_material: Material
-@export var plains_cliff_material: Material
-@export var snow_ground_material: Material
-@export var snow_cliff_material: Material
+@export_group("Biome Shader Materials")
+@export var ground_shader_material: ShaderMaterial
+@export var cliff_shader_material: ShaderMaterial
+@export var fork_cliff_height_threshold: float = 0.6 # Any fork ridge vertex above this uses cliff material
 
 @export_group("Low-Poly Faceting")
 @export var valley_columns_per_side: int = 10
@@ -121,12 +118,23 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 		var r0: Array = slices[i]
 		var r1: Array = slices[i + 1]
 		for j in range(num_cols - 1):
-			var is_cliff := col_is_cliff[j]
+			var a: Vector3 = r0[j]; var b: Vector3 = r0[j + 1]
+			var c: Vector3 = r1[j + 1]; var d: Vector3 = r1[j]
+
+			var is_fork_cliff := false
+			if gen.has_fork and gen.fork_builder != null:
+				var max_ridge := maxf(
+					maxf(gen.fork_builder.sample_divider_ridge(gen, profile_x[j], z_start - (float(i) / float(gen.z_steps)) * total_span),
+						gen.fork_builder.sample_divider_ridge(gen, profile_x[j + 1], z_start - (float(i) / float(gen.z_steps)) * total_span)),
+					fork_cliff_height_threshold - 0.001
+				)
+				is_fork_cliff = max_ridge > fork_cliff_height_threshold
+
+			var is_cliff := col_is_cliff[j] or is_fork_cliff
 			var st := st_cliff if is_cliff else st_ground
 			st.set_smooth_group(-1)
 			st.set_color(cliff_col if is_cliff else ground_col)
-			var a: Vector3 = r0[j]; var b: Vector3 = r0[j + 1]
-			var c: Vector3 = r1[j + 1]; var d: Vector3 = r1[j]
+
 			if (i + j) % 2 == 0:
 				st.add_vertex(a); st.add_vertex(c); st.add_vertex(b)
 				st.add_vertex(a); st.add_vertex(d); st.add_vertex(c)
@@ -142,24 +150,27 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 	terrain_mesh_instance.mesh = mesh
 	terrain_mesh_instance.material_override = null
 
-	var mats := _get_materials(biome)
-	terrain_mesh_instance.set_surface_override_material(0, mats["ground"])
-	terrain_mesh_instance.set_surface_override_material(1, mats["cliff"])
+	_apply_biome_shader(gen)
+	terrain_mesh_instance.set_surface_override_material(0, ground_shader_material)
+	terrain_mesh_instance.set_surface_override_material(1, cliff_shader_material)
 
 	var ch: CollisionHelper = gen.get("collision_helper")
 	if ch != null:
 		ch.sync_trimesh(terrain_mesh_instance, "TerrainStaticBody")
 
 
-func _get_materials(biome: StopGenerator.Biome) -> Dictionary:
-	var g: Material = null
-	var c: Material = null
-	match biome:
-		StopGenerator.Biome.DESERT: g = desert_ground_material; c = desert_cliff_material
-		StopGenerator.Biome.PLAINS: g = plains_ground_material; c = plains_cliff_material
-		StopGenerator.Biome.SNOW: g = snow_ground_material; c = snow_cliff_material
-	if g == null:
-		var fb := StandardMaterial3D.new(); fb.vertex_color_use_as_albedo = true; fb.roughness = 0.95; g = fb
-	if c == null:
-		var fb := StandardMaterial3D.new(); fb.vertex_color_use_as_albedo = true; fb.roughness = 0.95; c = fb
-	return {"ground": g, "cliff": c}
+func _apply_biome_shader(gen: StopGenerator) -> void:
+	var split_z := -gen.stop_length * gen.current_fork_t
+	var trans_start := split_z + 25.0 if gen.has_fork else -gen.stop_length * 0.25
+	var trans_end := split_z - 95.0 if gen.has_fork else -gen.stop_length * 0.72
+
+	for mat in [ground_shader_material, cliff_shader_material]:
+		if mat == null:
+			continue
+		mat.set_shader_parameter("start_biome", int(gen.prev_biome))
+		mat.set_shader_parameter("left_biome", int(gen.left_next_biome))
+		mat.set_shader_parameter("right_biome", int(gen.right_next_biome))
+		mat.set_shader_parameter("is_fork", gen.has_fork)
+		mat.set_shader_parameter("fork_split_z", split_z)
+		mat.set_shader_parameter("transition_start_z", trans_start)
+		mat.set_shader_parameter("transition_end_z", trans_end)

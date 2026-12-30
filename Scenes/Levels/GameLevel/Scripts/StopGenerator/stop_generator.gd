@@ -33,6 +33,9 @@ const BIOME_PALETTES := {
 
 var current_seed: int = 0
 var current_biome: Biome = Biome.DESERT
+var prev_biome: Biome = Biome.DESERT
+var left_next_biome: Biome = Biome.DESERT
+var right_next_biome: Biome = Biome.DESERT
 var has_fork: bool = false
 var current_fork_t: float = 0.5
 
