@@ -103,57 +103,51 @@ func _load_stop_node(node_id: int) -> void:
 	var next_opts: Array[int] = run_map.get_next_options(node_id)
 
 	if stop_generator != null:
-		# Place the new segment beyond the current world Z (additive, never replacing)
-		var segment_origin_z := 0.0 if is_start else _next_segment_z
-		stop_generator.global_position = Vector3(0.0, 0.0, segment_origin_z)
-		_active_generator = stop_generator
+		# Set fork flags BEFORE generate_stop() so the dividing cliff ridge builds cleanly
+		var allow_fork := (not is_start) and (next_opts.size() == 2)
+		stop_generator.has_fork = allow_fork
+		stop_generator.current_fork_t = float(data.get("fork_t", 0.5))
 
 		stop_generator.generate_stop(stop_seed, biome)
-
-		# Never generate a fork in the starting area
-		var allow_fork := (not is_start) and (next_opts.size() == 2)
-		stop_generator.build_physical_fork(stop_seed, float(data.get("fork_t", 0.5)), allow_fork)
+		stop_generator.build_physical_fork(stop_seed, stop_generator.current_fork_t, allow_fork)
+		stop_generator.clear_stations()
 
 		var start_dist := stop_generator.reverse_margin_behind_start
 		var end_dist := start_dist + stop_generator.stop_length
 
-		if is_start:
-			stop_generator.clear_stations()
-			var start_st := stop_generator.spawn_station_at_distance(start_dist, node_id, true, false)
-			if start_st != null:
-				start_st.lever_pulled.connect(_on_station_lever_pulled)
+		# Always spawn the starting/current station at start_dist
+		var start_st := stop_generator.spawn_station_at_distance(start_dist, node_id, true, false)
+		if start_st != null:
+			start_st.lever_pulled.connect(_on_station_lever_pulled)
+			if is_start:
 				if not _train_spawned:
 					_spawn_train(start_dist)
 				if not _players_spawned:
 					_spawn_all_players(start_st)
 
-			var dest_st := stop_generator.spawn_station_at_distance(end_dist, node_id, false, is_final)
-			if dest_st != null:
-				dest_st.lever_pulled.connect(_on_station_lever_pulled)
-				dest_st.train_entered_brake_zone.connect(_on_train_entered_brake_zone)
+		# Destination station on the main (LEFT) track
+		var dest_st_left := stop_generator.spawn_station_at_distance(end_dist, node_id, false, is_final)
+		if dest_st_left != null:
+			dest_st_left.lever_pulled.connect(_on_station_lever_pulled)
+			dest_st_left.train_entered_brake_zone.connect(_on_train_entered_brake_zone)
 
-			# Place the fog wall at the far edge of the initial area
-			var initial_fog_z := segment_origin_z - (stop_generator.stop_length + stop_generator.fog_margin_past_station)
-			stop_generator.position_fog_wall(initial_fog_z, stop_seed, biome)
-		else:
-			var dest_st := stop_generator.spawn_station_at_distance(end_dist, node_id, false, is_final)
-			if dest_st != null:
-				dest_st.lever_pulled.connect(_on_station_lever_pulled)
-				dest_st.train_entered_brake_zone.connect(_on_train_entered_brake_zone)
+		# If forked, spawn a second destination station on the RIGHT fork track
+		if allow_fork and stop_generator.secondary_track_path != null:
+			var dest_st_right := stop_generator.spawn_station_at_distance(end_dist, node_id, false, is_final, stop_generator.secondary_track_path)
+			if dest_st_right != null:
+				dest_st_right.lever_pulled.connect(_on_station_lever_pulled)
+				dest_st_right.train_entered_brake_zone.connect(_on_train_entered_brake_zone)
 
-			# Auto-swap the train to the newly generated Path3D behind the fog
-			if consist != null:
-				consist.track = stop_generator.track_path
-				consist.front_distance = consist.total_length() * 0.5 + train_start_offset
-				consist.speed = 0.0
-				consist._place_cars()
+		# Snap train to the new starting station
+		if consist != null:
+			consist.track = stop_generator.track_path
+			consist.front_distance = start_dist + consist.total_length() * 0.5 + train_start_offset
+			consist.speed = 0.0
+			consist._place_cars()
 
-			# Fade old fog out to 0, then move it to the new far edge
-			var next_fog_z := segment_origin_z - (stop_generator.stop_length + stop_generator.fog_margin_past_station)
-			stop_generator.fade_out_and_move_fog_wall(next_fog_z, stop_seed, biome, 1.4)
-
-		# Advance the world cursor for the next stop
-		_next_segment_z = segment_origin_z - stop_generator.stop_length
+		# Position fog wall at the far edge past the destination stations
+		var fog_z := - (stop_generator.stop_length + stop_generator.fog_margin_past_station)
+		stop_generator.position_fog_wall(fog_z, stop_seed, biome)
 
 	if map_overlay != null:
 		map_overlay.refresh()
@@ -161,9 +155,52 @@ func _load_stop_node(node_id: int) -> void:
 
 func _advance_to_stop(next_id: int) -> void:
 	_is_at_station = false
+
+	# 1. Animate the fog wall rolling in toward the current station
+	if stop_generator != null and stop_generator.destination_station != null:
+		await stop_generator.animate_fog_wall_to(stop_generator.destination_station.global_position.z, 0.9)
+
+	# 2. Fade in the global loading screen and lock player movement
+	var loading_screen := Global.main.loading_screen if (Global != null and Global.main != null) else null
+	if loading_screen != null:
+		await loading_screen.fade_in(loading_screen, 0.35)
+	_set_players_locked(true)
+
+	# 3. Record every player's position relative to the station they were standing at
+	var relative_offsets: Dictionary = {}
+	if stop_generator != null and stop_generator.destination_station != null:
+		var old_st := stop_generator.destination_station
+		for p in players_container.get_children():
+			if p is Node3D:
+				relative_offsets[p.name] = old_st.to_local(p.global_position)
+
+	# 4. Generate the new zone reusing StopGenerator (old collisions cleared immediately)
 	_load_stop_node(next_id)
+
+	# 5. Restore players to the exact same spot relative to the new starting station
+	if stop_generator != null and stop_generator.current_station != null:
+		var new_st := stop_generator.current_station
+		for p in players_container.get_children():
+			if p is Node3D and relative_offsets.has(p.name):
+				var local_pos: Vector3 = relative_offsets[p.name]
+				p.global_position = new_st.to_global(local_pos)
+
+	# 6. Wait a frame for physics/colliders to settle, then unlock players & fade out loading screen
+	await get_tree().process_frame
+	_set_players_locked(false)
+	if loading_screen != null:
+		await loading_screen.fade_out(loading_screen, 0.4)
+
 	if stop_generator != null and stop_generator.current_station != null:
 		stop_generator.current_station.open_gate()
+
+
+func _set_players_locked(locked: bool) -> void:
+	if players_container == null:
+		return
+	for p in players_container.get_children():
+		p.set_physics_process(not locked)
+		p.set_process_unhandled_input(not locked)
 
 
 func _on_station_lever_pulled(station: Station) -> void:

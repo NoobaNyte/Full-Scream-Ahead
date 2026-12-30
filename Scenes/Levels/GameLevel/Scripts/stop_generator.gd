@@ -101,9 +101,13 @@ enum Biome {
 @export var fog_margin_past_station: float = 38.0 # Extra track/terrain past the station before fog wall
 
 @export_group("Physical Fork Settings")
-@export var fork_branch_offset_x: float = 22.0 # How far left/right the secondary rail splits
-@export var secondary_track_mesh: MeshInstance3D # Optional MeshInstance3D for the alternate rail branch
-@export var secondary_track_path: Path3D # Alternate Path3D the train swaps to if RIGHT is chosen
+@export var fork_branch_offset_x: float = 68.0 # Wide split so both routes feel distinct
+@export var fork_divider_cliff_height: float = 28.0 # Ridge that rises between the two branches
+@export var fork_divider_cliff_width: float = 18.0
+@export var secondary_track_mesh: MeshInstance3D
+@export var secondary_ballast_mesh: MeshInstance3D
+@export var secondary_ties_multimesh: MultiMeshInstance3D
+@export var secondary_track_path: Path3D
 
 var current_seed: int = 0
 var current_biome: Biome = Biome.DESERT
@@ -301,7 +305,18 @@ func _build_terrain_ribbon(stop_seed: int, biome: Biome) -> void:
 			if absf(base_x) < ballast_bottom_half_width:
 				track_dip = -0.35
 
-			row.append(Vector3(cx + base_x + jx, cy + base_y + jy + track_dip, z_base + jz))
+			var fork_ridge := 0.0
+			if has_fork and z_base < -stop_length * current_fork_t:
+				var fork_t_along := clampf(absf(z_base + stop_length * current_fork_t) / (stop_length * (1.0 - current_fork_t)), 0.0, 1.0)
+				var branch_cx := smoothstep(0.0, 1.0, fork_t_along) * fork_branch_offset_x
+				var mid_x := branch_cx * 0.5
+				var dist_to_mid := absf(base_x - mid_x)
+				if dist_to_mid < fork_divider_cliff_width and branch_cx > 14.0:
+					var ridge_blend := 1.0 - (dist_to_mid / fork_divider_cliff_width)
+					fork_ridge = smoothstep(0.0, 1.0, ridge_blend) * fork_divider_cliff_height * smoothstep(14.0, 32.0, branch_cx)
+
+			row.append(Vector3(cx + base_x + jx, cy + base_y + jy + track_dip + fork_ridge, z_base + jz))
+
 		slices.append(row)
 
 	for i in range(z_steps):
@@ -615,8 +630,9 @@ func clear_stations() -> void:
 
 ## Spawns a Station aligned to the exact Curve3D transform at `dist_along_track`.
 ## Local X is the ONLY axis offset (station_side * station_side_offset).
-func spawn_station_at_distance(dist_along_track: float, node_id: int, is_start: bool, is_final: bool) -> Station:
-	if station_scene == null or station_container == null or track_path == null or track_path.curve == null:
+func spawn_station_at_distance(dist_along_track: float, node_id: int, is_start: bool, is_final: bool, path_override: Path3D = null) -> Station:
+	var target_path := path_override if path_override != null else track_path
+	if station_scene == null or station_container == null or target_path == null or target_path.curve == null:
 		return null
 
 	var inst := station_scene.instantiate() as Station
@@ -629,15 +645,13 @@ func spawn_station_at_distance(dist_along_track: float, node_id: int, is_start: 
 	inst.is_start = is_start
 	inst.is_final = is_final
 
-	var curve := track_path.curve
+	var curve := target_path.curve
 	var clamped_d := clampf(dist_along_track, 0.0, curve.get_baked_length())
-	var track_xf := track_path.global_transform * curve.sample_baked_with_rotation(clamped_d)
+	var track_xf := target_path.global_transform * curve.sample_baked_with_rotation(clamped_d)
 
-	# Align Y & Z identically to the track centerline, offset ONLY on local X
 	var local_offset := Vector3(station_side * station_side_offset, 0.0, 0.0)
 	inst.global_transform = Transform3D(track_xf.basis, track_xf * local_offset)
 
-	# Flip 180° around local Y only if placing on the opposite side of the track
 	if station_side < 0.0:
 		inst.rotate_object_local(Vector3.UP, PI)
 
@@ -649,7 +663,6 @@ func spawn_station_at_distance(dist_along_track: float, node_id: int, is_start: 
 		destination_station = inst
 
 	return inst
-
 
 ## Builds a secondary branching Curve3D + iron rails if this stop has a 2-way fork
 func build_physical_fork(stop_seed: int, fork_t: float, enabled: bool) -> void:
@@ -663,42 +676,98 @@ func build_physical_fork(stop_seed: int, fork_t: float, enabled: bool) -> void:
 		secondary_track_path.curve = Curve3D.new()
 		if secondary_track_mesh != null:
 			secondary_track_mesh.mesh = null
+			_sync_trimesh_collision(secondary_track_mesh, "SecondaryRailsStaticBody")
+		if secondary_ballast_mesh != null:
+			secondary_ballast_mesh.mesh = null
+			_sync_trimesh_collision(secondary_ballast_mesh, "SecondaryBallastStaticBody")
+		if secondary_ties_multimesh != null:
+			secondary_ties_multimesh.multimesh = null
+			_sync_ties_collision(secondary_ties_multimesh, Vector3.ONE)
 		return
 
 	var curve := Curve3D.new()
+	var z_start := reverse_margin_behind_start
+	var z_end := - (stop_length + fog_margin_past_station)
+	var total_span := z_start - z_end
 	var split_z := -stop_length * fork_t
+	var steps := z_steps + int(reverse_margin_behind_start / 5.0) + int(fog_margin_past_station / 5.0)
 
-	for i in range(z_steps + 1):
-		var z := - (float(i) / float(z_steps)) * (stop_length + fog_margin_past_station)
+	for i in range(steps + 1):
+		var z := z_start - (float(i) / float(steps)) * total_span
 		var base_x := get_track_x(z, stop_seed)
 		var y := get_track_height(z, stop_seed) + track_ground_clearance
 
 		var offset_x := 0.0
 		if z < split_z:
 			var t := clampf(absf(z - split_z) / (stop_length * (1.0 - fork_t)), 0.0, 1.0)
-			offset_x = smoothstep(0.0, 1.0, t) * fork_branch_offset_x
+			# Keep the end station section straight once offset reaches full fork width
+			var end_straight := 1.0 - smoothstep(stop_length - station_flat_zone_length, stop_length - station_flat_zone_length * 0.5, absf(z))
+			offset_x = lerpf(smoothstep(0.0, 1.0, t) * fork_branch_offset_x, fork_branch_offset_x, 1.0 - end_straight)
 
 		curve.add_point(Vector3(base_x + offset_x, y, z))
 
 	secondary_track_path.curve = curve
+	var length := curve.get_baked_length()
+	var split_dist := reverse_margin_behind_start + absf(split_z)
 
-	# Build visible iron rails for the secondary fork branch
+	# 1. Secondary Ballast Bed (starts after split so it doesn't z-fight the main ballast)
+	if secondary_ballast_mesh != null:
+		var st_b := SurfaceTool.new()
+		st_b.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st_b.set_smooth_group(-1)
+		st_b.set_color(Color(0.42, 0.40, 0.37))
+
+		var rng := RandomNumberGenerator.new()
+		rng.seed = stop_seed + 8888
+		var count := maxi(1, int((length - split_dist) / ballast_step))
+		var slices: Array[Array] = []
+
+		for i in range(count + 1):
+			var dist := clampf(split_dist + float(i) * ballast_step, 0.0, length)
+			var xf := curve.sample_baked_with_rotation(dist)
+			var mid_hw := lerpf(ballast_top_half_width, ballast_bottom_half_width, 0.5)
+			var mid_y := lerpf(ballast_top_y, -ballast_skirt_depth, 0.45)
+
+			slices.append([
+				xf * Vector3(-ballast_bottom_half_width + rng.randf_range(-ballast_slope_jitter_x, ballast_slope_jitter_x), -ballast_skirt_depth, 0.0),
+				xf * Vector3(-mid_hw + rng.randf_range(-ballast_slope_jitter_x, ballast_slope_jitter_x), mid_y + rng.randf_range(-ballast_slope_jitter_y, ballast_slope_jitter_y), 0.0),
+				xf * Vector3(-ballast_top_half_width + rng.randf_range(-ballast_slope_jitter_x * 0.5, ballast_slope_jitter_x * 0.5), ballast_top_y, 0.0),
+				xf * Vector3(ballast_top_half_width + rng.randf_range(-ballast_slope_jitter_x * 0.5, ballast_slope_jitter_x * 0.5), ballast_top_y, 0.0),
+				xf * Vector3(mid_hw + rng.randf_range(-ballast_slope_jitter_x, ballast_slope_jitter_x), mid_y + rng.randf_range(-ballast_slope_jitter_y, ballast_slope_jitter_y), 0.0),
+				xf * Vector3(ballast_bottom_half_width + rng.randf_range(-ballast_slope_jitter_x, ballast_slope_jitter_x), -ballast_skirt_depth, 0.0),
+			])
+
+		for i in range(count):
+			var r0: Array = slices[i]
+			var r1: Array = slices[i + 1]
+			for j in range(r0.size() - 1):
+				var a: Vector3 = r0[j]; var b: Vector3 = r0[j + 1]
+				var c: Vector3 = r1[j + 1]; var d: Vector3 = r1[j]
+				st_b.set_smooth_group(-1)
+				if (i + j) % 2 == 0:
+					st_b.add_vertex(a); st_b.add_vertex(c); st_b.add_vertex(b)
+					st_b.add_vertex(a); st_b.add_vertex(d); st_b.add_vertex(c)
+				else:
+					st_b.add_vertex(a); st_b.add_vertex(d); st_b.add_vertex(b)
+					st_b.add_vertex(b); st_b.add_vertex(d); st_b.add_vertex(c)
+
+		st_b.generate_normals()
+		secondary_ballast_mesh.mesh = st_b.commit()
+		secondary_ballast_mesh.material_override = ballast_material if ballast_material != null else null
+		_sync_trimesh_collision(secondary_ballast_mesh, "SecondaryBallastStaticBody")
+
+	# 2. Secondary Iron Rails
 	if secondary_track_mesh != null:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		st.set_color(Color(0.28, 0.30, 0.34))
 
-		var length := curve.get_baked_length()
 		var rail_step := 2.0
-		var count := int(length / rail_step)
-
+		var count := maxi(1, int((length - split_dist) / rail_step))
 		for side in [-1.0, 1.0]:
 			for i in range(count):
-				var d0 := float(i) * rail_step
+				var d0 := split_dist + float(i) * rail_step
 				var d1 := minf(d0 + rail_step, length)
-				if absf(curve.sample_baked(d0).z) < absf(split_z) - 2.0:
-					continue # Only draw the branch after the split point
-
 				var t0 := curve.sample_baked_with_rotation(d0)
 				var t1 := curve.sample_baked_with_rotation(d1)
 				var off_top := Vector3(side * rail_gauge, rail_top_y, 0.0)
@@ -720,10 +789,29 @@ func build_physical_fork(stop_seed: int, fork_t: float, enabled: bool) -> void:
 
 		st.generate_normals()
 		secondary_track_mesh.mesh = st.commit()
+		secondary_track_mesh.material_override = rail_material if rail_material != null else null
 		_sync_trimesh_collision(secondary_track_mesh, "SecondaryRailsStaticBody")
-		if rail_material != null:
-			secondary_track_mesh.material_override = rail_material
 
+	# 3. Secondary Wooden Ties (starts 4m past split so they don't overlap main ties)
+	if secondary_ties_multimesh != null:
+		var tie_start := split_dist + 4.0
+		var tie_count := maxi(0, int((length - tie_start) / tie_spacing))
+		var tie_mesh := BoxMesh.new()
+		tie_mesh.size = Vector3(rail_gauge * 2.0 + 1.3, tie_thickness, tie_depth)
+		if tie_material != null:
+			tie_mesh.material = tie_material
+
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = tie_mesh
+		mm.instance_count = tie_count
+
+		for i in range(tie_count):
+			var dist := tie_start + float(i) * tie_spacing
+			mm.set_instance_transform(i, curve.sample_baked_with_rotation(dist))
+
+		secondary_ties_multimesh.multimesh = mm
+		_sync_ties_collision(secondary_ties_multimesh, tie_mesh.size)
 
 ## Places and auto-resizes the shader QuadMesh fog wall to cover the full canyon edge.
 func position_fog_wall(z_pos: float, stop_seed: int, biome: Biome) -> void:
@@ -784,16 +872,16 @@ func tween_fog_wall(target_density: float, duration: float) -> void:
 	if target_density <= 0.01:
 		tw.finished.connect(func() -> void: fog_wall_mesh.visible = false)
 
-## Creates or refreshes a StaticBody3D trimesh collider as a child of the given MeshInstance3D.
 func _sync_trimesh_collision(mesh_inst: MeshInstance3D, body_name: String) -> void:
-	if mesh_inst == null or not generate_collision:
+	if mesh_inst == null:
 		return
 
 	var old := mesh_inst.get_node_or_null(body_name)
 	if old != null:
+		mesh_inst.remove_child(old)
 		old.queue_free()
 
-	if mesh_inst.mesh == null:
+	if not generate_collision or mesh_inst.mesh == null:
 		return
 
 	var body := StaticBody3D.new()
@@ -807,16 +895,16 @@ func _sync_trimesh_collision(mesh_inst: MeshInstance3D, body_name: String) -> vo
 	mesh_inst.add_child(body)
 
 
-## Builds a single StaticBody3D containing one BoxShape3D per tie from a MultiMeshInstance3D.
 func _sync_ties_collision(mm_inst: MultiMeshInstance3D, tie_size: Vector3) -> void:
-	if mm_inst == null or not generate_collision:
+	if mm_inst == null:
 		return
 
 	var old := mm_inst.get_node_or_null("TiesStaticBody")
 	if old != null:
+		mm_inst.remove_child(old)
 		old.queue_free()
 
-	if mm_inst.multimesh == null:
+	if not generate_collision or mm_inst.multimesh == null:
 		return
 
 	var body := StaticBody3D.new()
@@ -835,3 +923,15 @@ func _sync_ties_collision(mm_inst: MultiMeshInstance3D, tie_size: Vector3) -> vo
 		body.add_child(shape_node)
 
 	mm_inst.add_child(body)
+
+func animate_fog_wall_to(target_z: float, duration: float = 1.0) -> void:
+	if fog_wall_mesh == null:
+		return
+	fog_wall_mesh.visible = true
+	var mat := fog_wall_mesh.material_override as ShaderMaterial
+	if mat != null:
+		mat.set_shader_parameter("density", 1.0)
+	var tw := create_tween()
+	tw.tween_property(fog_wall_mesh, "global_position:z", target_z, duration) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	await tw.finished
