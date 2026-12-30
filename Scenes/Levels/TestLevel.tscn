@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b2qwth5j77y5a"]
 
 [ext_resource type="PackedScene" uid="uid://wl4rtf8lrrwj" path="res://Scenes/Prefabs/Player/player.tscn" id="1_ss4xl"]
-[ext_resource type="PackedScene" uid="uid://bp1wgl1sthpuh" path="res://Scenes/Prefabs/Objects/Lever.tscn" id="2_ytf4i"]
+[ext_resource type="PackedScene" uid="uid://bp1wgl1sthpuh" path="res://Scenes/Prefabs/Objects/Lever/Lever.tscn" id="2_ytf4i"]
 [ext_resource type="PackedScene" uid="uid://cuddwwomobn00" path="res://Scenes/Prefabs/NPCs/passenger.tscn" id="3_7e5cw"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_ss4xl"]

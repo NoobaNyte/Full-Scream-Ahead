@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://bp1wgl1sthpuh"]
 
-[ext_resource type="Script" uid="uid://cy3b6s2uqxkj0" path="res://Scenes/Prefabs/Objects/lever.gd" id="1_ggiuh"]
+[ext_resource type="Script" uid="uid://cy3b6s2uqxkj0" path="res://Scenes/Prefabs/Objects/Lever/lever.gd" id="1_ggiuh"]
 [ext_resource type="Material" uid="uid://le4os2geriju" path="res://Assets/FullScreamAhead_Material.tres" id="2_vg1sl"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ggiuh"]

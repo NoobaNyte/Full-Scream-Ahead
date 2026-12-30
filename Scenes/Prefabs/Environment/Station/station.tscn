@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://l8wu1j5burjd"]
 
 [ext_resource type="Script" uid="uid://cvk7lysbvjlxh" path="res://Scenes/Prefabs/Environment/Station/station.gd" id="1_x1pif"]
-[ext_resource type="PackedScene" uid="uid://bp1wgl1sthpuh" path="res://Scenes/Prefabs/Objects/Lever.tscn" id="2_x1pif"]
+[ext_resource type="PackedScene" uid="uid://bp1wgl1sthpuh" path="res://Scenes/Prefabs/Objects/Lever/Lever.tscn" id="2_x1pif"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_x1pif"]
 size = Vector3(43, 7, 88)
