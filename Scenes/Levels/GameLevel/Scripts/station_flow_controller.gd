@@ -6,6 +6,7 @@ extends Node
 var _is_at_station: bool = false
 var _is_auto_braking: bool = false
 var _level: GameLevel
+var _brake_tween: Tween = null
 
 
 func setup(level: GameLevel) -> void:
@@ -15,6 +16,9 @@ func setup(level: GameLevel) -> void:
 func reset_state() -> void:
 	_is_at_station = false
 	_is_auto_braking = false
+	if _brake_tween != null and _brake_tween.is_valid():
+		_brake_tween.kill()
+	_brake_tween = null
 
 
 func on_station_lever_pulled(station: Station) -> void:
@@ -56,7 +60,13 @@ func _rpc_advance_to_stop(next_id: int) -> void:
 
 
 func _advance_to_stop(next_id: int) -> void:
+	# Kill any active auto-brake tween so it cannot fire after old stations are freed
+	if _brake_tween != null and _brake_tween.is_valid():
+		_brake_tween.kill()
+	_brake_tween = null
+	_is_auto_braking = false
 	_is_at_station = false
+
 	var gen := _level.stop_generator
 	var player_ctrl := _level.player_ctrl
 
@@ -90,7 +100,6 @@ func _advance_to_stop(next_id: int) -> void:
 	if gen != null and gen.current_station != null:
 		gen.current_station.open_gate()
 
-
 func on_train_entered_brake_zone(station: Station, _body: Node3D) -> void:
 	var consist := _level.consist
 	var gen := _level.stop_generator
@@ -99,17 +108,21 @@ func on_train_entered_brake_zone(station: Station, _body: Node3D) -> void:
 	if consist.front_distance < gen.stop_length * 0.5:
 		return
 
+	if _brake_tween != null and _brake_tween.is_valid():
+		_brake_tween.kill()
+
 	_is_auto_braking = true
 	var end_dist := gen.reverse_margin_behind_start + gen.stop_length
 	var target_dist := _level.train_ctrl.get_park_distance(end_dist) if _level.train_ctrl != null else (end_dist + consist.total_length() * 0.5)
 
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(consist, "throttle", 0.0, 0.25)
-	tw.tween_property(consist, "speed", 0.0, auto_brake_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(consist, "front_distance", target_dist, auto_brake_duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.chain().tween_callback(func() -> void:
+	_brake_tween = create_tween().set_parallel(true)
+	_brake_tween.tween_property(consist, "throttle", 0.0, 0.25)
+	_brake_tween.tween_property(consist, "speed", 0.0, auto_brake_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_brake_tween.tween_property(consist, "front_distance", target_dist, auto_brake_duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_brake_tween.chain().tween_callback(func() -> void:
 		_is_auto_braking = false
 		_is_at_station = true
-		if _level.player_ctrl != null:
+		_brake_tween = null
+		if is_instance_valid(station) and _level.player_ctrl != null:
 			_level.player_ctrl.teleport_left_behind(station)
-)
+	)

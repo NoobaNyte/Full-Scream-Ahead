@@ -53,8 +53,10 @@ func snap_to_station(start_dist: float) -> void:
 	if consist == null or _level.stop_generator == null:
 		return
 	consist.track = _level.stop_generator.track_path
-	consist.front_distance = get_park_distance(start_dist)
+	consist.throttle = 0.0
 	consist.speed = 0.0
+	consist.front_distance = get_park_distance(start_dist)
+	consist.visible = true
 	consist._place_cars()
 
 
