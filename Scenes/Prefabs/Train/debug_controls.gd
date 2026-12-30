@@ -11,18 +11,6 @@ func _get_consist() -> Consist:
 		return game_level.consist
 	return null
 
-func _physics_process(delta: float) -> void:
-	var c := _get_consist()
-	if c == null:
-		return
-	var change := 0.0
-	if Input.is_physical_key_pressed(KEY_UP):
-		change += 1.0
-	if Input.is_physical_key_pressed(KEY_DOWN):
-		change -= 1.0
-	c.throttle = clampf(c.throttle + change * delta, 0.0, 1.0)
-	c.brake = 1.0 if Input.is_physical_key_pressed(KEY_B) else 0.0
-
 func _unhandled_input(event: InputEvent) -> void:
 	if game_level == null:
 		return
