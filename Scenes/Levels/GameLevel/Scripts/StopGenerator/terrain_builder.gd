@@ -13,7 +13,7 @@ extends Node
 @export var cliff_wall_columns: int = 2
 @export var tier_ledge_columns: int = 2
 @export var plateau_columns: int = 6
-@export var ground_jitter_height: float = 1.35
+@export var ground_jitter_height: float = 0.5
 @export var ground_jitter_xz: float = 2.4
 @export var cliff_jitter_height: float = 5.5
 @export var cliff_jitter_x: float = 5.0
@@ -29,11 +29,20 @@ extends Node
 @export_group("Separate Overlaid Cliff Meshes")
 @export var desert_cliff_mesh: MeshInstance3D
 @export var plains_cliff_mesh: MeshInstance3D
-@export var snow_mountain_mesh: MeshInstance3D
-@export var snow_mountain_count: int = 26
-@export var snow_mountain_min_height: float = 75.0
-@export var snow_mountain_max_height: float = 155.0
-@export var snow_mountain_base_radius: float = 48.0
+@export var snow_mountain_mesh: MeshInstance3D # Foreground valley slopes
+@export var snow_background_mesh: MeshInstance3D # Distant mountain range
+@export var snow_mountain_count: int = 30
+@export var snow_bg_mountain_count: int = 22
+@export var snow_mountain_min_height: float = 42.0
+@export var snow_mountain_max_height: float = 82.0
+@export var snow_bg_min_height: float = 135.0
+@export var snow_bg_max_height: float = 235.0
+@export var snow_mountain_base_radius: float = 95.0 # Much wider base = natural valley, not spikes
+@export var snow_cap_ratio: float = 0.58
+@export var snow_fg_min_out_x: float = 35.0
+@export var snow_fg_max_out_x: float = 95.0
+@export var snow_bg_min_out_x: float = 420.0 # Distance behind track edge for background range
+@export var snow_bg_max_out_x: float = 680.0
 
 
 func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> void:
@@ -181,6 +190,7 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 		var r0: Array = slices[i]
 		var r1: Array = slices[i + 1]
 		var z_row := z_start - (float(i) / float(gen.z_steps)) * total_span
+		var z_t_row := smoothstep(trans_start, trans_end, z_row)
 		for j in range(num_cols - 1):
 			var a: Vector3 = r0[j]; var b: Vector3 = r0[j + 1]
 			var c: Vector3 = r1[j + 1]; var d: Vector3 = r1[j]
@@ -193,7 +203,11 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 				)
 				is_fork_cliff = max_ridge > fork_cliff_height_threshold
 
-			var is_cliff := col_is_cliff[j] or is_fork_cliff
+			# In Snow zones, flat cliff-profile columns use the snow ground shader so no gray strip appears
+			var side_biome := gen.left_next_biome if profile_x_last[j] < 0.0 else gen.right_next_biome
+			var in_snow_zone := (gen.prev_biome == StopGenerator.Biome.SNOW and z_t_row < 0.5) or (side_biome == StopGenerator.Biome.SNOW and z_t_row >= 0.5)
+			var is_cliff := (col_is_cliff[j] and not in_snow_zone) or is_fork_cliff
+
 			var st := st_cliff if is_cliff else st_ground
 			st.set_smooth_group(-1)
 			st.set_color(cliff_col if is_cliff else ground_col)
@@ -214,8 +228,10 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 	terrain_mesh_instance.material_override = null
 
 	_apply_biome_shader(gen)
-	terrain_mesh_instance.set_surface_override_material(0, ground_shader_material)
-	terrain_mesh_instance.set_surface_override_material(1, cliff_shader_material)
+	if mesh.get_surface_count() > 0:
+		terrain_mesh_instance.set_surface_override_material(0, ground_shader_material)
+	if mesh.get_surface_count() > 1:
+		terrain_mesh_instance.set_surface_override_material(1, cliff_shader_material)
 	_build_overlaid_biome_cliffs(gen, stop_seed)
 
 	var ch: CollisionHelper = gen.get("collision_helper")
@@ -228,67 +244,132 @@ func _build_overlaid_biome_cliffs(gen: StopGenerator, stop_seed: int) -> void:
 	var split_z := -gen.stop_length * gen.current_fork_t
 	var trans_z := split_z - 35.0 if gen.has_fork else -gen.stop_length * 0.48
 
-	# Show Desert/Plains cliffs over the Z zones where each biome is active
 	_toggle_cliff_mesh(desert_cliff_mesh, gen.prev_biome == StopGenerator.Biome.DESERT or gen.left_next_biome == StopGenerator.Biome.DESERT or gen.right_next_biome == StopGenerator.Biome.DESERT)
 	_toggle_cliff_mesh(plains_cliff_mesh, gen.prev_biome == StopGenerator.Biome.PLAINS or gen.left_next_biome == StopGenerator.Biome.PLAINS or gen.right_next_biome == StopGenerator.Biome.PLAINS)
 
 	var has_snow := (gen.prev_biome == StopGenerator.Biome.SNOW or gen.left_next_biome == StopGenerator.Biome.SNOW or gen.right_next_biome == StopGenerator.Biome.SNOW)
-	if has_snow and snow_mountain_mesh != null:
+	var ch: CollisionHelper = gen.get("collision_helper")
+
+	if has_snow:
 		var snow_z_start := z_start if gen.prev_biome == StopGenerator.Biome.SNOW else trans_z
-		_build_snow_mountains(gen, stop_seed, snow_z_start, z_end)
-	elif snow_mountain_mesh != null:
-		snow_mountain_mesh.mesh = null
+		if snow_mountain_mesh != null:
+			_build_peak_range(gen, snow_mountain_mesh, stop_seed, snow_z_start, z_end, snow_mountain_count, snow_fg_min_out_x, snow_fg_max_out_x, snow_mountain_min_height, snow_mountain_max_height, snow_mountain_base_radius, true, false)
+		if snow_background_mesh != null:
+			_build_peak_range(gen, snow_background_mesh, stop_seed + 911, snow_z_start, z_end, snow_bg_mountain_count, snow_bg_min_out_x, snow_bg_max_out_x, snow_bg_min_height, snow_bg_max_height, snow_mountain_base_radius * 2.2, false, true)
+	else:
+		if snow_mountain_mesh != null:
+			snow_mountain_mesh.mesh = null
+			if ch != null:
+				ch.sync_trimesh(snow_mountain_mesh, "SnowMountainStaticBody")
+		if snow_background_mesh != null:
+			snow_background_mesh.mesh = null
+
+func _build_peak_range(gen: StopGenerator, target_mesh: MeshInstance3D, seed_val: int, z_from: float, z_to: float, count: int, min_out_x: float, max_out_x: float, min_h: float, max_h: float, base_r: float, with_collision: bool, is_background: bool) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val * 6131 + 7
+
+	# Background mountains fade toward the sky slate blue so depth reads immediately
+	var rock_col := Color(0.38, 0.43, 0.52) if is_background else Color(0.24, 0.27, 0.34)
+	var rock_mid_col := Color(0.46, 0.52, 0.62) if is_background else Color(0.35, 0.39, 0.46)
+	var snow_col := Color(0.76, 0.82, 0.90) if is_background else Color(0.92, 0.96, 1.0)
+
+	var add_tri := func(p0: Vector3, p1: Vector3, p2: Vector3, base_y: float, peak_h: float) -> void:
+		var tri_normal := (p1 - p0).cross(p2 - p0).normalized()
+		if tri_normal.y < 0.0:
+			tri_normal = - tri_normal
+		var avg_y := (p0.y + p1.y + p2.y) / 3.0
+		var height_t := clampf((avg_y - base_y) / maxf(1.0, peak_h), 0.0, 1.0)
+
+		var is_snow := (tri_normal.y >= 0.50 and height_t >= 0.24) or (height_t >= snow_cap_ratio)
+		var col := snow_col if is_snow else (rock_mid_col if height_t >= 0.42 else rock_col)
+
+		st.set_smooth_group(-1)
+		st.set_color(col)
+		st.add_vertex(p0)
+		st.add_vertex(p1)
+		st.add_vertex(p2)
+
+	for m in range(count):
+		var z := rng.randf_range(z_to, z_from)
+		var side := -1.0 if (m % 2 == 0) else 1.0
+		var fork_expand := gen.fork_builder.get_fork_offset_x(gen, z) if (gen.has_fork and gen.fork_builder != null and side > 0.0) else 0.0
+		var cx := gen.get_track_x(z, gen.current_seed) + side * (gen.flat_half_width + rng.randf_range(min_out_x, max_out_x)) + fork_expand
+		var cy := gen.get_track_height(z, gen.current_seed) - 6.0
+
+		var sub_peaks := rng.randi_range(1, 2)
+		for sp in range(sub_peaks):
+			var sp_scale := 1.0 if sp == 0 else rng.randf_range(0.62, 0.86)
+			var off_z := 0.0 if sp == 0 else rng.randf_range(-base_r * 0.75, base_r * 0.75)
+			var off_x := 0.0 if sp == 0 else side * rng.randf_range(-base_r * 0.2, base_r * 0.35)
+
+			var px := cx + off_x
+			var pz := z + off_z
+			var height := rng.randf_range(min_h, max_h) * sp_scale
+			var rx := base_r * rng.randf_range(0.85, 1.3) * sp_scale
+			var rz := base_r * rng.randf_range(1.25, 2.05) * sp_scale
+			var sides := rng.randi_range(6, 8)
+
+			# Slightly broader ridge crest instead of a needle point
+			var apex := Vector3(
+				px + rng.randf_range(-rx * 0.25, rx * 0.25),
+				cy + height,
+				pz + rng.randf_range(-rz * 0.25, rz * 0.25)
+			)
+
+			var base_ring: Array[Vector3] = []
+			var mid_ring: Array[Vector3] = []
+			var snow_ring: Array[Vector3] = []
+
+			for s in range(sides):
+				var ang := (float(s) / float(sides)) * TAU + rng.randf_range(-0.22, 0.22)
+				var rad_jit := rng.randf_range(0.78, 1.25)
+				var b_pt := Vector3(px + cos(ang) * rx * rad_jit, cy, pz + sin(ang) * rz * rad_jit)
+				base_ring.append(b_pt)
+
+				# Broad mid-slope shoulder makes the mountain flare outward naturally
+				var mid_t := rng.randf_range(0.38, 0.56)
+				var m_pt := b_pt.lerp(apex, mid_t)
+				m_pt.y += rng.randf_range(height * 0.04, height * 0.14)
+				mid_ring.append(m_pt)
+
+				var cap_t := clampf(snow_cap_ratio + rng.randf_range(-0.10, 0.10), 0.45, 0.80)
+				var s_pt := b_pt.lerp(apex, cap_t)
+				s_pt.y += rng.randf_range(0.0, height * 0.06)
+				snow_ring.append(s_pt)
+
+			for s in range(sides):
+				var n := (s + 1) % sides
+				var b0: Vector3 = base_ring[s]; var b1: Vector3 = base_ring[n]
+				var m0: Vector3 = mid_ring[s]; var m1: Vector3 = mid_ring[n]
+				var s0: Vector3 = snow_ring[s]; var s1: Vector3 = snow_ring[n]
+
+				add_tri.call(b0, b1, m1, cy, height)
+				add_tri.call(b0, m1, m0, cy, height)
+				add_tri.call(m0, m1, s1, cy, height)
+				add_tri.call(m0, s1, s0, cy, height)
+				add_tri.call(s0, s1, apex, cy, height)
+
+	st.generate_normals()
+	target_mesh.mesh = st.commit()
+
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 0.94
+	target_mesh.material_override = mat
+	target_mesh.visible = true
+
+	if with_collision:
 		var ch: CollisionHelper = gen.get("collision_helper")
 		if ch != null:
-			ch.sync_trimesh(snow_mountain_mesh, "SnowMountainStaticBody")
+			ch.sync_trimesh(target_mesh, "SnowMountainStaticBody")
 
 func _toggle_cliff_mesh(mesh_inst: MeshInstance3D, enabled: bool) -> void:
 	if mesh_inst != null:
 		mesh_inst.visible = enabled
-
-func _build_snow_mountains(gen: StopGenerator, stop_seed: int, z_from: float, z_to: float) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
-	st.set_color(StopGenerator.BIOME_PALETTES[StopGenerator.Biome.SNOW]["cliff"])
-
-	var rng := RandomNumberGenerator.new()
-	rng.seed = stop_seed * 6131 + 7
-
-	for m in range(snow_mountain_count):
-		var z := rng.randf_range(z_to, z_from)
-		var side := -1.0 if (m % 2 == 0) else 1.0
-		var fork_expand := gen.fork_builder.get_fork_offset_x(gen, z) if (gen.has_fork and gen.fork_builder != null and side > 0.0) else 0.0
-		var cx := gen.get_track_x(z, stop_seed) + side * (gen.flat_half_width + rng.randf_range(16.0, 72.0)) + fork_expand
-		var cy := gen.get_track_height(z, stop_seed) - 4.0
-
-		var height := rng.randf_range(snow_mountain_min_height, snow_mountain_max_height)
-		var radius := snow_mountain_base_radius * rng.randf_range(0.75, 1.35)
-		var sides := 6
-		var apex := Vector3(cx + rng.randf_range(-8.0, 8.0), cy + height, z + rng.randf_range(-8.0, 8.0))
-
-		var ring: Array[Vector3] = []
-		for s in range(sides):
-			var ang := (float(s) / float(sides)) * TAU + rng.randf_range(-0.22, 0.22)
-			var r := radius * rng.randf_range(0.78, 1.25)
-			ring.append(Vector3(cx + cos(ang) * r, cy, z + sin(ang) * r))
-
-		for s in range(sides):
-			var p0: Vector3 = ring[s]
-			var p1: Vector3 = ring[(s + 1) % sides]
-			st.set_smooth_group(-1)
-			st.add_vertex(p0)
-			st.add_vertex(p1)
-			st.add_vertex(apex)
-
-	st.generate_normals()
-	snow_mountain_mesh.mesh = st.commit()
-	snow_mountain_mesh.material_override = cliff_shader_material
-	snow_mountain_mesh.visible = true
-
-	var ch: CollisionHelper = gen.get("collision_helper")
-	if ch != null:
-		ch.sync_trimesh(snow_mountain_mesh, "SnowMountainStaticBody")
 
 func _get_biome_cliff_profile(biome: StopGenerator.Biome) -> Dictionary:
 	match biome:
@@ -315,15 +396,15 @@ func _get_biome_cliff_profile(biome: StopGenerator.Biome) -> Dictionary:
 				"edge_scale": 0.6,
 			}
 		StopGenerator.Biome.SNOW:
-			# Towering, sharp alpine mountains taller than Desert/Plains cliffs
+			# No continuous cliff wall; the foreground mountain peaks act as the valley walls
 			return {
-				"wall_slope_w": 16.0,
-				"t1_height": tier_1_height * 2.15,
-				"t1_width": tier_1_width * 0.12,
-				"t2_height": tier_2_height * 2.65,
-				"cliff_jx": cliff_jitter_x * 1.8,
-				"cliff_jy": cliff_jitter_height * 2.4,
-				"edge_scale": 1.0,
+				"wall_slope_w": 18.0,
+				"t1_height": 0.0,
+				"t1_width": 0.0,
+				"t2_height": 0.0,
+				"cliff_jx": ground_jitter_xz,
+				"cliff_jy": ground_jitter_height,
+				"edge_scale": 0.0,
 			}
 	return {
 		"wall_slope_w": 12.0,

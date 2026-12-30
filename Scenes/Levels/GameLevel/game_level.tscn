@@ -28,28 +28,42 @@
 [ext_resource type="PackedScene" uid="uid://l8wu1j5burjd" path="res://Scenes/Prefabs/Environment/Station/station.tscn" id="15_ykakb"]
 [ext_resource type="Script" uid="uid://dygfwujb31vs8" path="res://Scenes/Levels/GameLevel/Scripts/Events/event_planner.gd" id="19_d4t2o"]
 
+[sub_resource type="Resource" id="Resource_06kke"]
+script = ExtResource("3_06kke")
+event_type = 0
+map_color = Color(0.9714284, 0, 1, 1)
+metadata/_custom_type_script = "uid://deab30faibfgn"
+
+[sub_resource type="Resource" id="Resource_x7h15"]
+script = ExtResource("2_x7vc7")
+biome = 2
+display_name = "Stop 3"
+min_length = 3000.0
+max_length = 3500.0
+event_pool = Array[ExtResource("3_06kke")]([SubResource("Resource_06kke")])
+metadata/_custom_type_script = "uid://q4a740omgtd2"
+
 [sub_resource type="Resource" id="Resource_rjq33"]
 script = ExtResource("2_x7vc7")
 display_name = "Tutorial"
 min_length = 3000.0
 max_length = 3500.0
+event_pool = Array[ExtResource("3_06kke")]([null])
 metadata/_custom_type_script = "uid://q4a740omgtd2"
 
 [sub_resource type="Resource" id="Resource_p5x17"]
 script = ExtResource("2_x7vc7")
 display_name = "Stop 1"
+min_length = 3000.0
+max_length = 3500.0
 metadata/_custom_type_script = "uid://q4a740omgtd2"
 
 [sub_resource type="Resource" id="Resource_ykakb"]
 script = ExtResource("2_x7vc7")
 biome = 1
 display_name = "Stop 2"
-metadata/_custom_type_script = "uid://q4a740omgtd2"
-
-[sub_resource type="Resource" id="Resource_x7h15"]
-script = ExtResource("2_x7vc7")
-biome = 2
-display_name = "Stop 3"
+min_length = 3000.0
+max_length = 3500.0
 metadata/_custom_type_script = "uid://q4a740omgtd2"
 
 [sub_resource type="Resource" id="Resource_pjn1n"]
@@ -87,6 +101,8 @@ material = ExtResource("15_p5x17")
 
 [sub_resource type="BoxMesh" id="BoxMesh_687ge"]
 
+[sub_resource type="BoxMesh" id="BoxMesh_lr4cv"]
+
 [sub_resource type="BoxMesh" id="BoxMesh_jw38l"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_xgvoe"]
@@ -112,22 +128,22 @@ map_overlay = NodePath("MapOverlay/MapOverlay")
 player_ctrl = NodePath("Scripts/PlayerSpawnerController")
 train_ctrl = NodePath("Scripts/TrainSpawnerController")
 station_flow = NodePath("Scripts/StationFlowController")
-stops = Array[ExtResource("2_x7vc7")]([SubResource("Resource_rjq33"), SubResource("Resource_p5x17"), SubResource("Resource_ykakb"), SubResource("Resource_x7h15")])
+stops = Array[ExtResource("2_x7vc7")]([SubResource("Resource_x7h15"), SubResource("Resource_rjq33"), SubResource("Resource_p5x17"), SubResource("Resource_ykakb")])
 final_stop = SubResource("Resource_pjn1n")
 
 [node name="Scripts" type="Node" parent="." unique_id=2038904669]
 
 [node name="StopGenerator" type="Node" parent="Scripts" unique_id=1315438620]
 
-[node name="TerrainBuilder" type="Node" parent="Scripts/StopGenerator" unique_id=1435447967 node_paths=PackedStringArray("terrain_mesh_instance", "desert_cliff_mesh", "plains_cliff_mesh", "snow_mountain_mesh")]
+[node name="TerrainBuilder" type="Node" parent="Scripts/StopGenerator" unique_id=1435447967 node_paths=PackedStringArray("terrain_mesh_instance", "desert_cliff_mesh", "plains_cliff_mesh", "snow_mountain_mesh", "snow_background_mesh")]
 script = ExtResource("3_shyfu")
 terrain_mesh_instance = NodePath("../../../StopGenerator/Meshes/TerrainMesh")
 ground_shader_material = ExtResource("4_y2d0n")
 cliff_shader_material = ExtResource("5_ndtch")
-ground_jitter_height = 0.5
 desert_cliff_mesh = NodePath("../../../StopGenerator/Meshes/TerrainMesh/OverlayCliffs/DesertCliffMesh")
 plains_cliff_mesh = NodePath("../../../StopGenerator/Meshes/TerrainMesh/OverlayCliffs/PlainsCliffMesh")
 snow_mountain_mesh = NodePath("../../../StopGenerator/Meshes/TerrainMesh/OverlayCliffs/SnowMountainMesh")
+snow_background_mesh = NodePath("../../../StopGenerator/Meshes/TerrainMesh/OverlayCliffs/SnowBackgroundMesh")
 
 [node name="TrackBuilder" type="Node" parent="Scripts/StopGenerator" unique_id=1035882365 node_paths=PackedStringArray("track_path", "ballast_mesh_instance", "track_mesh_instance", "ties_multimesh_instance")]
 script = ExtResource("4_4whni")
@@ -276,6 +292,9 @@ mesh = SubResource("BoxMesh_d4t2o")
 
 [node name="SnowMountainMesh" type="MeshInstance3D" parent="StopGenerator/Meshes/TerrainMesh/OverlayCliffs" unique_id=1507566254]
 mesh = SubResource("BoxMesh_687ge")
+
+[node name="SnowBackgroundMesh" type="MeshInstance3D" parent="StopGenerator/Meshes/TerrainMesh/OverlayCliffs" unique_id=26097478]
+mesh = SubResource("BoxMesh_lr4cv")
 
 [node name="TrackMesh" type="MeshInstance3D" parent="StopGenerator/Meshes" unique_id=482447029]
 mesh = SubResource("BoxMesh_jw38l")
