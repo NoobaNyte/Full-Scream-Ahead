@@ -57,7 +57,16 @@ func capture_relative_offsets(station: Station) -> Dictionary:
 		return offsets
 	for p in players_container.get_children():
 		if p is Node3D:
-			offsets[p.name] = station.to_local(p.global_position)
+			var local_pos := station.to_local(p.global_position)
+			# If player was weirdly far away or below the platform, clamp them back to the station
+			if local_pos.length() > 18.0 or local_pos.y < -1.0:
+				var peer_id := p.get_multiplayer_authority()
+				var slot: int = int(_player_slots.get(peer_id, 1))
+				var spawn_xf := station.get_player_spawn_transform(slot)
+				local_pos = station.to_local(spawn_xf.origin)
+			# Always keep a tiny safety lift so feet never clip into the new deck
+			local_pos.y = maxf(local_pos.y, 0.25)
+			offsets[p.name] = local_pos
 	return offsets
 
 
@@ -65,8 +74,17 @@ func restore_relative_offsets(station: Station, offsets: Dictionary) -> void:
 	if players_container == null or station == null:
 		return
 	for p in players_container.get_children():
-		if p is Node3D and offsets.has(p.name):
-			p.global_position = station.to_global(offsets[p.name] as Vector3)
+		if p is Node3D:
+			var peer_id := p.get_multiplayer_authority()
+			var slot: int = int(_player_slots.get(peer_id, 1))
+			if offsets.has(p.name):
+				var local_pos: Vector3 = offsets[p.name]
+				p.global_position = station.to_global(local_pos)
+			else:
+				p.global_transform = station.get_player_spawn_transform(slot)
+
+			if p is CharacterBody3D:
+				p.velocity = Vector3.ZERO
 
 
 func teleport_left_behind(station: Station) -> void:
