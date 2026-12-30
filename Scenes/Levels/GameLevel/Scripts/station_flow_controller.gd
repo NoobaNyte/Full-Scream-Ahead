@@ -78,7 +78,10 @@ func _advance_to_stop(next_id: int) -> void:
 	if player_ctrl != null and gen != null:
 		player_ctrl.restore_relative_offsets(gen.current_station, offsets)
 
-	await get_tree().process_frame
+	# Wait for physics server to register the new StaticBody3D trimesh colliders
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
 	if player_ctrl != null:
 		player_ctrl.set_players_locked(false)
 	if loading_screen != null:

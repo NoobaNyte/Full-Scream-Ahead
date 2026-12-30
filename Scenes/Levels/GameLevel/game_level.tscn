@@ -19,6 +19,7 @@
 [ext_resource type="Script" uid="uid://dfu46xrnl3qlr" path="res://Scenes/Levels/GameLevel/Scripts/StopGenerator/collision_helper.gd" id="9_bfav4"]
 [ext_resource type="Material" uid="uid://bgormq8ut43vc" path="res://Assets/Materials/Tracks/rail_material.tres" id="10_8ysxp"]
 [ext_resource type="Material" uid="uid://dv4rs5kbx21ic" path="res://Assets/Materials/Environment/plains_grass_material.tres" id="10_aq2p5"]
+[ext_resource type="Script" uid="uid://bqc332axbx1q" path="res://Scenes/Levels/GameLevel/Scripts/StopGenerator/track_profile.gd" id="10_ndtch"]
 [ext_resource type="Material" uid="uid://ckeimcnrnu222" path="res://Assets/Materials/Tracks/ties_material.tres" id="10_ytd0e"]
 [ext_resource type="Material" uid="uid://b774tfd1084dl" path="res://Assets/Materials/Tracks/ballast_material.tres" id="13_wu7c8"]
 [ext_resource type="Script" uid="uid://dx3ytkam7glt2" path="res://Scenes/Levels/GameLevel/Scripts/map_overlay.gd" id="14_pjn1n"]
@@ -116,10 +117,16 @@ rail_top_y = 0.76
 ballast_top_half_width = 5.0
 ballast_bottom_half_width = 9.2
 
+[node name="TrackProfile" type="Node" parent="Scripts/StopGenerator" unique_id=1376590295]
+script = ExtResource("10_ndtch")
+min_curve_amplitude = 16.9
+max_curve_amplitude = 48.35
+curve_frequency_min = 0.015
+curve_frequency_max = 0.04
+max_hill_amplitude = 20.0
+
 [node name="ForkBuilder" type="Node" parent="Scripts/StopGenerator" unique_id=587016544 node_paths=PackedStringArray("secondary_track_path", "secondary_track_mesh", "secondary_ballast_mesh", "secondary_ties_multimesh")]
 script = ExtResource("5_yderp")
-fork_branch_offset_x = 200.0
-fork_divider_cliff_height = 34.0
 fork_divider_cliff_width = 25.0
 fork_track_margin = 40.0
 secondary_track_path = NodePath("../../../StopGenerator/SecondaryTrackPath")
@@ -184,7 +191,7 @@ transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545
 light_energy = 0.534
 shadow_enabled = true
 
-[node name="StopGenerator" type="Node3D" parent="." unique_id=784077714 node_paths=PackedStringArray("terrain_builder", "track_builder", "fork_builder", "grass_builder", "station_placer", "fog_wall_ctrl", "collision_helper")]
+[node name="StopGenerator" type="Node3D" parent="." unique_id=784077714 node_paths=PackedStringArray("terrain_builder", "track_builder", "fork_builder", "grass_builder", "station_placer", "fog_wall_ctrl", "collision_helper", "track_profile")]
 script = ExtResource("4_xgvoe")
 terrain_builder = NodePath("../Scripts/StopGenerator/TerrainBuilder")
 track_builder = NodePath("../Scripts/StopGenerator/TrackBuilder")
@@ -193,6 +200,7 @@ grass_builder = NodePath("../Scripts/StopGenerator/GrassBuilder")
 station_placer = NodePath("../Scripts/StopGenerator/StationPlacer")
 fog_wall_ctrl = NodePath("../Scripts/StopGenerator/FogwallController")
 collision_helper = NodePath("../Scripts/StopGenerator/CollisionHelper")
+track_profile = NodePath("../Scripts/StopGenerator/TrackProfile")
 station_flat_zone_length = 60.0
 
 [node name="FogWall" type="MeshInstance3D" parent="StopGenerator" unique_id=454080421]

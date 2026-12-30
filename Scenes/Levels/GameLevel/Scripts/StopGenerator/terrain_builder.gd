@@ -44,79 +44,134 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 	var rng := RandomNumberGenerator.new()
 	rng.seed = stop_seed
 
-	var wall_slope_w := 18.0
-	var profile_x: Array[float] = []
-	var profile_y: Array[float] = []
+	var cp_start := _get_biome_cliff_profile(gen.prev_biome)
+	var cp_left := _get_biome_cliff_profile(gen.left_next_biome)
+	var cp_right := _get_biome_cliff_profile(gen.right_next_biome)
+
+	# Match the exact Z transition window used in _apply_biome_shader()
+	var split_z := -gen.stop_length * gen.current_fork_t
+	var trans_start := split_z + 25.0 if gen.has_fork else -gen.stop_length * 0.25
+	var trans_end := split_z - 95.0 if gen.has_fork else -gen.stop_length * 0.72
+
+	# Fixed column layout so every Z-slice has the exact same vertex count
 	var col_is_cliff: Array[bool] = []
-	var add_span := func(x0: float, y0: float, x1: float, y1: float, segs: int, is_cliff: bool) -> void:
+	var col_meta: Array[Dictionary] = []
+	var add_span_meta := func(span_idx: int, segs: int, is_cliff: bool) -> void:
 		for s in range(segs):
-			var t := float(s) / float(segs)
-			profile_x.append(lerpf(x0, x1, t))
-			profile_y.append(lerpf(y0, y1, t))
+			col_meta.append({"span": span_idx, "t": float(s) / float(segs)})
 			col_is_cliff.append(is_cliff)
 
-	var x_l_base := -gen.flat_half_width
-	var x_l_t1_in := x_l_base - wall_slope_w
-	var x_l_t1_out := x_l_t1_in - tier_1_width
-	var x_l_top_in := x_l_t1_out - wall_slope_w
-	var x_l_top_out := x_l_top_in - cliff_top_plateau
-	var x_r_base := gen.flat_half_width
-	var x_r_t1_in := x_r_base + wall_slope_w
-	var x_r_t1_out := x_r_t1_in + tier_1_width
-	var x_r_top_in := x_r_t1_out + wall_slope_w
-	var x_r_top_out := x_r_top_in + cliff_top_plateau
-	var y_t1 := tier_1_height
-	var y_top := tier_1_height + tier_2_height
+	add_span_meta.call(0, plateau_columns, false) # Left plateau
+	add_span_meta.call(1, cliff_wall_columns, true) # Left wall 2
+	add_span_meta.call(2, tier_ledge_columns, false) # Left ledge
+	add_span_meta.call(3, cliff_wall_columns, true) # Left wall 1
+	add_span_meta.call(4, valley_columns_per_side * 2, false) # Valley floor
+	add_span_meta.call(5, cliff_wall_columns, true) # Right wall 1
+	add_span_meta.call(6, tier_ledge_columns, false) # Right ledge
+	add_span_meta.call(7, cliff_wall_columns, true) # Right wall 2
+	add_span_meta.call(8, plateau_columns, false) # Right plateau
+	col_meta.append({"span": 9, "t": 1.0}) # Right outer edge
 
-	add_span.call(x_l_top_out, y_top, x_l_top_in, y_top, plateau_columns, false)
-	add_span.call(x_l_top_in, y_top, x_l_t1_out, y_t1, cliff_wall_columns, true)
-	add_span.call(x_l_t1_out, y_t1, x_l_t1_in, y_t1, tier_ledge_columns, false)
-	add_span.call(x_l_t1_in, y_t1, x_l_base, 0.0, cliff_wall_columns, true)
-	add_span.call(x_l_base, 0.0, x_r_base, 0.0, valley_columns_per_side * 2, false)
-	add_span.call(x_r_base, 0.0, x_r_t1_in, y_t1, cliff_wall_columns, true)
-	add_span.call(x_r_t1_in, y_t1, x_r_t1_out, y_t1, tier_ledge_columns, false)
-	add_span.call(x_r_t1_out, y_t1, x_r_top_in, y_top, cliff_wall_columns, true)
-	add_span.call(x_r_top_in, y_top, x_r_top_out, y_top, plateau_columns, false)
-	profile_x.append(x_r_top_out)
-	profile_y.append(y_top)
-
-	var num_cols := profile_x.size()
+	var num_cols := col_meta.size()
 	var z_start := gen.reverse_margin_behind_start
 	var z_end := - (gen.stop_length + gen.fog_margin_past_station)
 	var total_span := z_start - z_end
 	var z_step_len := total_span / float(gen.z_steps)
 
 	var slices: Array[Array] = []
+	var profile_x_last: Array[float] = []
+
 	for i in range(gen.z_steps + 1):
 		var z_base := z_start - (float(i) / float(gen.z_steps)) * total_span
 		var cx := gen.get_track_x(z_base, stop_seed)
 		var cy := gen.get_track_height(z_base, stop_seed)
 
+		# Smooth 0..1 blend along Z matching biome_blend.gdshader
+		var z_t := smoothstep(trans_start, trans_end, z_base)
+		var cp_l := _lerp_cliff_profile(cp_start, cp_left, z_t)
+		var cp_r := _lerp_cliff_profile(cp_start, cp_right, z_t)
+
+		var l_w: float = cp_l["wall_slope_w"]
+		var l_t1_h: float = cp_l["t1_height"]
+		var l_t1_w: float = cp_l["t1_width"]
+		var l_t2_h: float = cp_l["t2_height"]
+		var r_w: float = cp_r["wall_slope_w"]
+		var r_t1_h: float = cp_r["t1_height"]
+		var r_t1_w: float = cp_r["t1_width"]
+		var r_t2_h: float = cp_r["t2_height"]
+
+		var x_l_base := -gen.flat_half_width
+		var x_l_t1_in := x_l_base - l_w
+		var x_l_t1_out := x_l_t1_in - l_t1_w
+		var x_l_top_in := x_l_t1_out - l_w
+		var x_l_top_out := x_l_top_in - cliff_top_plateau
+		var y_l_t1 := l_t1_h
+		var y_l_top := l_t1_h + l_t2_h
+
+		var x_r_base := gen.flat_half_width
+		var x_r_t1_in := x_r_base + r_w
+		var x_r_t1_out := x_r_t1_in + r_t1_w
+		var x_r_top_in := x_r_t1_out + r_w
+		var x_r_top_out := x_r_top_in + cliff_top_plateau
+		var y_r_t1 := r_t1_h
+		var y_r_top := r_t1_h + r_t2_h
+
 		var row: Array[Vector3] = []
+		var row_x: Array[float] = []
 		for j in range(num_cols):
-			var base_x := profile_x[j]
-			var base_y := profile_y[j]
+			var span_idx: int = col_meta[j]["span"]
+			var st_t: float = col_meta[j]["t"]
+			var base_x := 0.0
+			var base_y := 0.0
+			match span_idx:
+				0: base_x = lerpf(x_l_top_out, x_l_top_in, st_t); base_y = y_l_top
+				1: base_x = lerpf(x_l_top_in, x_l_t1_out, st_t); base_y = lerpf(y_l_top, y_l_t1, st_t)
+				2: base_x = lerpf(x_l_t1_out, x_l_t1_in, st_t); base_y = y_l_t1
+				3: base_x = lerpf(x_l_t1_in, x_l_base, st_t); base_y = lerpf(y_l_t1, 0.0, st_t)
+				4: base_x = lerpf(x_l_base, x_r_base, st_t); base_y = 0.0
+				5: base_x = lerpf(x_r_base, x_r_t1_in, st_t); base_y = lerpf(0.0, y_r_t1, st_t)
+				6: base_x = lerpf(x_r_t1_in, x_r_t1_out, st_t); base_y = y_r_t1
+				7: base_x = lerpf(x_r_t1_out, x_r_top_in, st_t); base_y = lerpf(y_r_t1, y_r_top, st_t)
+				8: base_x = lerpf(x_r_top_in, x_r_top_out, st_t); base_y = y_r_top
+				9: base_x = x_r_top_out; base_y = y_r_top
+
+			var cp := cp_l if base_x < 0.0 else cp_r
+			var c_jx: float = cp["cliff_jx"]
+			var c_jy: float = cp["cliff_jy"]
+			var edge_scale: float = cp["edge_scale"]
+
 			var l_cliff := (j > 0 and col_is_cliff[j - 1])
 			var r_cliff := (j < col_is_cliff.size() and col_is_cliff[j])
 			var jx_amt := ground_jitter_xz
 			var jy_amt := ground_jitter_height
 			if l_cliff and r_cliff:
-				jx_amt = cliff_jitter_x; jy_amt = cliff_jitter_height
+				jx_amt = c_jx
+				jy_amt = c_jy
 			elif l_cliff != r_cliff:
-				jx_amt = lerpf(ground_jitter_xz, cliff_jitter_x, cliff_edge_jitter_scale)
-				jy_amt = lerpf(ground_jitter_height, cliff_jitter_height, cliff_edge_jitter_scale)
+				jx_amt = lerpf(ground_jitter_xz, c_jx, edge_scale)
+				jy_amt = lerpf(ground_jitter_height, c_jy, edge_scale)
 
 			var jx := rng.randf_range(-jx_amt, jx_amt)
 			var jy := rng.randf_range(-jy_amt, jy_amt)
 			var jz := rng.randf_range(-z_step_len * 0.28, z_step_len * 0.28) if (i > 0 and i < gen.z_steps) else 0.0
 			var dip := -0.35 if absf(base_x) < ballast_dip_half_width else 0.0
 			var ridge: float = gen.fork_builder.sample_divider_ridge(gen, base_x, z_base) if gen.fork_builder != null else 0.0
-			row.append(Vector3(cx + base_x + jx, cy + base_y + jy + dip + ridge, z_base + jz))
+
+			var fork_expand := 0.0
+			if gen.has_fork and gen.fork_builder != null and base_x > 0.0:
+				fork_expand = gen.fork_builder.get_fork_offset_x(gen, z_base) * clampf(base_x / maxf(1.0, gen.flat_half_width), 0.0, 1.0)
+
+			row_x.append(base_x)
+			row.append(Vector3(cx + base_x + fork_expand + jx, cy + base_y + jy + dip + ridge, z_base + jz))
+
+		if i == 0:
+			profile_x_last = row_x
 		slices.append(row)
 
 	for i in range(gen.z_steps):
 		var r0: Array = slices[i]
 		var r1: Array = slices[i + 1]
+		var z_row := z_start - (float(i) / float(gen.z_steps)) * total_span
 		for j in range(num_cols - 1):
 			var a: Vector3 = r0[j]; var b: Vector3 = r0[j + 1]
 			var c: Vector3 = r1[j + 1]; var d: Vector3 = r1[j]
@@ -124,9 +179,8 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 			var is_fork_cliff := false
 			if gen.has_fork and gen.fork_builder != null:
 				var max_ridge := maxf(
-					maxf(gen.fork_builder.sample_divider_ridge(gen, profile_x[j], z_start - (float(i) / float(gen.z_steps)) * total_span),
-						gen.fork_builder.sample_divider_ridge(gen, profile_x[j + 1], z_start - (float(i) / float(gen.z_steps)) * total_span)),
-					fork_cliff_height_threshold - 0.001
+					gen.fork_builder.sample_divider_ridge(gen, profile_x_last[j], z_row),
+					gen.fork_builder.sample_divider_ridge(gen, profile_x_last[j + 1], z_row)
 				)
 				is_fork_cliff = max_ridge > fork_cliff_height_threshold
 
@@ -158,6 +212,50 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 	if ch != null:
 		ch.sync_trimesh(terrain_mesh_instance, "TerrainStaticBody")
 
+func _get_biome_cliff_profile(biome: StopGenerator.Biome) -> Dictionary:
+	match biome:
+		StopGenerator.Biome.DESERT:
+			# Very tall, near-vertical stepped mesas
+			return {
+				"wall_slope_w": 6.5,
+				"t1_height": tier_1_height * 1.45,
+				"t1_width": tier_1_width * 1.2,
+				"t2_height": tier_2_height * 1.5,
+				"cliff_jx": cliff_jitter_x * 0.45,
+				"cliff_jy": cliff_jitter_height * 0.4,
+				"edge_scale": 0.18,
+			}
+		StopGenerator.Biome.PLAINS:
+			# Taller, noticeably steeper canyon bluffs (still softer than desert/snow)
+			return {
+				"wall_slope_w": 20.0,
+				"t1_height": tier_1_height * 0.85,
+				"t1_width": tier_1_width * 1.35,
+				"t2_height": tier_2_height * 0.9,
+				"cliff_jx": cliff_jitter_x * 0.6,
+				"cliff_jy": cliff_jitter_height * 0.5,
+				"edge_scale": 0.6,
+			}
+		StopGenerator.Biome.SNOW:
+			# Towering, sharp alpine mountains taller than Desert/Plains cliffs
+			return {
+				"wall_slope_w": 16.0,
+				"t1_height": tier_1_height * 2.15,
+				"t1_width": tier_1_width * 0.12,
+				"t2_height": tier_2_height * 2.65,
+				"cliff_jx": cliff_jitter_x * 1.8,
+				"cliff_jy": cliff_jitter_height * 2.4,
+				"edge_scale": 1.0,
+			}
+	return {
+		"wall_slope_w": 12.0,
+		"t1_height": tier_1_height * 1.2,
+		"t1_width": tier_1_width,
+		"t2_height": tier_2_height * 1.25,
+		"cliff_jx": cliff_jitter_x,
+		"cliff_jy": cliff_jitter_height,
+		"edge_scale": cliff_edge_jitter_scale,
+	}
 
 func _apply_biome_shader(gen: StopGenerator) -> void:
 	var split_z := -gen.stop_length * gen.current_fork_t
@@ -174,3 +272,14 @@ func _apply_biome_shader(gen: StopGenerator) -> void:
 		mat.set_shader_parameter("fork_split_z", split_z)
 		mat.set_shader_parameter("transition_start_z", trans_start)
 		mat.set_shader_parameter("transition_end_z", trans_end)
+
+func _lerp_cliff_profile(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
+	return {
+		"wall_slope_w": lerpf(a["wall_slope_w"], b["wall_slope_w"], t),
+		"t1_height": lerpf(a["t1_height"], b["t1_height"], t),
+		"t1_width": lerpf(a["t1_width"], b["t1_width"], t),
+		"t2_height": lerpf(a["t2_height"], b["t2_height"], t),
+		"cliff_jx": lerpf(a["cliff_jx"], b["cliff_jx"], t),
+		"cliff_jy": lerpf(a["cliff_jy"], b["cliff_jy"], t),
+		"edge_scale": lerpf(a["edge_scale"], b["edge_scale"], t),
+	}

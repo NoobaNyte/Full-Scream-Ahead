@@ -17,6 +17,11 @@ const BIOME_PALETTES := {
 @export var station_placer: StationPlacer
 @export var fog_wall_ctrl: FogWallController
 @export var collision_helper: CollisionHelper
+@export var track_profile: TrackProfile
+
+@export_group("Fork Timing")
+@export_range(0.15, 0.7, 0.01) var fork_t_min: float = 0.30
+@export_range(0.15, 0.7, 0.01) var fork_t_max: float = 0.50
 
 @export_group("Shared Dimensions")
 @export var stop_length: float = 800.0
@@ -30,6 +35,7 @@ const BIOME_PALETTES := {
 @export var fog_margin_past_station: float = 35.0
 @export var hill_amplitude_1: float = 4.0
 @export var hill_amplitude_2: float = 1.5
+
 
 var current_seed: int = 0
 var current_biome: Biome = Biome.DESERT
@@ -61,11 +67,18 @@ func generate_stop(stop_seed: int, biome: Biome) -> void:
 		grass_builder.build(self, stop_seed, biome)
 
 
-func build_physical_fork(stop_seed: int, fork_t: float, enabled: bool) -> void:
+func build_physical_fork(stop_seed: int, _fork_t: float, enabled: bool) -> void:
 	has_fork = enabled
-	current_fork_t = fork_t
+	if enabled:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = stop_seed * 3571 + 99
+		current_fork_t = rng.randf_range(fork_t_min, fork_t_max)
+	else:
+		current_fork_t = 0.5
+
 	if fork_builder != null:
-		fork_builder.build(self, stop_seed, fork_t, enabled)
+		fork_builder.prepare_seed(stop_seed)
+		fork_builder.build(self, stop_seed, current_fork_t, enabled)
 
 
 func clear_stations() -> void:
@@ -91,25 +104,12 @@ func animate_fog_wall_to(target_z: float, duration: float = 1.0) -> void:
 
 
 func get_track_height(z: float, stop_seed: int) -> float:
-	var d_start := absf(z)
-	var d_end := absf(absf(z) - stop_length)
-	var blend := minf(
-		smoothstep(station_flat_zone_length * 0.5, station_flat_zone_length, d_start),
-		smoothstep(station_flat_zone_length * 0.5, station_flat_zone_length, d_end)
-	)
-	var raw_h := maxf(0.0, sin(z * 0.015 + stop_seed * 1.7) * hill_amplitude_1 + sin(z * 0.037 + stop_seed * 3.1) * hill_amplitude_2)
-	return lerpf(raw_h * 0.1, raw_h, blend)
+	if track_profile != null:
+		return track_profile.sample_height(z, stop_length, station_flat_zone_length, stop_seed)
+	return 0.0
 
 
 func get_track_x(z: float, stop_seed: int) -> float:
-	if z >= 0.0 or z <= -stop_length:
-		return 0.0
-	var d_start := absf(z)
-	var d_end := absf(stop_length - d_start)
-	var blend := minf(
-		smoothstep(station_flat_zone_length * 0.5, station_flat_zone_length, d_start),
-		smoothstep(station_flat_zone_length * 0.5, station_flat_zone_length, d_end)
-	)
-	var t := clampf(d_start / stop_length, 0.0, 1.0)
-	var dir := 1.0 if (stop_seed % 2 == 0) else -1.0
-	return sin(t * PI) * track_lateral_curve * dir * blend
+	if track_profile != null:
+		return track_profile.sample_x(z, stop_length, station_flat_zone_length, stop_seed)
+	return 0.0
