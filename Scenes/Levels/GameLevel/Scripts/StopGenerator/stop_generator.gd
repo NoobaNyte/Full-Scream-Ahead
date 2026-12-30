@@ -18,6 +18,7 @@ const BIOME_PALETTES := {
 @export var fog_wall_ctrl: FogWallController
 @export var collision_helper: CollisionHelper
 @export var track_profile: TrackProfile
+@export var event_planner: EventPlanner
 
 @export_group("Fork Timing")
 @export_range(0.15, 0.7, 0.01) var fork_t_min: float = 0.30
@@ -113,3 +114,19 @@ func get_track_x(z: float, stop_seed: int) -> float:
 	if track_profile != null:
 		return track_profile.sample_x(z, stop_length, station_flat_zone_length, stop_seed)
 	return 0.0
+
+func apply_stop_config(config: StopConfig, stop_seed: int) -> void:
+	if config == null:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = stop_seed * 2749 + 5
+
+	stop_length = rng.randf_range(config.min_length, config.max_length)
+	if terrain_builder != null:
+		terrain_builder.ground_jitter_height = rng.randf_range(config.min_ground_jitter_height, config.max_ground_jitter_height)
+		terrain_builder.ground_jitter_xz = rng.randf_range(config.min_ground_jitter_xz, config.max_ground_jitter_xz)
+		terrain_builder.cliff_jitter_height = rng.randf_range(config.min_cliff_jitter_height, config.max_cliff_jitter_height)
+		terrain_builder.cliff_jitter_x = rng.randf_range(config.min_cliff_jitter_x, config.max_cliff_jitter_x)
+
+	if event_planner != null:
+		event_planner.roll_stop_events(self, config, stop_seed, config.biome)

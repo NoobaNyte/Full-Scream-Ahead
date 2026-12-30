@@ -1,17 +1,32 @@
 class_name ForkBuilder
 extends Node
 
-@export var min_branch_offset_x: float = 48.0
-@export var max_branch_offset_x: float = 96.0
-@export var fork_divider_cliff_height: float = 34.0
-@export var fork_divider_cliff_width: float = 22.0
-@export var fork_track_margin: float = 11.0
+enum ForkType {
+	TIGHT_SPLIT, # Closer parallel-ish split with gentle bend
+	SWEEPING_Y, # Classic diagonal Y that flares smoothly outward
+	WIDE_VALLEY, # Dramatic wide divergence with massive central cliff ridge
+}
+
+@export_group("Secondary Track Nodes")
 @export var secondary_track_path: Path3D
 @export var secondary_track_mesh: MeshInstance3D
 @export var secondary_ballast_mesh: MeshInstance3D
 @export var secondary_ties_multimesh: MultiMeshInstance3D
 
-var current_branch_offset_x: float = 68.0
+@export_group("Fork Type Offsets & Margins")
+@export var tight_min_offset: float = 52.0
+@export var tight_max_offset: float = 72.0
+@export var sweeping_min_offset: float = 85.0
+@export var sweeping_max_offset: float = 125.0
+@export var wide_min_offset: float = 140.0
+@export var wide_max_offset: float = 195.0
+@export var fork_track_margin: float = 12.0
+
+var current_fork_type: ForkType = ForkType.SWEEPING_Y
+var current_branch_offset_x: float = 100.0
+var current_curve_power: float = 1.0
+var current_divider_height: float = 38.0
+var current_divider_width: float = 28.0
 var _cached_seed: int = -1
 
 
@@ -21,10 +36,28 @@ func prepare_seed(stop_seed: int) -> void:
 	_cached_seed = stop_seed
 	var rng := RandomNumberGenerator.new()
 	rng.seed = stop_seed * 4999 + 27
-	current_branch_offset_x = rng.randf_range(min_branch_offset_x, max_branch_offset_x)
+
+	current_fork_type = rng.randi_range(0, 2) as ForkType
+	match current_fork_type:
+		ForkType.TIGHT_SPLIT:
+			current_branch_offset_x = rng.randf_range(tight_min_offset, tight_max_offset)
+			current_curve_power = rng.randf_range(1.6, 2.2) # Quick initial split, then straighter
+			current_divider_height = rng.randf_range(26.0, 36.0)
+			current_divider_width = rng.randf_range(14.0, 22.0)
+		ForkType.SWEEPING_Y:
+			current_branch_offset_x = rng.randf_range(sweeping_min_offset, sweeping_max_offset)
+			current_curve_power = rng.randf_range(0.9, 1.25) # Clean diagonal Y angle
+			current_divider_height = rng.randf_range(34.0, 48.0)
+			current_divider_width = rng.randf_range(24.0, 36.0)
+		ForkType.WIDE_VALLEY:
+			current_branch_offset_x = rng.randf_range(wide_min_offset, wide_max_offset)
+			current_curve_power = rng.randf_range(0.65, 0.9) # Sweeps wide early for huge separation
+			current_divider_height = rng.randf_range(44.0, 62.0)
+			current_divider_width = rng.randf_range(38.0, 56.0)
+
+	print("[ForkBuilder] Selected fork type: ", ForkType.keys()[current_fork_type], " | Spread: ", snappedf(current_branch_offset_x, 0.1), "m")
 
 
-## Linear diagonal offset past split_z so the fork reads like a true Y
 func get_fork_offset_x(gen: StopGenerator, z: float) -> float:
 	if not gen.has_fork:
 		return 0.0
@@ -34,8 +67,8 @@ func get_fork_offset_x(gen: StopGenerator, z: float) -> float:
 	var end_straight_start := gen.stop_length - gen.station_flat_zone_length
 	var ramp_len := maxf(1.0, end_straight_start - absf(split_z))
 	var t := clampf(absf(z - split_z) / ramp_len, 0.0, 1.0)
-	# Slight ease only at the very start/end so the middle stays straight & diagonal
-	return smoothstep(0.0, 0.2, t) * t * current_branch_offset_x
+	var shaped := pow(t, current_curve_power)
+	return lerpf(smoothstep(0.0, 0.18, t) * shaped, 1.0, smoothstep(0.82, 1.0, t)) * current_branch_offset_x
 
 
 func sample_divider_ridge(gen: StopGenerator, base_x: float, z_base: float) -> float:
@@ -45,13 +78,13 @@ func sample_divider_ridge(gen: StopGenerator, base_x: float, z_base: float) -> f
 	var safe_half_width := (branch_cx * 0.5) - fork_track_margin
 	if safe_half_width <= 0.0:
 		return 0.0
-	var actual_half_width := minf(safe_half_width, fork_divider_cliff_width)
+	var actual_half_width := minf(safe_half_width, current_divider_width)
 	var dist_to_mid := absf(base_x - branch_cx * 0.5)
 	if dist_to_mid >= actual_half_width:
 		return 0.0
-	var height_ramp := smoothstep(0.0, fork_divider_cliff_width, safe_half_width)
+	var height_ramp := smoothstep(0.0, current_divider_width, safe_half_width)
 	var edge_blend := 1.0 - (dist_to_mid / actual_half_width)
-	return smoothstep(0.0, 1.0, edge_blend) * fork_divider_cliff_height * height_ramp
+	return smoothstep(0.0, 1.0, edge_blend) * current_divider_height * height_ramp
 
 
 func build(gen: StopGenerator, stop_seed: int, fork_t: float, enabled: bool) -> void:

@@ -31,15 +31,15 @@ func generate(seed_val: int, stop_configs: Array[StopConfig], final_config: Stop
 	var next_id := 0
 
 	# 0. Create the guaranteed single Start Station layer (layer 0)
-	var start_biome := StopGenerator.Biome.DESERT
-	if not stop_configs.is_empty() and not stop_configs[0].allowed_biomes.is_empty():
-		start_biome = stop_configs[0].allowed_biomes[rng.randi_range(0, stop_configs[0].allowed_biomes.size() - 1)]
+	var start_cfg: StopConfig = stop_configs[0] if not stop_configs.is_empty() else null
+	var start_biome := start_cfg.biome if start_cfg != null else StopGenerator.Biome.DESERT
 
 	var start_node := {
 		"id": next_id,
 		"layer": 0,
 		"index": 0,
 		"biome": start_biome,
+		"config": start_cfg,
 		"time_limit": 0.0, # Starting station (no timer pressure until departure)
 		"is_start": true,
 		"is_final": false,
@@ -55,24 +55,24 @@ func generate(seed_val: int, stop_configs: Array[StopConfig], final_config: Stop
 	# 1. Create nodes for each StopConfig tier (shifted by +1 layer index)
 	for layer_idx in range(stop_configs.size()):
 		var cfg := stop_configs[layer_idx]
-		var count := rng.randi_range(mini(cfg.min_stop_count, cfg.max_stop_count), maxi(cfg.min_stop_count, cfg.max_stop_count))
+		var min_c: int = int(cfg.get("min_stop_count")) if cfg.get("min_stop_count") != null else 1
+		var max_c: int = int(cfg.get("max_stop_count")) if cfg.get("max_stop_count") != null else 2
+		var t_limit: float = float(cfg.get("time_limit_seconds")) if cfg.get("time_limit_seconds") != null else 120.0
+		var count := rng.randi_range(mini(min_c, max_c), maxi(min_c, max_c))
 		var layer_arr: Array = []
 
 		for j in range(count):
-			var biome := StopGenerator.Biome.DESERT
-			if not cfg.allowed_biomes.is_empty():
-				biome = cfg.allowed_biomes[rng.randi_range(0, cfg.allowed_biomes.size() - 1)]
-
 			var node_data := {
 				"id": next_id,
 				"layer": layer_idx + 1,
 				"index": j,
-				"biome": biome,
-				"time_limit": cfg.time_limit_seconds,
+				"biome": cfg.biome,
+				"config": cfg,
+				"time_limit": t_limit,
 				"is_start": false,
 				"is_final": false,
 				"next": [],
-				"fork_t": rng.randf_range(0.33, 0.80),
+				"fork_t": rng.randf_range(0.30, 0.50),
 				"stop_seed": rng.randi(),
 			}
 			layer_arr.append(node_data)
@@ -82,16 +82,16 @@ func generate(seed_val: int, stop_configs: Array[StopConfig], final_config: Stop
 		layers.append(layer_arr)
 
 	# 2. Create the guaranteed final stop layer (1 node)
-	var final_biome := StopGenerator.Biome.DESERT
-	if final_config != null and not final_config.allowed_biomes.is_empty():
-		final_biome = final_config.allowed_biomes[rng.randi_range(0, final_config.allowed_biomes.size() - 1)]
+	var final_biome := final_config.biome if final_config != null else StopGenerator.Biome.SNOW
+	var final_time: float = float(final_config.get("time_limit_seconds")) if (final_config != null and final_config.get("time_limit_seconds") != null) else 120.0
 
 	var final_node := {
 		"id": next_id,
 		"layer": layers.size(),
 		"index": 0,
 		"biome": final_biome,
-		"time_limit": final_config.time_limit_seconds if final_config != null else 120.0,
+		"config": final_config,
+		"time_limit": final_time,
 		"is_start": false,
 		"is_final": true,
 		"next": [],
@@ -150,7 +150,6 @@ func generate(seed_val: int, stop_configs: Array[StopConfig], final_config: Stop
 					)
 
 	current_node_id = start_node_id
-
 
 func get_node_data(node_id: int) -> Dictionary:
 	return nodes_by_id.get(node_id, {})
