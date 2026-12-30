@@ -105,6 +105,8 @@ func load_stop_node(node_id: int) -> void:
 		stop_generator.right_next_biome = right_data.get("biome", biome) as StopGenerator.Biome
 	else:
 		stop_generator.right_next_biome = stop_generator.left_next_biome
+	
+	stop_generator.apply_stop_config(data.get("config") as StopConfig, stop_seed)
 	stop_generator.generate_stop(stop_seed, biome)
 	stop_generator.build_physical_fork(stop_seed, stop_generator.current_fork_t, allow_fork)
 	stop_generator.clear_stations()

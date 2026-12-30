@@ -26,6 +26,15 @@ extends Node
 @export var cliff_top_plateau: float = 120.0
 @export var ballast_dip_half_width: float = 4.6
 
+@export_group("Separate Overlaid Cliff Meshes")
+@export var desert_cliff_mesh: MeshInstance3D
+@export var plains_cliff_mesh: MeshInstance3D
+@export var snow_mountain_mesh: MeshInstance3D
+@export var snow_mountain_count: int = 26
+@export var snow_mountain_min_height: float = 75.0
+@export var snow_mountain_max_height: float = 155.0
+@export var snow_mountain_base_radius: float = 48.0
+
 
 func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> void:
 	if terrain_mesh_instance == null:
@@ -207,10 +216,79 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 	_apply_biome_shader(gen)
 	terrain_mesh_instance.set_surface_override_material(0, ground_shader_material)
 	terrain_mesh_instance.set_surface_override_material(1, cliff_shader_material)
+	_build_overlaid_biome_cliffs(gen, stop_seed)
 
 	var ch: CollisionHelper = gen.get("collision_helper")
 	if ch != null:
 		ch.sync_trimesh(terrain_mesh_instance, "TerrainStaticBody")
+
+func _build_overlaid_biome_cliffs(gen: StopGenerator, stop_seed: int) -> void:
+	var z_start := gen.reverse_margin_behind_start
+	var z_end := - (gen.stop_length + gen.fog_margin_past_station)
+	var split_z := -gen.stop_length * gen.current_fork_t
+	var trans_z := split_z - 35.0 if gen.has_fork else -gen.stop_length * 0.48
+
+	# Show Desert/Plains cliffs over the Z zones where each biome is active
+	_toggle_cliff_mesh(desert_cliff_mesh, gen.prev_biome == StopGenerator.Biome.DESERT or gen.left_next_biome == StopGenerator.Biome.DESERT or gen.right_next_biome == StopGenerator.Biome.DESERT)
+	_toggle_cliff_mesh(plains_cliff_mesh, gen.prev_biome == StopGenerator.Biome.PLAINS or gen.left_next_biome == StopGenerator.Biome.PLAINS or gen.right_next_biome == StopGenerator.Biome.PLAINS)
+
+	var has_snow := (gen.prev_biome == StopGenerator.Biome.SNOW or gen.left_next_biome == StopGenerator.Biome.SNOW or gen.right_next_biome == StopGenerator.Biome.SNOW)
+	if has_snow and snow_mountain_mesh != null:
+		var snow_z_start := z_start if gen.prev_biome == StopGenerator.Biome.SNOW else trans_z
+		_build_snow_mountains(gen, stop_seed, snow_z_start, z_end)
+	elif snow_mountain_mesh != null:
+		snow_mountain_mesh.mesh = null
+		var ch: CollisionHelper = gen.get("collision_helper")
+		if ch != null:
+			ch.sync_trimesh(snow_mountain_mesh, "SnowMountainStaticBody")
+
+func _toggle_cliff_mesh(mesh_inst: MeshInstance3D, enabled: bool) -> void:
+	if mesh_inst != null:
+		mesh_inst.visible = enabled
+
+func _build_snow_mountains(gen: StopGenerator, stop_seed: int, z_from: float, z_to: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	st.set_color(StopGenerator.BIOME_PALETTES[StopGenerator.Biome.SNOW]["cliff"])
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = stop_seed * 6131 + 7
+
+	for m in range(snow_mountain_count):
+		var z := rng.randf_range(z_to, z_from)
+		var side := -1.0 if (m % 2 == 0) else 1.0
+		var fork_expand := gen.fork_builder.get_fork_offset_x(gen, z) if (gen.has_fork and gen.fork_builder != null and side > 0.0) else 0.0
+		var cx := gen.get_track_x(z, stop_seed) + side * (gen.flat_half_width + rng.randf_range(16.0, 72.0)) + fork_expand
+		var cy := gen.get_track_height(z, stop_seed) - 4.0
+
+		var height := rng.randf_range(snow_mountain_min_height, snow_mountain_max_height)
+		var radius := snow_mountain_base_radius * rng.randf_range(0.75, 1.35)
+		var sides := 6
+		var apex := Vector3(cx + rng.randf_range(-8.0, 8.0), cy + height, z + rng.randf_range(-8.0, 8.0))
+
+		var ring: Array[Vector3] = []
+		for s in range(sides):
+			var ang := (float(s) / float(sides)) * TAU + rng.randf_range(-0.22, 0.22)
+			var r := radius * rng.randf_range(0.78, 1.25)
+			ring.append(Vector3(cx + cos(ang) * r, cy, z + sin(ang) * r))
+
+		for s in range(sides):
+			var p0: Vector3 = ring[s]
+			var p1: Vector3 = ring[(s + 1) % sides]
+			st.set_smooth_group(-1)
+			st.add_vertex(p0)
+			st.add_vertex(p1)
+			st.add_vertex(apex)
+
+	st.generate_normals()
+	snow_mountain_mesh.mesh = st.commit()
+	snow_mountain_mesh.material_override = cliff_shader_material
+	snow_mountain_mesh.visible = true
+
+	var ch: CollisionHelper = gen.get("collision_helper")
+	if ch != null:
+		ch.sync_trimesh(snow_mountain_mesh, "SnowMountainStaticBody")
 
 func _get_biome_cliff_profile(biome: StopGenerator.Biome) -> Dictionary:
 	match biome:
