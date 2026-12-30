@@ -2,7 +2,7 @@ class_name Passenger
 extends RigidBody3D
 ## LOOSE uses physics, RIDING sticks to a car, HELD follows a player.
  
-enum State { LOOSE, RIDING, HELD }
+enum State { LOOSE, RIDING, HELD, STANDING }
  
 @export var base_fare := 20
  
@@ -19,10 +19,25 @@ var _face_time := 0.0
  
 func _ready() -> void:
 	add_to_group("passengers")
+	_move_scale_to_children()
 	contact_monitor = true
 	max_contacts_reported = 4
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	can_sleep = false
+	for clip in ["Armature|Idle", "Armature|Flail"]:
+		if anim and anim.has_animation(clip):
+			anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+		else:
+			push_warning("Passenger animation not found: " + clip)
+ 
+## Physics resets a RigidBody3D's scale, so its children carry it instead.
+func _move_scale_to_children() -> void:
+	var s := scale
+	scale = Vector3.ONE
+	for child in get_children():
+		if child is Node3D:
+			child.position *= s
+			child.scale *= s
  
 func _physics_process(delta: float) -> void:
 	_face_time -= delta
@@ -44,20 +59,45 @@ func _physics_process(delta: float) -> void:
  
 func _try_settle(delta: float) -> void:
 	for body in get_colliding_bodies():
-		if body is TrainCar and (linear_velocity - body.velocity).length() < 1.0:
+		# Don't settle on players or other loose physics objects.
+		if body is CharacterBody3D or body is RigidBody3D:
+			continue
+		var surface := Vector3.ZERO
+		if body is TrainCar:
+			surface = body.velocity
+		if (linear_velocity - surface).length() < 1.0:
 			_settle += delta
 			if _settle > 0.5:
-				_ride(body)
+				if body is TrainCar:
+					_ride(body)
+				else:
+					_stand()
 			return
 	_settle = 0.0
+	
+func _stand() -> void:
+	state = State.STANDING
+	car = null
+	freeze = true
+	global_basis = Basis(Vector3.UP, global_basis.get_euler().y)
+	_play("Armature|Idle")
  
+func _center_springs(node: Node3D) -> void:
+	var springs := find_child("SpringBoneSimulator3D", true, false) as SpringBoneSimulator3D
+	if not springs:
+		return
+	for i in springs.setting_count:
+		springs.set_center_from(i, SpringBoneSimulator3D.CENTER_FROM_NODE)
+		springs.set_center_node(i, springs.get_path_to(node))
+
 func _ride(new_car: TrainCar) -> void:
 	car = new_car
 	state = State.RIDING
 	freeze = true
 	var local := car.global_transform.orthonormalized().affine_inverse() * global_transform
 	_local = Transform3D(Basis(Vector3.UP, local.basis.get_euler().y), local.origin)
-	_play("idle")
+	_play("Armature|Idle")
+	_center_springs(new_car)
  
 func pick_up() -> void:
 	state = State.HELD
@@ -65,7 +105,7 @@ func pick_up() -> void:
 	freeze = true
 	collision_layer = 0
 	collision_mask = 0
-	_play("flail")
+	_play("Armature|Flail")
 	react("scared", 1.0)
  
 func release(new_velocity: Vector3) -> void:
@@ -103,5 +143,5 @@ func _show_face(expression: String) -> void:
  
 func _play(animation: String) -> void:
 	if anim and anim.has_animation(animation):
-		anim.play(animation)
+		anim.play(animation, 0.5)
  

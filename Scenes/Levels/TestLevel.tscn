@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://wl4rtf8lrrwj" path="res://Scenes/Prefabs/Player/player.tscn" id="1_ss4xl"]
 [ext_resource type="PackedScene" uid="uid://bp1wgl1sthpuh" path="res://Scenes/Prefabs/Objects/Lever.tscn" id="2_ytf4i"]
+[ext_resource type="PackedScene" uid="uid://cuddwwomobn00" path="res://Scenes/Prefabs/NPCs/passenger.tscn" id="3_7e5cw"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_ss4xl"]
 size = Vector3(4.477051, 3.5634766, 2.8583984)
@@ -34,9 +35,14 @@ mesh = SubResource("BoxMesh_pg1hx")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.564392, -0.38208008, -15.39328)
 shape = SubResource("BoxShape3D_ss4xl")
 
-[node name="Lever" parent="." unique_id=1530308039 instance=ExtResource("2_ytf4i")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3884215, 0.75934327, -2.812974)
-
 [node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=1703014106]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015792847, 0.9598355, -19.357422)
 mesh = SubResource("BoxMesh_ss4xl")
+
+[node name="Passenger" parent="." unique_id=1667281686 instance=ExtResource("3_7e5cw")]
+transform = Transform3D(0.205, 0, 0, 0, 0.205, 0, 0, 0, 0.205, -10.839673, 0.33857203, -7.188423)
+
+[node name="Lever" parent="." unique_id=1429477821 instance=ExtResource("2_ytf4i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0652237, 0.11930722, -4.34204)
+
+[editable path="Lever"]
