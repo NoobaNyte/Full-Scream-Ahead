@@ -161,14 +161,15 @@ transform = Transform3D(43.17, 0, 0, 0, -1.8870205e-06, 43.17, 0, -43.17, -1.887
 shape = SubResource("ConcavePolygonShape3D_vg1sl")
 
 [node name="SpeedGauge" type="Node3D" parent="." unique_id=1908908984]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4348805, 10.46749, 2.3522024)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4348805, 10.46749, 2.4702976)
 script = ExtResource("7_p806u")
 
 [node name="FaceMesh" type="MeshInstance3D" parent="SpeedGauge" unique_id=1819475662]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12319946)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0013332367)
 mesh = SubResource("BoxMesh_p806u")
 
 [node name="Needle" type="Node3D" parent="SpeedGauge" unique_id=2145984529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.081465006)
 
 [node name="NeedleMesh" type="MeshInstance3D" parent="SpeedGauge/Needle" unique_id=1493641616]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.024503946, 0.141366, 0.12728882)

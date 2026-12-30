@@ -64,7 +64,7 @@ func _physics_process(delta: float) -> void:
 	if held:
 		held.global_transform = hold_point.global_transform
 	if pulling:
-		pulling.drag(hold_point.global_position)
+		pulling.drag($Head/Camera3D)
 		if global_position.distance_to(pulling.global_position) > 3.5:
 			print("[player] too far from lever, letting go")
 			_release_lever()
@@ -82,7 +82,7 @@ func _grab() -> void:
 
 	if lever_node != null and not lever_node.held:
 		pulling = lever_node
-		pulling.grab(hold_point.global_position)
+		pulling.grab($Head/Camera3D)
 	elif target is Passenger:
 		held = target
 		held.pick_up()
