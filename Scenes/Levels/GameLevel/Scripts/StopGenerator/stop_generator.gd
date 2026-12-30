@@ -19,11 +19,11 @@ const BIOME_PALETTES := {
 @export var collision_helper: CollisionHelper
 
 @export_group("Shared Dimensions")
-@export var stop_length: float = 400.0
-@export var z_steps: int = 80
-@export var flat_half_width: float = 135.0
+@export var stop_length: float = 800.0
+@export var z_steps: int = 80 # how wide the faces are
+@export var flat_half_width: float = 250
 @export var track_lateral_curve: float = 18.0
-@export var rail_gauge: float = 1.25
+@export var rail_gauge: float = 2.5
 @export var track_ground_clearance: float = 0.85
 @export var station_flat_zone_length: float = 42.0
 @export var reverse_margin_behind_start: float = 100.0

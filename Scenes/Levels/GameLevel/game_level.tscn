@@ -118,6 +118,7 @@ ballast_bottom_half_width = 9.2
 
 [node name="ForkBuilder" type="Node" parent="Scripts/StopGenerator" unique_id=587016544 node_paths=PackedStringArray("secondary_track_path", "secondary_track_mesh", "secondary_ballast_mesh", "secondary_ties_multimesh")]
 script = ExtResource("5_yderp")
+fork_branch_offset_x = 200.0
 fork_divider_cliff_height = 34.0
 fork_divider_cliff_width = 25.0
 fork_track_margin = 40.0
@@ -192,8 +193,7 @@ grass_builder = NodePath("../Scripts/StopGenerator/GrassBuilder")
 station_placer = NodePath("../Scripts/StopGenerator/StationPlacer")
 fog_wall_ctrl = NodePath("../Scripts/StopGenerator/FogwallController")
 collision_helper = NodePath("../Scripts/StopGenerator/CollisionHelper")
-flat_half_width = 200.0
-rail_gauge = 2.5
+station_flat_zone_length = 60.0
 
 [node name="FogWall" type="MeshInstance3D" parent="StopGenerator" unique_id=454080421]
 mesh = SubResource("QuadMesh_p5x17")
