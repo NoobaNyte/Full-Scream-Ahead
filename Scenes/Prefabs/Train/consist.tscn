@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cupdd7e4r1mlt"]
 
 [ext_resource type="Script" uid="uid://bwak1yip1qdhl" path="res://Scenes/Prefabs/Train/consist.gd" id="1_s06k0"]
-[ext_resource type="PackedScene" uid="uid://do1pnsv8uc7hx" path="res://Scenes/Prefabs/Train/Cars/Engine.tscn" id="2_mc6l1"]
+[ext_resource type="PackedScene" uid="uid://do1pnsv8uc7hx" path="res://Scenes/Prefabs/Train/Cars/Engine/Engine.tscn" id="2_mc6l1"]
 [ext_resource type="Script" uid="uid://og16ikk0csb5" path="res://Scenes/Prefabs/Train/debug_controls.gd" id="3_mc6l1"]
 
 [node name="consist" type="Node3D" unique_id=1648550271]
