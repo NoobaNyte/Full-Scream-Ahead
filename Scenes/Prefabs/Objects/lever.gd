@@ -35,7 +35,13 @@ func drag(point: Vector3) -> void:
 func let_go() -> void:
 	print("[lever] released at angle ", snappedf(rad_to_deg(lever_area.rotation.x), 0.1))
 	held = false
-	_target = _end(on) # a half-pulled lever springs back
+	# if lever past the middle then it swaps to other state when let go.
+	var angle := lever_area.rotation.x
+	if absf(angle - _end(not on)) < absf(angle - _end(on)):
+		on = not on
+		print("[lever] TOGGLED on=", on)
+		toggled.emit(on)
+	_target = _end(on)
 
 func _physics_process(delta: float) -> void:
 	lever_area.rotation.x = move_toward(lever_area.rotation.x, _target, pull_speed * delta)
