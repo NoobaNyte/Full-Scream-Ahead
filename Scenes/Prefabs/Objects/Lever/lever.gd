@@ -12,9 +12,15 @@ signal toggled(on: bool)
 
 @onready var lever_area: Area3D = $LeverArea
 
+@export var handle_length := 0.8
+var _last_look := Vector2.ZERO
+var _screen_axis := Vector2.DOWN
+
+@export var look_sensitivity := 2
+
+
 var held := false
 var _target := 0.0
-var _offset := 0.0
 var _log_time := 0.0
 
 func _ready() -> void:
@@ -23,14 +29,33 @@ func _ready() -> void:
 	print("[lever] ready: ", get_path(), " on=", on,
 		" listeners=", toggled.get_connections().size())
 
-func grab(point: Vector3) -> void:
-	held = true
-	_offset = lever_area.rotation.x - _angle_to(point) # no jump when grabbed
-	print("[lever] grabbed at angle ", snappedf(rad_to_deg(lever_area.rotation.x), 0.1))
-
-func drag(point: Vector3) -> void:
+func drag(camera: Camera3D) -> void:
+	var look := _look(camera)
+	var moved := Vector2(-angle_difference(_last_look.x, look.x), look.y - _last_look.y)
+	_last_look = look
 	var limit := deg_to_rad(max_angle_degrees)
-	_target = clampf(_angle_to(point) + _offset, -limit, limit)
+	_target = clampf(_target + moved.dot(_screen_axis) * look_sensitivity, -limit, limit)
+
+func _look(camera: Camera3D) -> Vector2:
+	return Vector2(camera.global_rotation.y, camera.global_rotation.x)
+
+func grab(camera: Camera3D) -> void:
+	held = true
+	_target = lever_area.rotation.x
+	_last_look = _look(camera)
+
+	# Direction the handle tip moves as the lever turns toward "on".
+	var motion := lever_area.global_basis.z.normalized()
+	var tip := lever_area.to_global(Vector3.UP * handle_length)
+	var view := (tip - camera.global_position).normalized()
+	var seen := motion - view * view.dot(motion)
+	_screen_axis = Vector2(seen.dot(camera.global_basis.x), seen.dot(camera.global_basis.y))
+
+	if _screen_axis.length() < 0.3:
+		# Moving almost straight at or away from you: toward you = look down.
+		_screen_axis = Vector2(0, -1 if motion.dot(view) < 0.0 else 1)
+	else:
+		_screen_axis = _screen_axis.normalized()
 
 func let_go() -> void:
 	print("[lever] released at angle ", snappedf(rad_to_deg(lever_area.rotation.x), 0.1))

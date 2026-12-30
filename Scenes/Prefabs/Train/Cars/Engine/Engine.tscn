@@ -1,11 +1,12 @@
 [gd_scene format=4 uid="uid://do1pnsv8uc7hx"]
 
-[ext_resource type="PackedScene" uid="uid://bq7fcreu74x2i" path="res://Assets/Train/TrainEngine.fbx" id="1_lg4k5"]
-[ext_resource type="Script" uid="uid://7ybkhekg1koo" path="res://Scenes/Prefabs/Train/train_car.gd" id="2_kpm5c"]
-[ext_resource type="Script" uid="uid://jisx2smn7qts" path="res://Scenes/Prefabs/Train/gauges.gd" id="3_35ybm"]
-[ext_resource type="Script" uid="uid://b2p1fd811vuyr" path="res://Scenes/Prefabs/Objects/Lever/brake_lever.gd" id="4_rrcdg"]
-[ext_resource type="Material" uid="uid://le4os2geriju" path="res://Assets/FullScreamAhead_Material.tres" id="5_4x5eq"]
-[ext_resource type="Script" uid="uid://brsp1c48yf2yf" path="res://Scenes/Prefabs/Objects/Lever/ThrottleLever.gd" id="6_4x5eq"]
+[ext_resource type="Script" uid="uid://7ybkhekg1koo" path="res://Scenes/Prefabs/Train/train_car.gd" id="1_w6hpq"]
+[ext_resource type="Script" uid="uid://jisx2smn7qts" path="res://Scenes/Prefabs/Train/gauges.gd" id="2_p806u"]
+[ext_resource type="PackedScene" uid="uid://bq7fcreu74x2i" path="res://Assets/Train/TrainEngine.fbx" id="3_8dfrt"]
+[ext_resource type="Script" uid="uid://b2p1fd811vuyr" path="res://Scenes/Prefabs/Objects/Lever/brake_lever.gd" id="4_4vh7n"]
+[ext_resource type="Material" uid="uid://le4os2geriju" path="res://Assets/FullScreamAhead_Material.tres" id="5_kbm6a"]
+[ext_resource type="Script" uid="uid://brsp1c48yf2yf" path="res://Scenes/Prefabs/Objects/Lever/ThrottleLever.gd" id="6_c403h"]
+[ext_resource type="Script" uid="uid://8dafovh2ba54" path="res://Scenes/Prefabs/Train/Cars/Engine/gauge.gd" id="7_p806u"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_f03fw"]
 size = Vector3(1.1713867, 1, 1.4724121)
@@ -38,7 +39,7 @@ _surfaces = [{
 "format": 34359742487,
 "index_count": 180,
 "index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQAGAAZABoAGgAbABgAHAAdAB4AHgAfABwAIAAhACIAIgAjACAAJAAlACYAJAAnACUAJAAoACcAKQAkACYAKQAmACoAKQAqACsALAAtAC4ALgAvACwAMAAxADIAMgAzADAANAA1ADYANgA3ADQAOAA5ADoAOgA7ADgAPAA9AD4APAA+AD8APAA/AEAAPABBAD0AQQBCAD0AQgBDAD0ARABFAEYARgBHAEQASABJAEoASgBLAEgATABNAE4ATgBPAEwAUABRAFIAUgBTAFAAVABVAFYAVgBXAFQAWABZAFoAWgBbAFgAXABdAF4AXgBfAFwAYABhAGIAYgBjAGAAZABlAGYAZgBnAGQAaABpAGoAagBrAGgAbABtAG4AbgBvAGwA"),
-"material": ExtResource("5_4x5eq"),
+"material": ExtResource("5_kbm6a"),
 "name": "Material",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -70,7 +71,7 @@ _surfaces = [{
 "format": 34359742487,
 "index_count": 60,
 "index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQAGAAZABoAGgAbABgAHAAdAB4AHgAfABwAIAAhACIAIgAjACAAJAAlACYAJgAnACQA"),
-"material": ExtResource("5_4x5eq"),
+"material": ExtResource("5_kbm6a"),
 "name": "Material",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -83,8 +84,14 @@ shadow_mesh = SubResource("ArrayMesh_klfqn")
 [sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_vg1sl"]
 data = PackedVector3Array(-0.0071, -0.0071, 0.0032, -0.0071, 0.0071, 0.0032, 0.0071, 0.0071, 0.0032, 0.0071, 0.0071, 0.0032, 0.0071, -0.0071, 0.0032, -0.0071, -0.0071, 0.0032, 0.01, -0.01, 0.0002, 0.01, 0.01, 0.0002, 0.01, 0.01, -0.003, 0.01, 0.01, -0.003, 0.01, -0.01, -0.003, 0.01, -0.01, 0.0002, -0.01, 0.01, 0.0002, -0.01, -0.01, 0.0002, -0.01, -0.01, -0.003, -0.01, -0.01, -0.003, -0.01, 0.01, -0.003, -0.01, 0.01, 0.0002, 0.01, -0.01, -0.003, 0.01, 0.01, -0.003, -0.01, 0.01, -0.003, -0.01, 0.01, -0.003, -0.01, -0.01, -0.003, 0.01, -0.01, -0.003, 0.01, 0.01, 0.0002, -0.01, 0.01, 0.0002, -0.01, 0.01, -0.003, -0.01, 0.01, -0.003, 0.01, 0.01, -0.003, 0.01, 0.01, 0.0002, -0.01, 0.01, 0.0002, -0.0071, 0.0071, 0.0032, -0.0071, -0.0071, 0.0032, -0.0071, -0.0071, 0.0032, -0.01, -0.01, 0.0002, -0.01, 0.01, 0.0002, 0.01, 0.01, 0.0002, 0.0071, 0.0071, 0.0032, -0.0071, 0.0071, 0.0032, -0.0071, 0.0071, 0.0032, -0.01, 0.01, 0.0002, 0.01, 0.01, 0.0002, 0.01, -0.01, 0.0002, 0.0071, -0.0071, 0.0032, 0.0071, 0.0071, 0.0032, 0.0071, 0.0071, 0.0032, 0.01, 0.01, 0.0002, 0.01, -0.01, 0.0002, -0.01, -0.01, 0.0002, -0.0071, -0.0071, 0.0032, 0.0071, -0.0071, 0.0032, 0.0071, -0.0071, 0.0032, 0.01, -0.01, 0.0002, -0.01, -0.01, 0.0002, -0.01, -0.01, 0.0002, 0.01, -0.01, 0.0002, 0.01, -0.01, -0.003, 0.01, -0.01, -0.003, -0.01, -0.01, -0.003, -0.01, -0.01, 0.0002)
 
+[sub_resource type="BoxMesh" id="BoxMesh_p806u"]
+size = Vector3(1, 1, 0.026794434)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8dfrt"]
+size = Vector3(0.067993164, 0.47558594, 0.116760254)
+
 [node name="TrainCar" type="AnimatableBody3D" unique_id=1642983221]
-script = ExtResource("2_kpm5c")
+script = ExtResource("1_w6hpq")
 is_engine = true
 
 [node name="Coupler" type="Area3D" parent="." unique_id=1171073728]
@@ -96,61 +103,77 @@ shape = SubResource("BoxShape3D_f03fw")
 
 [node name="Label3D" type="Label3D" parent="." unique_id=112735284]
 transform = Transform3D(0.99998885, 0, -0.0047234115, 0, 1, 0, 0.0047234115, 0, 0.99998885, -0.47313848, 10.566053, 2.6327896)
-script = ExtResource("3_35ybm")
+script = ExtResource("2_p806u")
 
-[node name="TrainEngine" parent="." unique_id=577047352 instance=ExtResource("1_lg4k5")]
+[node name="TrainEngine" parent="." unique_id=577047352 instance=ExtResource("3_8dfrt")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 4.1436353, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=731947423]
 transform = Transform3D(-4.371139e-06, 99.99999, 1.1920929e-05, 0, -1.1920929e-05, 99.99999, 100, 4.3711384e-06, 5.2108036e-13, 0, 4.1436353, 0)
 shape = SubResource("ConcavePolygonShape3D_35ybm")
 
-[node name="Lever" type="StaticBody3D" parent="." unique_id=1429477821]
+[node name="BrakeLever" type="StaticBody3D" parent="." unique_id=1429477821]
 transform = Transform3D(1.34, 0, 0, 0, 1.34, 0, 0, 0, 1.34, 3.2271118, 8.261247, 4.1381865)
-script = ExtResource("4_rrcdg")
+script = ExtResource("4_4vh7n")
 metadata/_edit_group_ = true
 
-[node name="LeverArea" type="Area3D" parent="Lever" unique_id=1190588723]
+[node name="LeverArea" type="Area3D" parent="BrakeLever" unique_id=1190588723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07503095, 0)
 
-[node name="HandleCollision" type="CollisionShape3D" parent="Lever/LeverArea" unique_id=953401027]
+[node name="HandleCollision" type="CollisionShape3D" parent="BrakeLever/LeverArea" unique_id=953401027]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0051231384, 0.71243596, -0.008239746)
 shape = SubResource("BoxShape3D_ggiuh")
 
-[node name="LeverHandle2" type="MeshInstance3D" parent="Lever/LeverArea" unique_id=399653248]
+[node name="LeverHandle2" type="MeshInstance3D" parent="BrakeLever/LeverArea" unique_id=399653248]
 transform = Transform3D(30.095, 0, 0, 0, -1.3154942e-06, 30.095, 0, -30.095, -1.3154942e-06, 0, 0.0072837174, 0)
 mesh = SubResource("ArrayMesh_vkuav")
 
-[node name="LeverBase2" type="MeshInstance3D" parent="Lever" unique_id=1456243686]
+[node name="LeverBase2" type="MeshInstance3D" parent="BrakeLever" unique_id=1456243686]
 transform = Transform3D(43.17, 0, 0, 0, -1.8870205e-06, 43.17, 0, -43.17, -1.8870205e-06, 0, 0, 0)
 mesh = SubResource("ArrayMesh_sgit1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Lever" unique_id=1648875186]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BrakeLever" unique_id=1648875186]
 transform = Transform3D(43.17, 0, 0, 0, -1.8870205e-06, 43.17, 0, -43.17, -1.8870205e-06, 0, 0, 0)
 shape = SubResource("ConcavePolygonShape3D_vg1sl")
 
-[node name="Lever2" type="StaticBody3D" parent="." unique_id=769259614]
+[node name="ThrottleLever" type="StaticBody3D" parent="." unique_id=769259614]
 transform = Transform3D(-1.6899952, 6.995244e-05, 0.004023169, 0.0040237773, 0.029380178, 1.6897398, 0, 1.6897447, -0.029380262, -2.8511336, 10.244984, 2.4822059)
-script = ExtResource("6_4x5eq")
+script = ExtResource("6_c403h")
 metadata/_edit_group_ = true
 
-[node name="LeverArea" type="Area3D" parent="Lever2" unique_id=410656530]
+[node name="LeverArea" type="Area3D" parent="ThrottleLever" unique_id=410656530]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07503095, 0)
 
-[node name="HandleCollision" type="CollisionShape3D" parent="Lever2/LeverArea" unique_id=1352563777]
+[node name="HandleCollision" type="CollisionShape3D" parent="ThrottleLever/LeverArea" unique_id=1352563777]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0051231384, 0.71243596, -0.008239746)
 shape = SubResource("BoxShape3D_ggiuh")
 
-[node name="LeverHandle2" type="MeshInstance3D" parent="Lever2/LeverArea" unique_id=821952209]
+[node name="LeverHandle2" type="MeshInstance3D" parent="ThrottleLever/LeverArea" unique_id=821952209]
 transform = Transform3D(30.095, 0, 0, 0, -1.3154942e-06, 30.095, 0, -30.095, -1.3154942e-06, 0, 0.0072837174, 0)
 mesh = SubResource("ArrayMesh_vkuav")
 
-[node name="LeverBase2" type="MeshInstance3D" parent="Lever2" unique_id=181254707]
+[node name="LeverBase2" type="MeshInstance3D" parent="ThrottleLever" unique_id=181254707]
 transform = Transform3D(43.17, 0, 0, 0, -1.8870205e-06, 43.17, 0, -43.17, -1.8870205e-06, 0, 0, 0)
 mesh = SubResource("ArrayMesh_sgit1")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Lever2" unique_id=632902614]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ThrottleLever" unique_id=632902614]
 transform = Transform3D(43.17, 0, 0, 0, -1.8870205e-06, 43.17, 0, -43.17, -1.8870205e-06, 0, 0, 0)
 shape = SubResource("ConcavePolygonShape3D_vg1sl")
+
+[node name="SpeedGauge" type="Node3D" parent="." unique_id=1908908984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4348805, 10.46749, 2.4702976)
+script = ExtResource("7_p806u")
+
+[node name="FaceMesh" type="MeshInstance3D" parent="SpeedGauge" unique_id=1819475662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0013332367)
+mesh = SubResource("BoxMesh_p806u")
+
+[node name="Needle" type="Node3D" parent="SpeedGauge" unique_id=2145984529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.081465006)
+
+[node name="NeedleMesh" type="MeshInstance3D" parent="SpeedGauge/Needle" unique_id=1493641616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.024503946, 0.141366, 0.12728882)
+mesh = SubResource("BoxMesh_8dfrt")
+surface_material_override/0 = ExtResource("5_kbm6a")
 
 [editable path="TrainEngine"]

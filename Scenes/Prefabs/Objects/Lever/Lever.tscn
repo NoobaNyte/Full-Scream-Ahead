@@ -1,7 +1,7 @@
 [gd_scene format=4 uid="uid://bp1wgl1sthpuh"]
 
-[ext_resource type="Script" uid="uid://cy3b6s2uqxkj0" path="res://Scenes/Prefabs/Objects/Lever/lever.gd" id="1_ggiuh"]
-[ext_resource type="Material" uid="uid://le4os2geriju" path="res://Assets/FullScreamAhead_Material.tres" id="2_vg1sl"]
+[ext_resource type="Script" uid="uid://cy3b6s2uqxkj0" path="res://Scenes/Prefabs/Objects/Lever/lever.gd" id="1_y8icx"]
+[ext_resource type="Material" uid="uid://le4os2geriju" path="res://Assets/FullScreamAhead_Material.tres" id="2_hauva"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ggiuh"]
 size = Vector3(0.327919, 1.0700684, 0.2874756)
@@ -28,7 +28,7 @@ _surfaces = [{
 "format": 34359742487,
 "index_count": 180,
 "index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQAGAAZABoAGgAbABgAHAAdAB4AHgAfABwAIAAhACIAIgAjACAAJAAlACYAJAAnACUAJAAoACcAKQAkACYAKQAmACoAKQAqACsALAAtAC4ALgAvACwAMAAxADIAMgAzADAANAA1ADYANgA3ADQAOAA5ADoAOgA7ADgAPAA9AD4APAA+AD8APAA/AEAAPABBAD0AQQBCAD0AQgBDAD0ARABFAEYARgBHAEQASABJAEoASgBLAEgATABNAE4ATgBPAEwAUABRAFIAUgBTAFAAVABVAFYAVgBXAFQAWABZAFoAWgBbAFgAXABdAF4AXgBfAFwAYABhAGIAYgBjAGAAZABlAGYAZgBnAGQAaABpAGoAagBrAGgAbABtAG4AbgBvAGwA"),
-"material": ExtResource("2_vg1sl"),
+"material": ExtResource("2_hauva"),
 "name": "Material",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -60,7 +60,7 @@ _surfaces = [{
 "format": 34359742487,
 "index_count": 60,
 "index_data": PackedByteArray("AAABAAIAAgADAAAABAAFAAYABgAHAAQACAAJAAoACgALAAgADAANAA4ADgAPAAwAEAARABIAEgATABAAFAAVABYAFgAXABQAGAAZABoAGgAbABgAHAAdAB4AHgAfABwAIAAhACIAIgAjACAAJAAlACYAJgAnACQA"),
-"material": ExtResource("2_vg1sl"),
+"material": ExtResource("2_hauva"),
 "name": "Material",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -74,7 +74,7 @@ shadow_mesh = SubResource("ArrayMesh_klfqn")
 data = PackedVector3Array(-0.0071, -0.0071, 0.0032, -0.0071, 0.0071, 0.0032, 0.0071, 0.0071, 0.0032, 0.0071, 0.0071, 0.0032, 0.0071, -0.0071, 0.0032, -0.0071, -0.0071, 0.0032, 0.01, -0.01, 0.0002, 0.01, 0.01, 0.0002, 0.01, 0.01, -0.003, 0.01, 0.01, -0.003, 0.01, -0.01, -0.003, 0.01, -0.01, 0.0002, -0.01, 0.01, 0.0002, -0.01, -0.01, 0.0002, -0.01, -0.01, -0.003, -0.01, -0.01, -0.003, -0.01, 0.01, -0.003, -0.01, 0.01, 0.0002, 0.01, -0.01, -0.003, 0.01, 0.01, -0.003, -0.01, 0.01, -0.003, -0.01, 0.01, -0.003, -0.01, -0.01, -0.003, 0.01, -0.01, -0.003, 0.01, 0.01, 0.0002, -0.01, 0.01, 0.0002, -0.01, 0.01, -0.003, -0.01, 0.01, -0.003, 0.01, 0.01, -0.003, 0.01, 0.01, 0.0002, -0.01, 0.01, 0.0002, -0.0071, 0.0071, 0.0032, -0.0071, -0.0071, 0.0032, -0.0071, -0.0071, 0.0032, -0.01, -0.01, 0.0002, -0.01, 0.01, 0.0002, 0.01, 0.01, 0.0002, 0.0071, 0.0071, 0.0032, -0.0071, 0.0071, 0.0032, -0.0071, 0.0071, 0.0032, -0.01, 0.01, 0.0002, 0.01, 0.01, 0.0002, 0.01, -0.01, 0.0002, 0.0071, -0.0071, 0.0032, 0.0071, 0.0071, 0.0032, 0.0071, 0.0071, 0.0032, 0.01, 0.01, 0.0002, 0.01, -0.01, 0.0002, -0.01, -0.01, 0.0002, -0.0071, -0.0071, 0.0032, 0.0071, -0.0071, 0.0032, 0.0071, -0.0071, 0.0032, 0.01, -0.01, 0.0002, -0.01, -0.01, 0.0002, -0.01, -0.01, 0.0002, 0.01, -0.01, 0.0002, 0.01, -0.01, -0.003, 0.01, -0.01, -0.003, -0.01, -0.01, -0.003, -0.01, -0.01, 0.0002)
 
 [node name="Lever" type="StaticBody3D" unique_id=1429477821]
-script = ExtResource("1_ggiuh")
+script = ExtResource("1_y8icx")
 metadata/_edit_group_ = true
 
 [node name="LeverArea" type="Area3D" parent="." unique_id=1190588723]
