@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bp1wgl1sthpuh" path="res://Scenes/Prefabs/Objects/Lever.tscn" id="2_x1pif"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_x1pif"]
-size = Vector3(14, 7, 45)
+size = Vector3(43, 7, 88)
 
 [node name="Station" type="Node3D" unique_id=1062053764 node_paths=PackedStringArray("gate_node", "brake_zone", "spawn_points_parent", "departure_lever")]
 script = ExtResource("1_x1pif")
@@ -19,23 +19,23 @@ transform = Transform3D(1, 0, 3.496911e-07, 0, 1, 0, -3.496911e-07, 0, 1, 0, 0, 
 use_collision = true
 
 [node name="FoundationCSGMesh3D" type="CSGBox3D" parent="Building" unique_id=747499623]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -2.2737368e-13)
-size = Vector3(13, 1, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.25, -2.2737368e-13)
+size = Vector3(13, 2.5, 33)
 
 [node name="BuildingCSGMesh3D2" type="CSGBox3D" parent="Building" unique_id=1540780495]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 3.5, -0.4999986)
-size = Vector3(5, 6, 13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 4.499999, -0.4999986)
+size = Vector3(5, 6, 21)
 
 [node name="BuildingCSGMesh3D3" type="CSGPolygon3D" parent="Building" unique_id=1184501614]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6.5, 7.0000014)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.999999, 7.500002, 12.000001)
 polygon = PackedVector2Array(-7, 0, 0, 1, 0, 0)
-depth = 15.0
+depth = 24.0
 
 [node name="Lever" parent="." unique_id=1530308039 instance=ExtResource("2_x1pif")]
-transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 1.6, 0.50281, 7)
+transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 2.6, 1.5028107, 11)
 
 [node name="Gate" type="CSGCombiner3D" parent="." unique_id=416304899]
-transform = Transform3D(1, 0, 3.496911e-07, 0, 1, 0, -3.496911e-07, 0, 1, -6.2999964, 0, 13)
+transform = Transform3D(1.8, 0, 6.2944395e-07, 0, 1.8, 0, -6.2944395e-07, 0, 1.8, -12.299996, 0, 17)
 use_collision = true
 metadata/_edit_group_ = true
 
@@ -52,7 +52,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.30000043, 2.5, 0)
 size = Vector3(0.6, 5, 1)
 
 [node name="PlayerSpawnPoints" type="Node3D" parent="." unique_id=1384480038]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.5, -6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.5000011, -6)
 
 [node name="Player1SpawnPoint" type="Marker3D" parent="PlayerSpawnPoints" unique_id=1492038577]
 
@@ -68,7 +68,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 10)
 [node name="BrakeZone" type="Area3D" parent="." unique_id=1176334338]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BrakeZone" unique_id=1527515811]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 3, -17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, -38.5)
 shape = SubResource("BoxShape3D_x1pif")
 debug_color = Color(1, 0, 0, 1)
 
