@@ -102,7 +102,7 @@ transform = Transform3D(1, 0, 2.3283064e-09, 0, 1, 0, -2.3283064e-09, 0, 1, 3.50
 shape = SubResource("BoxShape3D_f03fw")
 
 [node name="Label3D" type="Label3D" parent="." unique_id=112735284]
-transform = Transform3D(0.99998885, 0, -0.0047234115, 0, 1, 0, 0.0047234115, 0, 0.99998885, -0.47313848, 10.566053, 2.6327896)
+transform = Transform3D(0.99998885, 0, -0.0047234115, 0, 1, 0, 0.0047234115, 0, 0.99998885, -0.47313848, 10.566053, 2.0618842)
 script = ExtResource("2_p806u")
 
 [node name="TrainEngine" parent="." unique_id=577047352 instance=ExtResource("3_8dfrt")]
@@ -161,7 +161,7 @@ transform = Transform3D(43.17, 0, 0, 0, -1.8870205e-06, 43.17, 0, -43.17, -1.887
 shape = SubResource("ConcavePolygonShape3D_vg1sl")
 
 [node name="SpeedGauge" type="Node3D" parent="." unique_id=1908908984]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4348805, 10.46749, 2.4702976)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4530306, 10.46749, 2.4702976)
 script = ExtResource("7_p806u")
 
 [node name="FaceMesh" type="MeshInstance3D" parent="SpeedGauge" unique_id=1819475662]
@@ -172,6 +172,40 @@ mesh = SubResource("BoxMesh_p806u")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.081465006)
 
 [node name="NeedleMesh" type="MeshInstance3D" parent="SpeedGauge/Needle" unique_id=1493641616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.024503946, 0.141366, 0.12728882)
+mesh = SubResource("BoxMesh_8dfrt")
+surface_material_override/0 = ExtResource("5_kbm6a")
+
+[node name="WeightGauge" type="Node3D" parent="." unique_id=679453574]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5044426, 10.467, 2.47)
+script = ExtResource("7_p806u")
+stat = 1
+
+[node name="FaceMesh" type="MeshInstance3D" parent="WeightGauge" unique_id=1543524586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0013332367)
+mesh = SubResource("BoxMesh_p806u")
+
+[node name="Needle" type="Node3D" parent="WeightGauge" unique_id=1936220693]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.081465006)
+
+[node name="NeedleMesh" type="MeshInstance3D" parent="WeightGauge/Needle" unique_id=506200865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.024503946, 0.141366, 0.12728882)
+mesh = SubResource("BoxMesh_8dfrt")
+surface_material_override/0 = ExtResource("5_kbm6a")
+
+[node name="FuelGauge" type="Node3D" parent="." unique_id=4153070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.010149196, 10.467, 2.47)
+script = ExtResource("7_p806u")
+stat = 2
+
+[node name="FaceMesh" type="MeshInstance3D" parent="FuelGauge" unique_id=1346874525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0013332367)
+mesh = SubResource("BoxMesh_p806u")
+
+[node name="Needle" type="Node3D" parent="FuelGauge" unique_id=1962276783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.081465006)
+
+[node name="NeedleMesh" type="MeshInstance3D" parent="FuelGauge/Needle" unique_id=58449002]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.024503946, 0.141366, 0.12728882)
 mesh = SubResource("BoxMesh_8dfrt")
 surface_material_override/0 = ExtResource("5_kbm6a")

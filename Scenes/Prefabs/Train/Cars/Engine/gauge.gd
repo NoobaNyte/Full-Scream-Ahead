@@ -4,14 +4,25 @@ extends Node3D
 enum Stat { SPEED, WEIGHT, FUEL }
 
 @export var stat := Stat.SPEED
-@export var max_value := 30.0
-@export var radius := 0.2
+
+@export var weight_max := 800.0   # heaviest train you expect
+
+var min_value := 0.0
+var max_value := 30.0             # speed range
+
+@export var radius := 0.5
 @export var sweep_degrees := 240.0
 
 @onready var needle: Node3D = $Needle
 var _shown := 0.0
 
 func _ready() -> void:
+	match stat:
+		Stat.WEIGHT:
+			min_value = 100.0
+			max_value = weight_max
+		Stat.FUEL:
+			max_value = 100.0
 	for i in 5:
 		var mark := Label3D.new()
 		mark.text = str(roundi(max_value * i / 4.0))
