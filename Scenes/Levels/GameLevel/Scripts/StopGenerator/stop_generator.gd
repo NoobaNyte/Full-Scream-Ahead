@@ -19,6 +19,7 @@ const BIOME_PALETTES := {
 @export var collision_helper: CollisionHelper
 @export var track_profile: TrackProfile
 @export var event_planner: EventPlanner
+@export var foliage_builder: FoliageBuilder
 
 @export_group("Fork Timing")
 @export_range(0.15, 0.7, 0.01) var fork_t_min: float = 0.30
@@ -63,6 +64,8 @@ func generate_stop(stop_seed: int, biome: Biome) -> void:
 		track_builder.build(self, stop_seed)
 	if grass_builder != null:
 		grass_builder.build(self, stop_seed, biome)
+	if foliage_builder != null:
+		foliage_builder.build(self, stop_seed, biome)
 
 
 func build_physical_fork(stop_seed: int, _fork_t: float, enabled: bool) -> void:

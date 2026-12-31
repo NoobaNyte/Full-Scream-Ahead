@@ -26,7 +26,11 @@
 [ext_resource type="Script" uid="uid://dx3ytkam7glt2" path="res://Scenes/Levels/GameLevel/Scripts/Map/map_overlay.gd" id="14_pjn1n"]
 [ext_resource type="Material" uid="uid://c8enpx4s77sc3" path="res://Assets/Materials/Environment/fog_wall_material.tres" id="15_p5x17"]
 [ext_resource type="PackedScene" uid="uid://l8wu1j5burjd" path="res://Scenes/Prefabs/Environment/Station/station.tscn" id="15_ykakb"]
+[ext_resource type="Script" uid="uid://ccp2qusrhnw5p" path="res://Scenes/Levels/GameLevel/Scripts/StopGenerator/foliage_builder.gd" id="19_687ge"]
 [ext_resource type="Script" uid="uid://dygfwujb31vs8" path="res://Scenes/Levels/GameLevel/Scripts/Events/event_planner.gd" id="19_d4t2o"]
+[ext_resource type="Script" uid="uid://clprhobic0vwv" path="res://Scenes/Levels/GameLevel/Scripts/StopGenerator/foliage_config.gd" id="20_jw38l"]
+[ext_resource type="PackedScene" uid="uid://c8cxkd36fy0nn" path="res://Scenes/Prefabs/Objects/Foliage/Cactus/cactus.tscn" id="21_xx81g"]
+[ext_resource type="PackedScene" uid="uid://tfrxth2ug5ag" path="res://Scenes/Prefabs/Objects/Foliage/SnowyPineTree/snowy_pine_tree.tscn" id="22_xx81g"]
 
 [sub_resource type="Resource" id="Resource_rjq33"]
 script = ExtResource("2_x7vc7")
@@ -80,6 +84,31 @@ metadata/_custom_type_script = "uid://q4a740omgtd2"
 [sub_resource type="Resource" id="Resource_pjn1n"]
 script = ExtResource("2_x7vc7")
 metadata/_custom_type_script = "uid://q4a740omgtd2"
+
+[sub_resource type="Resource" id="Resource_jw38l"]
+script = ExtResource("20_jw38l")
+display_name = "Cactus"
+scene = ExtResource("21_xx81g")
+allowed_biomes = Array[int]([0])
+min_count = 100
+max_count = 225
+min_dist_from_tracks = 16.0
+min_scale = 6.85
+max_scale = 8.0
+y_offset = -1.0
+metadata/_custom_type_script = "uid://clprhobic0vwv"
+
+[sub_resource type="Resource" id="Resource_5fdjh"]
+script = ExtResource("20_jw38l")
+display_name = "SnowyPineTree"
+scene = ExtResource("22_xx81g")
+allowed_biomes = Array[int]([2])
+min_count = 400
+max_count = 900
+min_dist_from_tracks = 15.0
+min_scale = 2.0
+max_scale = 3.0
+metadata/_custom_type_script = "uid://clprhobic0vwv"
 
 [sub_resource type="Gradient" id="Gradient_06kke"]
 offsets = PackedFloat32Array(0.6845209, 0.6846847)
@@ -152,6 +181,7 @@ terrain_mesh_instance = NodePath("../../../StopGenerator/Meshes/TerrainMesh")
 ground_shader_material = ExtResource("4_y2d0n")
 cliff_shader_material = ExtResource("5_ndtch")
 valley_columns_per_side = 20
+ground_jitter_height = 0.2
 ground_jitter_xz = 0.18
 tier_2_height = 35.0
 desert_cliff_mesh = NodePath("../../../StopGenerator/Meshes/TerrainMesh/OverlayCliffs/DesertCliffMesh")
@@ -214,6 +244,10 @@ fog_wall_mesh = NodePath("../../../StopGenerator/Meshes/FogWall")
 
 [node name="CollisionHelper" type="Node" parent="Scripts/StopGenerator" unique_id=1606326618]
 script = ExtResource("9_bfav4")
+
+[node name="FoliageBuilder" type="Node" parent="Scripts/StopGenerator" unique_id=1628185929]
+script = ExtResource("19_687ge")
+foliage_types = Array[ExtResource("20_jw38l")]([SubResource("Resource_jw38l"), SubResource("Resource_5fdjh")])
 
 [node name="Events" type="Node" parent="Scripts" unique_id=1142746429]
 
@@ -279,7 +313,7 @@ transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545
 light_energy = 0.534
 shadow_enabled = true
 
-[node name="StopGenerator" type="Node3D" parent="." unique_id=784077714 node_paths=PackedStringArray("terrain_builder", "track_builder", "fork_builder", "grass_builder", "station_placer", "fog_wall_ctrl", "collision_helper", "track_profile", "event_planner")]
+[node name="StopGenerator" type="Node3D" parent="." unique_id=784077714 node_paths=PackedStringArray("terrain_builder", "track_builder", "fork_builder", "grass_builder", "station_placer", "fog_wall_ctrl", "collision_helper", "track_profile", "event_planner", "foliage_builder")]
 script = ExtResource("4_xgvoe")
 terrain_builder = NodePath("../Scripts/StopGenerator/TerrainBuilder")
 track_builder = NodePath("../Scripts/StopGenerator/TrackBuilder")
@@ -290,6 +324,7 @@ fog_wall_ctrl = NodePath("../Scripts/StopGenerator/FogwallController")
 collision_helper = NodePath("../Scripts/StopGenerator/CollisionHelper")
 track_profile = NodePath("../Scripts/StopGenerator/TrackProfile")
 event_planner = NodePath("../Scripts/Events/EventPlanner")
+foliage_builder = NodePath("../Scripts/StopGenerator/FoliageBuilder")
 
 [node name="Meshes" type="Node3D" parent="StopGenerator" unique_id=2092510330]
 

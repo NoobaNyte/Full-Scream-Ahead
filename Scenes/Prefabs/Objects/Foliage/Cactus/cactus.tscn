@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://c8cxkd36fy0nn"]
+
+[ext_resource type="PackedScene" uid="uid://c4ithyansswtw" path="res://Assets/Objects/Foliage/Cactus/Cactus.fbx" id="1_cbkxk"]
+
+[node name="Cactus" type="StaticBody3D" unique_id=37764232]
+metadata/_edit_group_ = true
+metadata/_edit_lock_ = true
+
+[node name="Cactus" parent="." unique_id=1544778622 instance=ExtResource("1_cbkxk")]
+
+[node name="CollisionPolygon3D" type="CollisionPolygon3D" parent="." unique_id=235740613]
+depth = 0.4
+polygon = PackedVector2Array(0.22096616, 0.00211519, 0.23085457, 0.9992046, 0.21931797, 1.1936781, 0.14680237, 1.3222287, -0.0015249774, 1.3683748, -0.15314847, 1.3205805, -0.21907169, 1.1920302, -0.22896022, 1.0008527, -0.23225647, 0.01200363)
+
+[node name="CollisionPolygon3D2" type="CollisionPolygon3D" parent="." unique_id=960351255]
+depth = 0.2
+polygon = PackedVector2Array(-0.3688824, 0.6219171, 0.2442042, 0.60708445, 0.3892354, 0.6351019, 0.50130504, 0.6861924, 0.560636, 0.7916697, 0.59689397, 0.92681247, 0.5903017, 1.038882, 0.50295323, 1.1196381, 0.4123086, 1.1097496, 0.3628663, 1.0636033, 0.33653986, 0.92370987, 0.31465662, 0.88218784, -0.26505312, 0.87737, -0.33262464, 0.8954989, -0.37547478, 1.0899726, -0.45458266, 1.1212862, -0.5633561, 1.0949168, -0.5963178, 0.99767995, -0.5748927, 0.87737, -0.51556176, 0.72409827, -0.4364539, 0.6515827)
