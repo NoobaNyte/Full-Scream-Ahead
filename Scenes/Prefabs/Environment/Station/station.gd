@@ -7,10 +7,11 @@ signal train_entered_brake_zone(station: Station, body: Node3D)
 @export_group("Station References")
 ## the rotating mesh / body of the gate
 @export var gate_node: Node3D
+@export var light_node: Node3D
 @export var brake_zone: Area3D
 @export var spawn_points_parent: Node3D # Assign PlayerSpawnPoints Node3D
 @export var departure_lever: Lever # Assign your Lever node here
-@export var gate_open_rotation_deg: Vector3 = Vector3(0.0, 0.0, 80.0)
+@export var gate_open_rotation_deg: Vector3 = Vector3(0.0, 72.0, 0.0)
 ## how long it takes to open the gate once open_gate function is run
 @export var gate_open_duration: float = 0.75
 
@@ -77,6 +78,8 @@ func open_gate() -> void:
 	if is_gate_open:
 		return
 	is_gate_open = true
+	if light_node != null:
+		light_node.rotate_z(deg_to_rad(180))
 	if gate_node != null:
 		var tw := create_tween()
 		tw.tween_property(gate_node, "rotation_degrees", gate_open_rotation_deg, gate_open_duration) \
