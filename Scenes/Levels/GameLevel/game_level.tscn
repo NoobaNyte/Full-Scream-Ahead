@@ -28,6 +28,32 @@
 [ext_resource type="PackedScene" uid="uid://l8wu1j5burjd" path="res://Scenes/Prefabs/Environment/Station/station.tscn" id="15_ykakb"]
 [ext_resource type="Script" uid="uid://dygfwujb31vs8" path="res://Scenes/Levels/GameLevel/Scripts/Events/event_planner.gd" id="19_d4t2o"]
 
+[sub_resource type="Resource" id="Resource_rjq33"]
+script = ExtResource("2_x7vc7")
+display_name = "Tutorial"
+min_length = 3000.0
+max_length = 3500.0
+metadata/_custom_type_script = "uid://q4a740omgtd2"
+
+[sub_resource type="Resource" id="Resource_p5x17"]
+script = ExtResource("2_x7vc7")
+display_name = "Stop 1"
+min_length = 3000.0
+max_length = 3500.0
+metadata/_custom_type_script = "uid://q4a740omgtd2"
+
+[sub_resource type="Resource" id="Resource_ykakb"]
+script = ExtResource("2_x7vc7")
+biome = 1
+display_name = "Stop 2"
+min_length = 3000.0
+max_length = 3500.0
+min_hill_amplitude = 55.0
+max_hill_amplitude = 85.0
+hill_frequency_min = 0.002
+hill_frequency_max = 0.006
+metadata/_custom_type_script = "uid://q4a740omgtd2"
+
 [sub_resource type="Resource" id="Resource_06kke"]
 script = ExtResource("3_06kke")
 event_type = 0
@@ -49,29 +75,6 @@ min_hill_amplitude = 40.0
 max_hill_amplitude = 125.0
 hill_frequency_min = 0.005
 hill_frequency_max = 0.017
-metadata/_custom_type_script = "uid://q4a740omgtd2"
-
-[sub_resource type="Resource" id="Resource_rjq33"]
-script = ExtResource("2_x7vc7")
-display_name = "Tutorial"
-min_length = 3000.0
-max_length = 3500.0
-event_pool = Array[ExtResource("3_06kke")]([null])
-metadata/_custom_type_script = "uid://q4a740omgtd2"
-
-[sub_resource type="Resource" id="Resource_p5x17"]
-script = ExtResource("2_x7vc7")
-display_name = "Stop 1"
-min_length = 3000.0
-max_length = 3500.0
-metadata/_custom_type_script = "uid://q4a740omgtd2"
-
-[sub_resource type="Resource" id="Resource_ykakb"]
-script = ExtResource("2_x7vc7")
-biome = 1
-display_name = "Stop 2"
-min_length = 3000.0
-max_length = 3500.0
 metadata/_custom_type_script = "uid://q4a740omgtd2"
 
 [sub_resource type="Resource" id="Resource_pjn1n"]
@@ -136,7 +139,7 @@ map_overlay = NodePath("MapOverlay/MapOverlay")
 player_ctrl = NodePath("Scripts/PlayerSpawnerController")
 train_ctrl = NodePath("Scripts/TrainSpawnerController")
 station_flow = NodePath("Scripts/StationFlowController")
-stops = Array[ExtResource("2_x7vc7")]([SubResource("Resource_x7h15"), SubResource("Resource_rjq33"), SubResource("Resource_p5x17"), SubResource("Resource_ykakb")])
+stops = Array[ExtResource("2_x7vc7")]([SubResource("Resource_rjq33"), SubResource("Resource_p5x17"), SubResource("Resource_ykakb"), SubResource("Resource_x7h15")])
 final_stop = SubResource("Resource_pjn1n")
 
 [node name="Scripts" type="Node" parent="." unique_id=2038904669]
@@ -150,6 +153,7 @@ ground_shader_material = ExtResource("4_y2d0n")
 cliff_shader_material = ExtResource("5_ndtch")
 valley_columns_per_side = 20
 ground_jitter_xz = 0.18
+tier_2_height = 35.0
 desert_cliff_mesh = NodePath("../../../StopGenerator/Meshes/TerrainMesh/OverlayCliffs/DesertCliffMesh")
 plains_cliff_mesh = NodePath("../../../StopGenerator/Meshes/TerrainMesh/OverlayCliffs/PlainsCliffMesh")
 snow_mountain_mesh = NodePath("../../../StopGenerator/Meshes/TerrainMesh/OverlayCliffs/SnowMountainMesh")
