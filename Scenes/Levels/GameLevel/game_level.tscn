@@ -31,6 +31,7 @@
 [ext_resource type="Script" uid="uid://clprhobic0vwv" path="res://Scenes/Levels/GameLevel/Scripts/StopGenerator/foliage_config.gd" id="20_jw38l"]
 [ext_resource type="PackedScene" uid="uid://c8cxkd36fy0nn" path="res://Scenes/Prefabs/Objects/Foliage/Cactus/cactus.tscn" id="21_xx81g"]
 [ext_resource type="PackedScene" uid="uid://tfrxth2ug5ag" path="res://Scenes/Prefabs/Objects/Foliage/SnowyPineTree/snowy_pine_tree.tscn" id="22_xx81g"]
+[ext_resource type="Script" uid="uid://dc0e0adv2j4mw" path="res://Scenes/Levels/GameLevel/game.gd" id="29_5fdjh"]
 
 [sub_resource type="Resource" id="Resource_rjq33"]
 script = ExtResource("2_x7vc7")
@@ -267,6 +268,9 @@ station_park_offset = 3.0
 
 [node name="StationFlowController" type="Node" parent="Scripts" unique_id=1149343942]
 script = ExtResource("7_rjq33")
+
+[node name="Game" type="Node" parent="Scripts" unique_id=1023901118]
+script = ExtResource("29_5fdjh")
 
 [node name="MapOverlay" type="CanvasLayer" parent="." unique_id=701188252]
 
