@@ -3,9 +3,10 @@
 [ext_resource type="Script" uid="uid://cvk7lysbvjlxh" path="res://Scenes/Prefabs/Environment/Station/station.gd" id="1_x1pif"]
 [ext_resource type="PackedScene" uid="uid://bp1wgl1sthpuh" path="res://Scenes/Prefabs/Objects/Lever/Lever.tscn" id="2_x1pif"]
 [ext_resource type="Texture2D" uid="uid://cyapc6xji2m0l" path="res://Assets/FullScreamAheadPalette.png" id="3_y1j3l"]
+[ext_resource type="Script" uid="uid://h4yhq21tq7wl" path="res://Scenes/Prefabs/Environment/Station/shop_button.gd" id="4_vtc10"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_x1pif"]
-size = Vector3(43, 7, 88)
+size = Vector3(43, 7, 120.25049)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_guwy3"]
 resource_name = "Material"
@@ -180,7 +181,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 10)
 [node name="BrakeZone" type="Area3D" parent="." unique_id=1176334338]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="BrakeZone" unique_id=1527515811]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, -38.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, -54.625244)
 shape = SubResource("BoxShape3D_x1pif")
 debug_color = Color(1, 0, 0, 1)
 
@@ -216,12 +217,15 @@ mesh = SubResource("BoxMesh_y1j3l")
 shape = SubResource("ConcavePolygonShape3D_y1j3l")
 
 [node name="CarShop" type="Area3D" parent="." unique_id=551568483]
+script = ExtResource("4_vtc10")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CarShop" unique_id=1732453925]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.829509, 3.1529515, -8.204413)
 shape = SubResource("BoxShape3D_vtc10")
 
 [node name="FuelShop" type="Area3D" parent="." unique_id=405515132]
+script = ExtResource("4_vtc10")
+item = 1
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="FuelShop" unique_id=217313805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.829509, 3.1529515, -13.647538)
