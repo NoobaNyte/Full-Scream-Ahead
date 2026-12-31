@@ -133,15 +133,15 @@ size = Vector3(3.2797852, 4.0043945, 5.0304375)
 [sub_resource type="BoxShape3D" id="BoxShape3D_s0ogx"]
 size = Vector3(12.878906, 7.946167, 26.831055)
 
-[node name="Station" type="Node3D" unique_id=173376230 node_paths=PackedStringArray("gate_node", "light_node", "brake_zone", "spawn_points_parent", "departure_lever", "stop_zone", "passenger_points_parent")]
+[node name="Station" type="Node3D" unique_id=173376230 node_paths=PackedStringArray("gate_node", "light_node", "brake_zone", "stop_zone", "passenger_points_parent", "spawn_points_parent", "departure_lever")]
 script = ExtResource("1_x1pif")
 gate_node = NodePath("Gate/StaticBody3D/Post/Arm")
 light_node = NodePath("Gate/StaticBody3D/Post/Light")
 brake_zone = NodePath("BrakeZone")
-spawn_points_parent = NodePath("PlayerSpawnPoints")
-departure_lever = NodePath("Lever")
 stop_zone = NodePath("StopZone")
 passenger_points_parent = NodePath("PassengerWaitingSpots")
+spawn_points_parent = NodePath("PlayerSpawnPoints")
+departure_lever = NodePath("Lever")
 
 [node name="Building" type="CSGCombiner3D" parent="." unique_id=1680758744]
 transform = Transform3D(1, 0, 3.496911e-07, 0, 1, 0, -3.496911e-07, 0, 1, 0, 0, 0)

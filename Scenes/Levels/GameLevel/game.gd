@@ -23,13 +23,23 @@ var _stranded := 0.0
 
 func _ready() -> void:
 	add_to_group("game")
-	consist.derailed.connect(func(): finish("You derailed!"))
+	if consist:
+		set_consist(consist)
 
+func set_consist(new_consist: Consist) -> void:
+	consist = new_consist
+	if not consist.derailed.is_connected(_on_derailed):
+		consist.derailed.connect(_on_derailed)
+
+func _on_derailed() -> void:
+	finish("You derailed!")
+	
+	
 func payment_due() -> int:
 	return first_payment + payment_increase * maxi(leg - 1, 0)
 
 func _process(delta: float) -> void:
-	if over or not travelling:
+	if over or not travelling or consist == null:
 		return
 	time_left = maxf(time_left - delta, 0.0)
 	var stuck := consist.fuel <= 0.0 and absf(consist.speed) < 0.1 and _aboard().is_empty()

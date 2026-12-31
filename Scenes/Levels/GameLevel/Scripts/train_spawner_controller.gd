@@ -19,6 +19,9 @@ func setup(level: GameLevel) -> void:
 func _on_child_entered(node: Node) -> void:
 	if node is Consist:
 		consist = node
+		var game := get_tree().get_first_node_in_group("game")
+		if game:
+			game.set_consist(consist)
 		if _level.stop_generator != null:
 			consist.track = _level.stop_generator.track_path
 			consist._place_cars()

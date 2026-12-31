@@ -1,5 +1,5 @@
 class_name Station
-extends Area3D
+extends Node3D
 
 signal lever_pulled(station: Station)
 signal train_entered_brake_zone(station: Station, body: Node3D)
@@ -9,6 +9,8 @@ signal train_entered_brake_zone(station: Station, body: Node3D)
 @export var gate_node: Node3D
 @export var light_node: Node3D
 @export var brake_zone: Area3D
+@export var stop_zone: Area3D                # where the engine must stop
+@export var passenger_points_parent: Node3D  # holds the passenger Marker3Ds
 @export var spawn_points_parent: Node3D # Assign PlayerSpawnPoints Node3D
 @export var departure_lever: Lever # Assign your Lever node here
 @export var gate_open_rotation_deg: Vector3 = Vector3(0.0, 72.0, 0.0)
@@ -21,44 +23,40 @@ var is_final: bool = false
 var is_gate_open: bool = false
 var _lever_used: bool = false
 var _closed_rot_deg: Vector3 = Vector3.ZERO
- 
+
 var _visited := false
 var _left := false
-
-@export var stop_zone: Area3D                # where the engine must stop
-@export var passenger_points_parent: Node3D  # holds the passenger Marker3Ds
-
-
-func _game() -> Node:
-	return get_tree().get_first_node_in_group("game")
- 
-func _welcome() -> void:
-	_game().spawn_passengers(passenger_points_parent)
-
-func _physics_process(_delta: float) -> void:
-	if _visited:
-		return
-	for body in get_overlapping_bodies():
-		if _is_engine(body) and absf(body.consist.speed) < 0.1:
-			_visited = true
-			_game().arrive(self)
-			return
- 
 
 func _ready() -> void:
 	if gate_node != null:
 		_closed_rot_deg = gate_node.rotation_degrees
-
 	if brake_zone != null:
 		brake_zone.body_entered.connect(_on_brake_zone_body_entered)
 		brake_zone.area_entered.connect(_on_brake_zone_area_entered)
-
 	if departure_lever != null:
 		departure_lever.toggled.connect(_on_lever_toggled)
-		body_exited.connect(_on_body_exited)
+	if stop_zone != null:
+		stop_zone.body_exited.connect(_on_body_exited)
+	else:
+		push_warning("%s has no Stop Zone assigned." % name)
 	if is_start:
 		_visited = true
 		_welcome.call_deferred()
+
+func _physics_process(_delta: float) -> void:
+	if _visited or stop_zone == null:
+		return
+	for body in stop_zone.get_overlapping_bodies():
+		if _is_engine(body) and absf(body.consist.speed) < 0.1:
+			_visited = true
+			_game().arrive(passenger_points_parent)
+			return
+
+func _game() -> Node:
+	return get_tree().get_first_node_in_group("game")
+
+func _welcome() -> void:
+	_game().spawn_passengers(passenger_points_parent)
 
 func _on_body_exited(body: Node3D) -> void:
 	if _visited and not _left and _is_engine(body):
@@ -67,12 +65,11 @@ func _on_body_exited(body: Node3D) -> void:
 
 func _is_engine(body: Node) -> bool:
 	return body is TrainCar and body.is_engine
-		
+
 func _on_lever_toggled(on: bool) -> void:
 	# Only trigger when flipped ON
 	if on:
 		pull_lever()
-
 
 ## Returns the global transform for Player 1..4 (1-indexed: slot 1 = Player1SpawnPoint)
 func get_player_spawn_transform(player_slot: int) -> Transform3D:
@@ -84,13 +81,11 @@ func get_player_spawn_transform(player_slot: int) -> Transform3D:
 			return marker.global_transform
 	return global_transform
 
-
 func _on_brake_zone_body_entered(body: Node3D) -> void:
 	# Destination stations only (don't auto-brake at the Start station while departing)
 	if is_start:
 		return
 	train_entered_brake_zone.emit(self, body)
-
 
 func _on_brake_zone_area_entered(area: Area3D) -> void:
 	if is_start:
@@ -125,5 +120,7 @@ func close_gate_instant() -> void:
 	if gate_node != null:
 		gate_node.rotation_degrees = _closed_rot_deg
 	if departure_lever != null:
+		# Move the handle first, or let_go() would flip the lever back on.
 		departure_lever.on = false
-		departure_lever.let_go() # Resets the lever handle back to the off angle
+		departure_lever.lever_area.rotation.x = departure_lever._end(false)
+		departure_lever.let_go()
