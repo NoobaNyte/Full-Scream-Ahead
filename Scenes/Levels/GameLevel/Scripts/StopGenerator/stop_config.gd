@@ -24,3 +24,17 @@ extends Resource
 @export var max_events: int = 3
 @export_range(0.0, 1.0, 0.05) var extra_event_chance: float = 0.65
 @export var event_pool: Array[EventConfig] = []
+
+@export_group("Track Curve Ranges")
+@export var curve_layers: int = 3
+@export var min_curve_amplitude: float = 12.0
+@export var max_curve_amplitude: float = 34.0
+@export var curve_frequency_min: float = 0.006
+@export var curve_frequency_max: float = 0.016
+
+@export_group("Track Hill Ranges")
+@export var hill_layers: int = 4
+@export var min_hill_amplitude: float = 3.0
+@export var max_hill_amplitude: float = 11.0
+@export var hill_frequency_min: float = 0.012
+@export var hill_frequency_max: float = 0.042

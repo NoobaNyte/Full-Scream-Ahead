@@ -1,20 +1,19 @@
 class_name TrackProfile
 extends Node
 ## Generates deterministic, multi-layered random curves and hills per stop seed.
+## All ranges are pushed in from StopConfig via StopGenerator.apply_stop_config().
 
-@export_group("Random Curves")
-@export var curve_layers: int = 3
-@export var min_curve_amplitude: float = 12.0
-@export var max_curve_amplitude: float = 34.0
-@export var curve_frequency_min: float = 0.006
-@export var curve_frequency_max: float = 0.016
+var curve_layers: int = 3
+var min_curve_amplitude: float = 12.0
+var max_curve_amplitude: float = 34.0
+var curve_frequency_min: float = 0.006
+var curve_frequency_max: float = 0.016
 
-@export_group("Random Hills")
-@export var hill_layers: int = 4
-@export var min_hill_amplitude: float = 3.0
-@export var max_hill_amplitude: float = 11.0
-@export var hill_frequency_min: float = 0.012
-@export var hill_frequency_max: float = 0.042
+var hill_layers: int = 4
+var min_hill_amplitude: float = 3.0
+var max_hill_amplitude: float = 11.0
+var hill_frequency_min: float = 0.012
+var hill_frequency_max: float = 0.042
 
 var _curve_amps: Array[float] = []
 var _curve_freqs: Array[float] = []
@@ -24,6 +23,24 @@ var _hill_amps: Array[float] = []
 var _hill_freqs: Array[float] = []
 var _hill_phases: Array[float] = []
 var _cached_seed: int = -1
+
+
+func apply_config(config: StopConfig) -> void:
+	if config == null:
+		return
+	curve_layers = config.curve_layers
+	min_curve_amplitude = config.min_curve_amplitude
+	max_curve_amplitude = config.max_curve_amplitude
+	curve_frequency_min = config.curve_frequency_min
+	curve_frequency_max = config.curve_frequency_max
+
+	hill_layers = config.hill_layers
+	min_hill_amplitude = config.min_hill_amplitude
+	max_hill_amplitude = config.max_hill_amplitude
+	hill_frequency_min = config.hill_frequency_min
+	hill_frequency_max = config.hill_frequency_max
+	# Force re-roll on next sample if seed is reused across config tweaks
+	_cached_seed = -1
 
 
 func prepare_seed(stop_seed: int) -> void:
@@ -39,7 +56,6 @@ func prepare_seed(stop_seed: int) -> void:
 	_curve_phases.clear()
 	var total_curve_amp := rng.randf_range(min_curve_amplitude, max_curve_amplitude)
 	for i in range(maxi(1, curve_layers)):
-		# Taper higher frequencies so curves stay sweeping and never turn into sharp hairpins
 		var weight := 1.0 / float(i + 1)
 		var sign_dir := 1.0 if rng.randf() < 0.5 else -1.0
 		_curve_amps.append((total_curve_amp * weight / float(curve_layers)) * sign_dir)
@@ -58,15 +74,20 @@ func prepare_seed(stop_seed: int) -> void:
 
 
 func sample_x(z: float, stop_length: float, station_flat_zone_length: float, stop_seed: int) -> float:
-	if z >= 0.0 or z <= -stop_length:
+	# Hard dead-straight zone for the entire start station (z >= -station_flat_zone_length)
+	# and end station (z <= -stop_length + station_flat_zone_length)
+	var start_straight_z := -station_flat_zone_length
+	var end_straight_z := -stop_length + station_flat_zone_length
+	if z >= start_straight_z or z <= end_straight_z:
 		return 0.0
 	prepare_seed(stop_seed)
 
-	var d_start := absf(z)
-	var d_end := absf(stop_length - d_start)
+	var d_start := absf(z - start_straight_z)
+	var d_end := absf(z - end_straight_z)
+	var blend_len := maxf(25.0, station_flat_zone_length * 0.5)
 	var blend := minf(
-		smoothstep(station_flat_zone_length * 0.5, station_flat_zone_length, d_start),
-		smoothstep(station_flat_zone_length * 0.5, station_flat_zone_length, d_end)
+		smoothstep(0.0, blend_len, d_start),
+		smoothstep(0.0, blend_len, d_end)
 	)
 	var sum := 0.0
 	for i in range(_curve_amps.size()):
@@ -77,13 +98,13 @@ func sample_x(z: float, stop_length: float, station_flat_zone_length: float, sto
 func sample_height(z: float, stop_length: float, station_flat_zone_length: float, stop_seed: int) -> float:
 	prepare_seed(stop_seed)
 
-	var d_start := absf(z)
-	var d_end := absf(absf(z) - stop_length)
-	var blend := minf(
-		smoothstep(station_flat_zone_length * 0.5, station_flat_zone_length, d_start),
-		smoothstep(station_flat_zone_length * 0.5, station_flat_zone_length, d_end)
-	)
+	# Hard dead-flat zone across the full station_flat_zone_length at both start and end.
+	# End station stays flat at whatever elevation the hills naturally reached.
+	var start_flat_z := -station_flat_zone_length
+	var end_flat_z := -stop_length + station_flat_zone_length
+	var z_clamped := clampf(z, end_flat_z, start_flat_z)
+
 	var sum := 0.0
 	for i in range(_hill_amps.size()):
-		sum += (sin(z * _hill_freqs[i] + _hill_phases[i]) * 0.5 + 0.5) * _hill_amps[i]
-	return lerpf(sum * 0.08, sum, blend)
+		sum += (sin(z_clamped * _hill_freqs[i] + _hill_phases[i]) * 0.5 + 0.5) * _hill_amps[i]
+	return sum

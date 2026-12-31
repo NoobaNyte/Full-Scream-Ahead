@@ -25,19 +25,16 @@ const BIOME_PALETTES := {
 @export_range(0.15, 0.7, 0.01) var fork_t_max: float = 0.50
 
 @export_group("Shared Dimensions")
-@export var stop_length: float = 800.0
-@export var z_steps: int = 80 # how wide the faces are
-@export var flat_half_width: float = 250
-@export var track_lateral_curve: float = 18.0
+@export var z_steps: int = 150 # Increase for more ground faces along Z
+@export var flat_half_width: float = 250.0
 @export var rail_gauge: float = 2.5
 @export var track_ground_clearance: float = 0.85
-@export var station_flat_zone_length: float = 42.0
+@export var station_flat_zone_length: float = 150.0
 @export var reverse_margin_behind_start: float = 100.0
 @export var fog_margin_past_station: float = 35.0
-@export var hill_amplitude_1: float = 4.0
-@export var hill_amplitude_2: float = 1.5
 
-
+# Runtime state (stop_length is driven by StopConfig via apply_stop_config)
+var stop_length: float = 800.0
 var current_seed: int = 0
 var current_biome: Biome = Biome.DESERT
 var prev_biome: Biome = Biome.DESERT
@@ -115,6 +112,7 @@ func get_track_x(z: float, stop_seed: int) -> float:
 		return track_profile.sample_x(z, stop_length, station_flat_zone_length, stop_seed)
 	return 0.0
 
+
 func apply_stop_config(config: StopConfig, stop_seed: int) -> void:
 	if config == null:
 		return
@@ -122,6 +120,8 @@ func apply_stop_config(config: StopConfig, stop_seed: int) -> void:
 	rng.seed = stop_seed * 2749 + 5
 
 	stop_length = rng.randf_range(config.min_length, config.max_length)
+	if track_profile != null:
+		track_profile.apply_config(config)
 	if terrain_builder != null:
 		terrain_builder.ground_jitter_height = rng.randf_range(config.min_ground_jitter_height, config.max_ground_jitter_height)
 		terrain_builder.ground_jitter_xz = rng.randf_range(config.min_ground_jitter_xz, config.max_ground_jitter_xz)

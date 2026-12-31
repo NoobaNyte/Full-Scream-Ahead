@@ -31,18 +31,18 @@ extends Node
 @export var plains_cliff_mesh: MeshInstance3D
 @export var snow_mountain_mesh: MeshInstance3D # Foreground valley slopes
 @export var snow_background_mesh: MeshInstance3D # Distant mountain range
-@export var snow_mountain_count: int = 30
-@export var snow_bg_mountain_count: int = 22
-@export var snow_mountain_min_height: float = 42.0
-@export var snow_mountain_max_height: float = 82.0
-@export var snow_bg_min_height: float = 135.0
-@export var snow_bg_max_height: float = 235.0
-@export var snow_mountain_base_radius: float = 95.0 # Much wider base = natural valley, not spikes
+@export var snow_mountain_count: int = 55
+@export var snow_bg_mountain_count: int = 20
+@export var snow_mountain_min_height: float = 120
+@export var snow_mountain_max_height: float = 170
+@export var snow_bg_min_height: float = 300
+@export var snow_bg_max_height: float = 400.0
+@export var snow_mountain_base_radius: float = 125.0 # Much wider base = natural valley, not spikes
 @export var snow_cap_ratio: float = 0.58
-@export var snow_fg_min_out_x: float = 35.0
+@export var snow_fg_min_out_x: float = 80.0
 @export var snow_fg_max_out_x: float = 95.0
-@export var snow_bg_min_out_x: float = 420.0 # Distance behind track edge for background range
-@export var snow_bg_max_out_x: float = 680.0
+@export var snow_bg_min_out_x: float = 500.0 # Distance behind track edge for background range
+@export var snow_bg_max_out_x: float = 600.0
 
 
 func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> void:
@@ -97,7 +97,7 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 	var z_step_len := total_span / float(gen.z_steps)
 
 	var slices: Array[Array] = []
-	var profile_x_last: Array[float] = []
+	var _profile_x_last: Array[float] = []
 
 	for i in range(gen.z_steps + 1):
 		var z_base := z_start - (float(i) / float(gen.z_steps)) * total_span
@@ -171,7 +171,7 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 
 			var jx := rng.randf_range(-jx_amt, jx_amt)
 			var jy := rng.randf_range(-jy_amt, jy_amt)
-			var jz := rng.randf_range(-z_step_len * 0.28, z_step_len * 0.28) if (i > 0 and i < gen.z_steps) else 0.0
+			var jz := rng.randf_range(-z_step_len * 0.16, z_step_len * 0.16) if (i > 0 and i < gen.z_steps) else 0.0
 			var dip := -0.35 if absf(base_x) < ballast_dip_half_width else 0.0
 			var ridge: float = gen.fork_builder.sample_divider_ridge(gen, base_x, z_base) if gen.fork_builder != null else 0.0
 
@@ -183,7 +183,7 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 			row.append(Vector3(cx + base_x + fork_expand + jx, cy + base_y + jy + dip + ridge, z_base + jz))
 
 		if i == 0:
-			profile_x_last = row_x
+			_profile_x_last = row_x
 		slices.append(row)
 
 	for i in range(gen.z_steps):
@@ -195,18 +195,20 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 			var a: Vector3 = r0[j]; var b: Vector3 = r0[j + 1]
 			var c: Vector3 = r1[j + 1]; var d: Vector3 = r1[j]
 
+			# Check divider ridge using the actual X position of this slice's vertices
 			var is_fork_cliff := false
 			if gen.has_fork and gen.fork_builder != null:
+				var cx_row := gen.get_track_x(z_row, stop_seed)
 				var max_ridge := maxf(
-					gen.fork_builder.sample_divider_ridge(gen, profile_x_last[j], z_row),
-					gen.fork_builder.sample_divider_ridge(gen, profile_x_last[j + 1], z_row)
+					gen.fork_builder.sample_divider_ridge(gen, a.x - cx_row, z_row),
+					gen.fork_builder.sample_divider_ridge(gen, b.x - cx_row, z_row)
 				)
 				is_fork_cliff = max_ridge > fork_cliff_height_threshold
 
-			# In Snow zones, flat cliff-profile columns use the snow ground shader so no gray strip appears
-			var side_biome := gen.left_next_biome if profile_x_last[j] < 0.0 else gen.right_next_biome
+			# In Snow zones, keep all terrain ribbon faces on st_ground (no gray rock shards)
+			var side_biome := gen.left_next_biome if a.x < 0.0 else gen.right_next_biome
 			var in_snow_zone := (gen.prev_biome == StopGenerator.Biome.SNOW and z_t_row < 0.5) or (side_biome == StopGenerator.Biome.SNOW and z_t_row >= 0.5)
-			var is_cliff := (col_is_cliff[j] and not in_snow_zone) or is_fork_cliff
+			var is_cliff := (col_is_cliff[j] or is_fork_cliff) and not in_snow_zone
 
 			var st := st_cliff if is_cliff else st_ground
 			st.set_smooth_group(-1)
@@ -218,7 +220,7 @@ func build(gen: StopGenerator, stop_seed: int, biome: StopGenerator.Biome) -> vo
 			else:
 				st.add_vertex(a); st.add_vertex(d); st.add_vertex(b)
 				st.add_vertex(b); st.add_vertex(d); st.add_vertex(c)
-
+	
 	st_ground.generate_normals()
 	st_cliff.generate_normals()
 	var mesh := ArrayMesh.new()
@@ -293,65 +295,73 @@ func _build_peak_range(gen: StopGenerator, target_mesh: MeshInstance3D, seed_val
 		st.add_vertex(p1)
 		st.add_vertex(p2)
 
-	for m in range(count):
-		var z := rng.randf_range(z_to, z_from)
-		var side := -1.0 if (m % 2 == 0) else 1.0
-		var fork_expand := gen.fork_builder.get_fork_offset_x(gen, z) if (gen.has_fork and gen.fork_builder != null and side > 0.0) else 0.0
-		var cx := gen.get_track_x(z, gen.current_seed) + side * (gen.flat_half_width + rng.randf_range(min_out_x, max_out_x)) + fork_expand
-		var cy := gen.get_track_height(z, gen.current_seed) - 6.0
+	# Split evenly between left and right sides so mountains sit in their own Z slots
+	var per_side := maxi(1, floori(float(count) / 2.0))
+	var z_span := absf(z_from - z_to)
+	var slot_len := z_span / float(per_side)
 
-		var sub_peaks := rng.randi_range(1, 2)
-		for sp in range(sub_peaks):
-			var sp_scale := 1.0 if sp == 0 else rng.randf_range(0.62, 0.86)
-			var off_z := 0.0 if sp == 0 else rng.randf_range(-base_r * 0.75, base_r * 0.75)
-			var off_x := 0.0 if sp == 0 else side * rng.randf_range(-base_r * 0.2, base_r * 0.35)
+	for side_idx in range(2):
+		var side := -1.0 if side_idx == 0 else 1.0
+		for m in range(per_side):
+			var slot_center_z := z_from - (float(m) + 0.5) * slot_len
+			var z := slot_center_z + rng.randf_range(-slot_len * 0.18, slot_len * 0.18)
+			var fork_expand := gen.fork_builder.get_fork_offset_x(gen, z) if (gen.has_fork and gen.fork_builder != null and side > 0.0) else 0.0
+			var cx := gen.get_track_x(z, gen.current_seed) + side * (gen.flat_half_width + rng.randf_range(min_out_x, max_out_x)) + fork_expand
+			var cy := gen.get_track_height(z, gen.current_seed) - 48.0
 
-			var px := cx + off_x
-			var pz := z + off_z
-			var height := rng.randf_range(min_h, max_h) * sp_scale
-			var rx := base_r * rng.randf_range(0.85, 1.3) * sp_scale
-			var rz := base_r * rng.randf_range(1.25, 2.05) * sp_scale
-			var sides := rng.randi_range(6, 8)
+			var sub_peaks := rng.randi_range(1, 2)
+			for sp in range(sub_peaks):
+				var sp_scale := 1.0 if sp == 0 else rng.randf_range(0.62, 0.86)
+				# Push secondary shoulder outward in X so it widens the range instead of clipping the next slot
+				var off_z := 0.0 if sp == 0 else rng.randf_range(-slot_len * 0.25, slot_len * 0.25)
+				var off_x := 0.0 if sp == 0 else side * rng.randf_range(base_r * 0.35, base_r * 0.65)
 
-			# Slightly broader ridge crest instead of a needle point
-			var apex := Vector3(
-				px + rng.randf_range(-rx * 0.25, rx * 0.25),
-				cy + height,
-				pz + rng.randf_range(-rz * 0.25, rz * 0.25)
-			)
+				var px := cx + off_x
+				var pz := z + off_z
+				var height := rng.randf_range(min_h, max_h) * sp_scale
+				var rx := base_r * rng.randf_range(0.85, 1.3) * sp_scale
+				var rz := minf(slot_len * 0.72, base_r * rng.randf_range(1.25, 2.05) * sp_scale)
+				var sides := rng.randi_range(6, 8)
 
-			var base_ring: Array[Vector3] = []
-			var mid_ring: Array[Vector3] = []
-			var snow_ring: Array[Vector3] = []
+				# Slightly broader ridge crest instead of a needle point
+				var apex := Vector3(
+					px + rng.randf_range(-rx * 0.25, rx * 0.25),
+					cy + height,
+					pz + rng.randf_range(-rz * 0.25, rz * 0.25)
+				)
 
-			for s in range(sides):
-				var ang := (float(s) / float(sides)) * TAU + rng.randf_range(-0.22, 0.22)
-				var rad_jit := rng.randf_range(0.78, 1.25)
-				var b_pt := Vector3(px + cos(ang) * rx * rad_jit, cy, pz + sin(ang) * rz * rad_jit)
-				base_ring.append(b_pt)
+				var base_ring: Array[Vector3] = []
+				var mid_ring: Array[Vector3] = []
+				var snow_ring: Array[Vector3] = []
 
-				# Broad mid-slope shoulder makes the mountain flare outward naturally
-				var mid_t := rng.randf_range(0.38, 0.56)
-				var m_pt := b_pt.lerp(apex, mid_t)
-				m_pt.y += rng.randf_range(height * 0.04, height * 0.14)
-				mid_ring.append(m_pt)
+				for s in range(sides):
+					var ang := (float(s) / float(sides)) * TAU + rng.randf_range(-0.22, 0.22)
+					var rad_jit := rng.randf_range(0.78, 1.25)
+					var b_pt := Vector3(px + cos(ang) * rx * rad_jit, cy, pz + sin(ang) * rz * rad_jit)
+					base_ring.append(b_pt)
 
-				var cap_t := clampf(snow_cap_ratio + rng.randf_range(-0.10, 0.10), 0.45, 0.80)
-				var s_pt := b_pt.lerp(apex, cap_t)
-				s_pt.y += rng.randf_range(0.0, height * 0.06)
-				snow_ring.append(s_pt)
+					# Broad mid-slope shoulder makes the mountain flare outward naturally
+					var mid_t := rng.randf_range(0.38, 0.56)
+					var m_pt := b_pt.lerp(apex, mid_t)
+					m_pt.y += rng.randf_range(height * 0.04, height * 0.14)
+					mid_ring.append(m_pt)
 
-			for s in range(sides):
-				var n := (s + 1) % sides
-				var b0: Vector3 = base_ring[s]; var b1: Vector3 = base_ring[n]
-				var m0: Vector3 = mid_ring[s]; var m1: Vector3 = mid_ring[n]
-				var s0: Vector3 = snow_ring[s]; var s1: Vector3 = snow_ring[n]
+					var cap_t := clampf(snow_cap_ratio + rng.randf_range(-0.10, 0.10), 0.45, 0.80)
+					var s_pt := b_pt.lerp(apex, cap_t)
+					s_pt.y += rng.randf_range(0.0, height * 0.06)
+					snow_ring.append(s_pt)
 
-				add_tri.call(b0, b1, m1, cy, height)
-				add_tri.call(b0, m1, m0, cy, height)
-				add_tri.call(m0, m1, s1, cy, height)
-				add_tri.call(m0, s1, s0, cy, height)
-				add_tri.call(s0, s1, apex, cy, height)
+				for s in range(sides):
+					var n := (s + 1) % sides
+					var b0: Vector3 = base_ring[s]; var b1: Vector3 = base_ring[n]
+					var m0: Vector3 = mid_ring[s]; var m1: Vector3 = mid_ring[n]
+					var s0: Vector3 = snow_ring[s]; var s1: Vector3 = snow_ring[n]
+
+					add_tri.call(b0, b1, m1, cy, height)
+					add_tri.call(b0, m1, m0, cy, height)
+					add_tri.call(m0, m1, s1, cy, height)
+					add_tri.call(m0, s1, s0, cy, height)
+					add_tri.call(s0, s1, apex, cy, height)
 
 	st.generate_normals()
 	target_mesh.mesh = st.commit()

@@ -40,7 +40,15 @@ biome = 2
 display_name = "Stop 3"
 min_length = 3000.0
 max_length = 3500.0
+max_ground_jitter_height = 0.9
 event_pool = Array[ExtResource("3_06kke")]([SubResource("Resource_06kke")])
+curve_layers = 8
+min_curve_amplitude = 50.0
+max_curve_amplitude = 250.0
+min_hill_amplitude = 40.0
+max_hill_amplitude = 125.0
+hill_frequency_min = 0.005
+hill_frequency_max = 0.017
 metadata/_custom_type_script = "uid://q4a740omgtd2"
 
 [sub_resource type="Resource" id="Resource_rjq33"]
@@ -140,10 +148,17 @@ script = ExtResource("3_shyfu")
 terrain_mesh_instance = NodePath("../../../StopGenerator/Meshes/TerrainMesh")
 ground_shader_material = ExtResource("4_y2d0n")
 cliff_shader_material = ExtResource("5_ndtch")
+valley_columns_per_side = 20
+ground_jitter_xz = 0.18
 desert_cliff_mesh = NodePath("../../../StopGenerator/Meshes/TerrainMesh/OverlayCliffs/DesertCliffMesh")
 plains_cliff_mesh = NodePath("../../../StopGenerator/Meshes/TerrainMesh/OverlayCliffs/PlainsCliffMesh")
 snow_mountain_mesh = NodePath("../../../StopGenerator/Meshes/TerrainMesh/OverlayCliffs/SnowMountainMesh")
 snow_background_mesh = NodePath("../../../StopGenerator/Meshes/TerrainMesh/OverlayCliffs/SnowBackgroundMesh")
+snow_mountain_min_height = 150.0
+snow_mountain_max_height = 185.0
+snow_bg_min_height = 340.0
+snow_bg_max_height = 440.0
+snow_mountain_base_radius = 160.0
 
 [node name="TrackBuilder" type="Node" parent="Scripts/StopGenerator" unique_id=1035882365 node_paths=PackedStringArray("track_path", "ballast_mesh_instance", "track_mesh_instance", "ties_multimesh_instance")]
 script = ExtResource("4_4whni")
@@ -162,14 +177,10 @@ rail_base_y = 0.1
 rail_top_y = 0.76
 ballast_top_half_width = 5.0
 ballast_bottom_half_width = 9.2
+ballast_skirt_depth = 8.0
 
 [node name="TrackProfile" type="Node" parent="Scripts/StopGenerator" unique_id=1376590295]
 script = ExtResource("10_ndtch")
-min_curve_amplitude = 16.9
-max_curve_amplitude = 48.35
-curve_frequency_min = 0.015
-curve_frequency_max = 0.04
-max_hill_amplitude = 20.0
 
 [node name="ForkBuilder" type="Node" parent="Scripts/StopGenerator" unique_id=587016544 node_paths=PackedStringArray("secondary_track_path", "secondary_track_mesh", "secondary_ballast_mesh", "secondary_ties_multimesh")]
 script = ExtResource("5_yderp")
@@ -183,6 +194,9 @@ fork_track_margin = 40.0
 script = ExtResource("6_y2d0n")
 grass_multimesh_instance = NodePath("../../../StopGenerator/Meshes/GrassMultiMesh")
 plains_grass_material = ExtResource("10_aq2p5")
+grass_count = 5000
+grass_min_scale = 1.5
+grass_max_scale = 2.0
 
 [node name="StationPlacer" type="Node" parent="Scripts/StopGenerator" unique_id=1872801268 node_paths=PackedStringArray("station_container")]
 script = ExtResource("7_y2d0n")
@@ -272,7 +286,6 @@ fog_wall_ctrl = NodePath("../Scripts/StopGenerator/FogwallController")
 collision_helper = NodePath("../Scripts/StopGenerator/CollisionHelper")
 track_profile = NodePath("../Scripts/StopGenerator/TrackProfile")
 event_planner = NodePath("../Scripts/Events/EventPlanner")
-station_flat_zone_length = 60.0
 
 [node name="Meshes" type="Node3D" parent="StopGenerator" unique_id=2092510330]
 

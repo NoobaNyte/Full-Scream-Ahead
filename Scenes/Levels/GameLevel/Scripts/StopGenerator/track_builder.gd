@@ -32,13 +32,18 @@ func build(gen: StopGenerator, stop_seed: int) -> void:
 	if track_path == null:
 		return
 	var curve := Curve3D.new()
+	curve.up_vector_enabled = true
 	var z_start := gen.reverse_margin_behind_start
 	var z_end := - (gen.stop_length + gen.fog_margin_past_station)
 	var total_span := z_start - z_end
 	var steps := gen.z_steps + int(gen.reverse_margin_behind_start / 5.0) + int(gen.fog_margin_past_station / 5.0)
+
 	for i in range(steps + 1):
 		var z := z_start - (float(i) / float(steps)) * total_span
-		curve.add_point(Vector3(gen.get_track_x(z, stop_seed), gen.get_track_height(z, stop_seed) + gen.track_ground_clearance, z))
+		var x := gen.get_track_x(z, stop_seed)
+		var y := gen.get_track_height(z, stop_seed) + gen.track_ground_clearance
+		curve.add_point(Vector3(x, y, z))
+		curve.set_point_tilt(i, 0.0) # Forces rails back to flat upright tilt
 	track_path.curve = curve
 
 	build_ballast(gen, curve, 0.0, ballast_mesh_instance, "BallastStaticBody", stop_seed + 7777)

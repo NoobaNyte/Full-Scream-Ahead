@@ -97,6 +97,7 @@ func build(gen: StopGenerator, stop_seed: int, fork_t: float, enabled: bool) -> 
 
 	prepare_seed(stop_seed)
 	var curve := Curve3D.new()
+	curve.up_vector_enabled = true
 	var z_start := gen.reverse_margin_behind_start
 	var z_end := - (gen.stop_length + gen.fog_margin_past_station)
 	var total_span := z_start - z_end
@@ -108,6 +109,7 @@ func build(gen: StopGenerator, stop_seed: int, fork_t: float, enabled: bool) -> 
 		var base_x := gen.get_track_x(z, stop_seed)
 		var y := gen.get_track_height(z, stop_seed) + gen.track_ground_clearance
 		curve.add_point(Vector3(base_x + get_fork_offset_x(gen, z), y, z))
+		curve.set_point_tilt(i, 0.0) # Keep branch rails level
 
 	secondary_track_path.curve = curve
 	var split_dist := gen.reverse_margin_behind_start + absf(split_z)
@@ -115,7 +117,6 @@ func build(gen: StopGenerator, stop_seed: int, fork_t: float, enabled: bool) -> 
 		gen.track_builder.build_ballast(gen, curve, split_dist, secondary_ballast_mesh, "SecondaryBallastStaticBody", stop_seed + 8888)
 		gen.track_builder.build_rails(gen, curve, split_dist, secondary_track_mesh, "SecondaryRailsStaticBody")
 		gen.track_builder.build_ties(gen, curve, split_dist + 4.0, secondary_ties_multimesh)
-
 
 func _clear_secondary(gen: StopGenerator) -> void:
 	var ch: CollisionHelper = gen.get("collision_helper")
